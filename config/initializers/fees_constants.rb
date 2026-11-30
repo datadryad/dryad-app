@@ -82,6 +82,16 @@ ESTIMATED_DATASETS = [
   { tier: 16, range: 551..600, price: 58_250 }
 ].freeze
 
+CUSTOM_ESTIMATED_DATASETS_TIER = {
+  tier: 17,
+  range: 601..,
+  prices: [
+    {year: 2026, price: 96},
+    {year: 2027, price: 98},
+    {year: 2028, price: 100}
+  ]
+}.freeze
+
 NORMAL_SERVICE_FEE = [
   { tier: 1, range:             0..    100_000_000, price:  5_000 },
   { tier: 2, range:   100_000_001..    250_000_000, price: 10_000 },

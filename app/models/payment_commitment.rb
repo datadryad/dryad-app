@@ -44,9 +44,13 @@ class PaymentCommitment < ApplicationRecord
 
   validates_presence_of :note
   validates_uniqueness_of :year, scope: :sponsor, conditions: -> { where(deleted_at: nil) }
-  validates :dpc_tier, inclusion: { in: ESTIMATED_DATASETS.map { |a| a[:tier].to_i }, message: 'is invalid' }
+  validates :dpc_tier, inclusion: { in: :available_tiers, message: 'is invalid' }
 
   before_save :set_note
+
+  def available_tiers
+    ESTIMATED_DATASETS.map { |a| a[:tier].to_i } + [CUSTOM_ESTIMATED_DATASETS_TIER[:tier]]
+  end
 
   def set_note
     self.update_notes = (update_notes || {}).merge({ Time.current.to_s => note })

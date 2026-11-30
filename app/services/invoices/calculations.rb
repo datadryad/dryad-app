@@ -20,7 +20,7 @@ module Invoices
       raise 'Invalid sponsor' unless sponsor.present?
       raise 'Sponsor contract is not configured' unless commitment.present?
 
-      @current_invoice_total = current_commitment.asf_due + current_commitment.dpc_commitment_price + current_commitment.ldf_commitment
+      @current_invoice_total = current_commitment.asf_due + dpc_commitment_price(current_commitment) + current_commitment.ldf_commitment
       @asf_prepaid_for_next_year = current_commitment.asf_prepaid - @current_invoice_total
       @current_invoice_payment = @asf_prepaid_for_next_year > 0 ? 0 : @current_invoice_total - current_commitment.asf_prepaid
       @prepay_carryover_used = [@current_invoice_total, current_commitment.asf_prepaid].min
@@ -237,6 +237,17 @@ module Invoices
 
     def next_commitment
       @next_commitment ||= PaymentCommitment.where(year: year + 1, sponsor: sponsor).first
+    end
+
+    def dpc_commitment_price(current_commitment)
+      return current_commitment.dpc_commitment_price if current_commitment.dpc_tier != CUSTOM_ESTIMATED_DATASETS_TIER[:tier]
+
+      price = CUSTOM_ESTIMATED_DATASETS_TIER[:prices].find do |tier|
+        formatted_amount(tier[:price]) if tier[:year] == current_commitment.year
+      end
+      return consumed_dpc * price[:price] if price
+
+      raise 'Wrong commitments DPC configuration. Please check the contract and update the commitments.'
     end
   end
 end
