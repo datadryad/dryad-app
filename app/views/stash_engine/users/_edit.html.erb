@@ -5,7 +5,7 @@
     <a href="<%= @user.orcid_link %>" target="_blank" rel="noreferrer"><i class="fab fa-orcid" style="margin-right: 3px;" role="img" aria-label="ORCID profile (opens in new tab): "></i><%= @user.orcid %></a>
   <% end %>
 </p>
-<%= form_with(url: user_update_path(@user.id), model: @user, method: :post, local: false) do |form| %>
+<%= form_with(url: user_path(@user.id), model: @user, method: :patch, local: false) do |form| %>
   <% @form = form %>
   <div class="o-admin-form-inline" style="align-items: flex-start; gap: 2ch;">
     <div class="c-input">
@@ -55,7 +55,7 @@
   <% else %>
     <div style="display: flex; align-items: baseline; column-gap: 3ch; row-gap: 1ch;">
       <em>No API account exists for this user.</em>
-      <%= form_with(url: user_api_path, method: :post, local: false, class: 'o-button__inline-form') do %>
+      <%= form_with(url: api_user_path, method: :post, local: false, class: 'o-button__inline-form') do %>
         <button class="o-button__plain-textlink"><i class="fas fa-user-gear" aria-hidden="true" style="margin-right: .25ch"></i>Create a Dryad API account for <%= @user.name %></button>
       <% end %>
     </div>

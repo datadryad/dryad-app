@@ -1,7 +1,7 @@
 require 'kaminari'
 
 module StashEngine
-  class UserAdminController < ApplicationController
+  class UsersController < ApplicationController
     helper SortableTableHelper
     before_action :require_user_login
     before_action :setup_paging, only: %i[index user_profile]
@@ -45,7 +45,7 @@ module StashEngine
       errs = @user.errors.full_messages
       if errs.any?
         @error_message = errs[0]
-        render :update_error and return
+        render 'stash_engine/shared/update_error' and return
       end
       respond_to(&:js)
     end
@@ -86,7 +86,7 @@ module StashEngine
     end
 
     # profile for a user showing stats and datasets
-    def user_profile
+    def show
       @user = authorize User.find(params[:id])
       @progress_count = @user.resources.in_progress.distinct.count
       # some of these columns are calculated values for display that aren't stored (publication date)

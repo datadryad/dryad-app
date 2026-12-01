@@ -1,6 +1,6 @@
-RSpec.feature 'JournalOrganizationAdmin', type: :feature do
+RSpec.feature 'JournalOrganizations', type: :feature do
 
-  context :journal_organization_admin do
+  context :journal_organizations do
 
     before(:each) do
       create(:tenant)
@@ -13,13 +13,13 @@ RSpec.feature 'JournalOrganizationAdmin', type: :feature do
     end
 
     it 'lists journals', js: true do
-      visit stash_url_helpers.publisher_admin_path
+      visit journal_organizations_path
       expect(page).to have_content(@org.name)
       expect(page).to have_content(@journal.title)
     end
 
     it 'adds a new org', js: true do
-      visit stash_url_helpers.publisher_admin_path
+      visit journal_organizations_path
       click_button 'Add new'
       expect(page).to have_content('Enter a new publisher')
       within(:css, '#genericModalDialog') do
@@ -32,7 +32,7 @@ RSpec.feature 'JournalOrganizationAdmin', type: :feature do
     end
 
     it 'shows an error', js: true do
-      visit stash_url_helpers.publisher_admin_path
+      visit journal_organizations_path
       click_button 'Add new'
       expect(page).to have_content('Enter a new publisher')
       within(:css, '#genericModalDialog') do
@@ -48,7 +48,7 @@ RSpec.feature 'JournalOrganizationAdmin', type: :feature do
       2.times { create(:journal, sponsor_id: org.id) }
       parent = create(:journal_organization)
       org.update(parent_org_id: parent.id)
-      visit stash_url_helpers.publisher_admin_path
+      visit journal_organizations_path
       expect(page).to have_content(@org.name)
       select parent.name, from: 'sponsor'
       click_on 'Search'
@@ -58,9 +58,9 @@ RSpec.feature 'JournalOrganizationAdmin', type: :feature do
 
     it 'allows changing sponsor as a system admin', js: true do
       org = create(:journal_organization)
-      visit stash_url_helpers.publisher_admin_path
+      visit journal_organizations_path
       expect(page).to have_content(@org.name)
-      within(:css, "form[action=\"#{publisher_edit_path(id: @org.id)}\"]") do
+      within(:css, "form[action=\"#{edit_journal_organization_path(id: @org.id)}\"]") do
         find('.c-admin-edit-icon').click
       end
       within(:css, '#genericModalDialog') do

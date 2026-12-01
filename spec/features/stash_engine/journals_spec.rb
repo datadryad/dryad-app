@@ -1,6 +1,6 @@
-RSpec.feature 'JournalAdmin', type: :feature do
+RSpec.feature 'Journals', type: :feature do
 
-  context :journal_admin do
+  context :journals do
 
     before(:each) do
       create(:tenant)
@@ -10,7 +10,7 @@ RSpec.feature 'JournalAdmin', type: :feature do
     end
 
     it 'adds a new journal', js: true do
-      visit stash_url_helpers.journal_admin_path
+      visit journals_path
       click_button 'Add new'
       expect(page).to have_content('Enter a new journal')
       within(:css, '#genericModalDialog') do
@@ -23,7 +23,7 @@ RSpec.feature 'JournalAdmin', type: :feature do
     end
 
     it 'shows an error', js: true do
-      visit stash_url_helpers.journal_admin_path
+      visit journals_path
       click_button 'Add new'
       expect(page).to have_content('Enter a new journal')
       within(:css, '#genericModalDialog') do
@@ -38,7 +38,7 @@ RSpec.feature 'JournalAdmin', type: :feature do
       org = create(:journal_organization)
       journal = create(:journal)
       journal.update(sponsor_id: org.id)
-      visit stash_url_helpers.journal_admin_path
+      visit journals_path
       expect(page).to have_content(@journal.title)
       select org.name, from: 'sponsor'
       click_on 'Search'
@@ -47,9 +47,9 @@ RSpec.feature 'JournalAdmin', type: :feature do
     end
 
     it 'allows changing ISSNs as a system admin', js: true do
-      visit stash_url_helpers.journal_admin_path
+      visit journals_path
       expect(page).to have_content(@journal.title)
-      within(:css, "form[action=\"#{journal_edit_path(id: @journal.id)}\"]") do
+      within(:css, "form[action=\"#{edit_journal_path(id: @journal.id)}\"]") do
         find('.c-admin-edit-icon').click
       end
       within(:css, '#genericModalDialog') do
@@ -62,9 +62,9 @@ RSpec.feature 'JournalAdmin', type: :feature do
     end
 
     it 'allows changing ppr default as a system admin', js: true do
-      visit stash_url_helpers.journal_admin_path
+      visit journals_path
       expect(page).to have_content(@journal.title)
-      within(:css, "form[action=\"#{journal_edit_path(id: @journal.id)}\"]") do
+      within(:css, "form[action=\"#{edit_journal_path(id: @journal.id)}\"]") do
         find('.c-admin-edit-icon').click
       end
       within(:css, '#genericModalDialog') do
@@ -78,9 +78,9 @@ RSpec.feature 'JournalAdmin', type: :feature do
 
     it 'allows changing sponsor as a system admin', js: true do
       org = create(:journal_organization)
-      visit stash_url_helpers.journal_admin_path
+      visit journals_path
       expect(page).to have_content(@journal.title)
-      within(:css, "form[action=\"#{journal_edit_path(id: @journal.id)}\"]") do
+      within(:css, "form[action=\"#{edit_journal_path(id: @journal.id)}\"]") do
         find('.c-admin-edit-icon').click
       end
       within(:css, '#genericModalDialog') do
@@ -93,9 +93,9 @@ RSpec.feature 'JournalAdmin', type: :feature do
     end
 
     it 'allows adding a flag as a system admin', js: true do
-      visit stash_url_helpers.journal_admin_path
+      visit journals_path
       expect(page).to have_content(@journal.title)
-      within(:css, "form[action=\"#{journal_edit_path(id: @journal.id)}\"]") do
+      within(:css, "form[action=\"#{edit_journal_path(id: @journal.id)}\"]") do
         find('.c-admin-edit-icon').click
       end
       within(:css, '#genericModalDialog') do
