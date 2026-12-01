@@ -14,16 +14,3 @@ chk.addEventListener('change', () => {
   note.disabled = !chk.checked
   if (!chk.checked) note.value = ''
 })
-
-var sponsor_id = document.getElementById('sponsor_id')
-sponsor_id.addEventListener('change', () => {
-  if (sponsor_id.value === '') {
-    document.getElementById('payment_notice').setAttribute('hidden', '');
-    document.getElementById('payment_container').removeAttribute('hidden');
-  } else {
-    document.getElementById('payment_container').setAttribute('hidden', '');
-    document.getElementById('payment_notice').removeAttribute('hidden');
-  }
-});
-
-<%= render '/stash_engine/payment_configuration/js_form', format: :js %>

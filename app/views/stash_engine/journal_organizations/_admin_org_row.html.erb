@@ -1,15 +1,9 @@
 <td>
-  <div class="c-lined-table__with-actions">
-    <div class="c-lined-table__data" id="name_<%= o.id %>"><%= o.name %></div>
-    <% if policy(o).edit? %>
-    <div class="c-lined-table__actions">
-      <%= form_with(url: edit_journal_organization_path(id: o.id), method: :get, local: false) do %>
-        <button class="c-admin-edit-icon" aria-label="Edit publisher" aria-haspopup="dialog" id="edit_button_<%= o.id %>">
-          <i class="fa fa-pencil" aria-hidden="true"></i>
-        </button>
-      <% end %>
-    </div>
-    <% end %>
+  <% if policy(o).edit? %>
+      <%= link_to(o.name, url_for(o)) %>
+    <% else %>        
+      <%= o.name %>
+    <% end %>      
   </div>
 </td>
 <td><%= o.children.map(&:name).join(', ') %></td>
@@ -33,10 +27,10 @@
       <a href="<%= partner_dashboard_path(type: 'publisher', id: o.id) %>" class="c-admin-edit-icon" title="Partner dashboard" aria-label="Partner dashboard"><i class="fas fa-gauge-simple-high" aria-hidden="true"></i></a>
     <% end %>
     <% if policy(:payment_details).sponsor? %>
-      <a href="<%= payer_payment_details_debug_path(o) %>" class="c-admin-edit-icon" title="Payment details" aria-label="Payment details"><i class="fas fa-code" aria-hidden="true"></i></a>
+      <a href="<%= partner_details_path(o) %>" class="c-admin-edit-icon" title="Payment details" aria-label="Payment details"><i class="fas fa-code" aria-hidden="true"></i></a>
     <% end %>
     <% if policy(:payment_commitment).index? %>
-      <a href="<%= payer_payment_details_path(o) %>" class="c-admin-edit-icon" title="Contracts details" aria-label="Contracts details"><i class="fas fa-dollar" aria-hidden="true"></i></a>
+      <a href="<%= payer_commitments_path(o) %>" class="c-admin-edit-icon" title="Contracts details" aria-label="Contracts details"><i class="fas fa-dollar" aria-hidden="true"></i></a>
     <% end %>
 
   </div>
@@ -44,4 +38,11 @@
     <span style="color: rgb(209, 44, 29)">Disabled</span>
   <% end %>
 </td>
-<td><%= o.parent_org&.name %></td>
+<td>
+  <% if o.parent_org && policy(o).edit? %>
+      <%= link_to(o.parent_org.name, url_for(o.parent_org)) %>
+    <% else %>        
+      <%= o.parent_org&.name %>
+    <% end %>      
+  </div>
+</td>

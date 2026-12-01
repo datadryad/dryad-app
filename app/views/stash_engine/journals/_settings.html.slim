@@ -1,0 +1,24 @@
+- if @journal.flag.present?
+  .att-value
+    i class="fas fa-flag inst" aria-label="Flagged"
+    | #{@journal.flag.note}
+div.att-value
+  b ISSNs:
+  span = @journal.issn_array.join(', ')
+- if @journal.alternate_titles.present?
+  div.att-value
+    b Alternate titles:
+    span = journal.alternate_titles.map(&:title).join(', ')
+- @journal.attributes.slice('preprint_server', 'default_to_ppr', 'allow_review_workflow').each do |n, v|
+  div.att-value
+    b #{n.sub('review_workflow', 'ppr').humanize.sub('ppr', 'PPR')}:
+    span = v
+- @journal.attributes.slice('notify_contacts', 'review_contacts', 'api_contacts').each do |n, v|
+  - if @journal.send(n).present?
+    div.att-value
+      b #{n.humanize.sub('Api', 'API').sub('Notify', 'Publication')}:
+      span = @journal.send(n).join(', ')
+- if @journal.sponsor_id.present?
+  div.att-value
+   b Parent org:
+   span: a href="#{url_for(@journal.sponsor)}" = @journal.sponsor.name

@@ -58,10 +58,10 @@ RSpec.feature 'JournalOrganizations', type: :feature do
 
     it 'allows changing sponsor as a system admin', js: true do
       org = create(:journal_organization)
-      visit journal_organizations_path
+      visit journal_organization_path(@org)
       expect(page).to have_content(@org.name)
       within(:css, "form[action=\"#{edit_journal_organization_path(id: @org.id)}\"]") do
-        find('.c-admin-edit-icon').click
+        find('button').click
       end
       within(:css, '#genericModalDialog') do
         within(:css, 'select#parent_org_id') do
@@ -69,7 +69,7 @@ RSpec.feature 'JournalOrganizations', type: :feature do
         end
         find('input[name=commit]').click
       end
-      expect(page.find("#row_#{@org.id}")).to have_text(org.name)
+      expect(page).to have_text(org.name)
       changed = StashEngine::JournalOrganization.find(@org.id)
       expect(changed.parent_org_id).to be org.id
     end

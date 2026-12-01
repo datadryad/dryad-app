@@ -68,78 +68,79 @@ RSpec.feature 'Tenants', type: :feature do
     end
 
     it 'allows changing the logo as a system admin', js: true do
-      visit tenants_path
+      visit tenant_path(@match)
       expect(page).to have_content(@match.short_name)
       within(:css, "form[action=\"#{edit_tenant_path(id: @match.id)}\"]") do
-        find('.c-admin-edit-icon').click
+        find('button').click
       end
       within(:css, '#genericModalDialog') do
         attach_file('file-select', "#{Rails.root}/spec/data/stash_engine/logo.png")
         expect(find('#file-preview img')[:src]).to eq(logo_image)
         find('input[name=commit]').click
       end
-      expect(page.find("##{@match.id}_row img")[:src]).to eq(logo_image)
+      expect(page.find('#basic-settings img')[:src]).to eq(logo_image)
       changed = StashEngine::Tenant.find(@match.id)
       expect(changed.logo.data).to eq(logo_image)
     end
 
     it 'allows changing ROR IDs as a system admin', js: true do
-      visit tenants_path
+      create(:ror_org, ror_id: 'https://ror.org/1234', name: 'Test University')
+      visit tenant_path(@match)
       expect(page).to have_content(@match.short_name)
       within(:css, "form[action=\"#{edit_tenant_path(id: @match.id)}\"]") do
-        find('.c-admin-edit-icon').click
+        find('button').click
       end
       within(:css, '#genericModalDialog') do
         find('#ror_orgs').set('https://ror.org/1234')
         find('input[name=commit]').click
       end
-      expect(page.find("##{@match.id}_row")).to have_text('https://ror.org/1234')
+      expect(page).to have_text('Test University')
       changed = StashEngine::Tenant.find(@match.id)
       expect(changed.ror_ids).to include('https://ror.org/1234')
     end
 
     it 'allows changing display as a system admin', js: true do
-      visit tenants_path
+      visit tenant_path(@match)
       expect(page).to have_content(@match.short_name)
       within(:css, "form[action=\"#{edit_tenant_path(id: @match.id)}\"]") do
-        find('.c-admin-edit-icon').click
+        find('button').click
       end
       within(:css, '#genericModalDialog') do
         find('#partner_display').click
         find('input[name=commit]').click
       end
-      expect(page.find("##{@match.id}_row")).to have_text('Hidden')
+      expect(page).to have_text("Partner display:\nfalse")
       changed = StashEngine::Tenant.find(@match.id)
       expect(changed.partner_display).to be false
     end
 
     it 'allows disabling as a system admin', js: true do
-      visit tenants_path
+      visit tenant_path(@match)
       expect(page).to have_content(@match.short_name)
       within(:css, "form[action=\"#{edit_tenant_path(id: @match.id)}\"]") do
-        find('.c-admin-edit-icon').click
+        find('button').click
       end
       within(:css, '#genericModalDialog') do
         find('#enabled').click
         find('input[name=commit]').click
       end
-      expect(page.find("##{@match.id}_row")).to have_text('Disabled', minimum: 2, wait: 5)
+      expect(page).to have_text("Enabled:\nfalse")
       changed = StashEngine::Tenant.find(@match.id)
       expect(changed.enabled).to eq(false)
     end
 
     it 'allows adding a flag as a system admin', js: true do
-      visit tenants_path
+      visit tenant_path(@match)
       expect(page).to have_content(@match.short_name)
       within(:css, "form[action=\"#{edit_tenant_path(id: @match.id)}\"]") do
-        find('.c-admin-edit-icon').click
+        find('button').click
       end
       within(:css, '#genericModalDialog') do
         check 'Flag'
         fill_in 'note', with: 'Test flag note'
         find('input[name=commit]').click
       end
-      expect(page.find("##{@match.id}_row")).to have_css('i[title="Test flag note"]')
+      expect(page).to have_text('Test flag note')
       changed = StashEngine::Tenant.find(@match.id)
       expect(changed.flag.note).to eq('Test flag note')
     end

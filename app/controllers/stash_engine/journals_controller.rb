@@ -44,10 +44,17 @@ module StashEngine
       @journals = @journals.page(@page).per(@page_size).includes(%i[flag issns sponsor])
     end
 
+    def show
+      @journal = authorize StashEngine::Journal.find(params[:id])
+    end
+
     def edit
       @journal = authorize StashEngine::Journal.find(params[:id])
-      @payment_configuration = @journal.payment_configuration || @journal.build_payment_configuration
       respond_to(&:js)
+    end
+
+    def integration
+      @journal = authorize StashEngine::Journal.find(params[:id])
     end
 
     def update
@@ -75,9 +82,9 @@ module StashEngine
       @journal.issns.each { |is| errs.concat(is.errors.full_messages) }
       if errs.any?
         @error_message = errs[0]
-        render 'stash_engine/shared/update_error' and return
+        render 'stash_engine/shared/update_error', formats: [:js] and return
       end
-      render js: "window.location.search = '?q=#{@journal.single_issn}'"
+      redirect_to @journal
     end
 
     private

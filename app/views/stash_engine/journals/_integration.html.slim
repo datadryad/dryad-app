@@ -1,0 +1,18 @@
+.att-value
+  b Type:
+  - if @journal.has_integration?(:scholarone)
+    span ScholarOne
+  - elsif @journal.manuscript_number_regex.present?
+    span Email
+  - elsif @journal.api_journal?
+    span API
+  - else 
+    span No known integration
+.att-value
+  b Active:
+  span = @journal.integrated_at.present? ? true : false
+- if @journal.integrated_at.present?
+  .att-value
+    b Last received data:
+    span = formatted_date(@journal.integrated_at)
+p style="fonr-size: .98rem" Note: API type will not appear unless API integration is active

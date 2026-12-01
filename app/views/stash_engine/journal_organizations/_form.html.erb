@@ -16,22 +16,3 @@
   <%= label_tag 'parent_org_id', 'Choose a sponsoring organization' %>
   <%= select_tag('parent_org_id', options_for_select(options, @org.parent_org_id), class: 'c-input__select') %>
 </div>
-
-<h2>Partnership</h2>
-<%
-  plan_options = [['', 'None']] + StashEngine::Journal::PAYMENT_PLANS.map { |p| [p, p.capitalize] }
-  sponsor_id = @org.parent_org_id
-%>
-
-<div id="payment_plan_notice" role="status" class="callout warn" <%= !sponsor_id ? 'hidden' : ''  %>>
-  <p>The payment plan must be selected for the top level organization.</p>
-</div>
-<div id="limits_notice" role="status" class="callout warn" <%= sponsor_id ? 'hidden' : ''  %>>
-  <p>Payment limits can also be set on each lowest level organization.</p>
-</div>
-
-<%= render '/stash_engine/payment_configuration/form', format: :html,
-  sponsor_id: sponsor_id,
-  payment_configuration: @payment_configuration,
-  plan_options: plan_options
-%>

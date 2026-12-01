@@ -1,5 +1,5 @@
 <h1 id="dialog-title">Enter a new institutional partner</h1>
-<%= form_with(url: tenants_path, method: :post, local: false) do |form| -%>
+<%= form_with(url: tenants_path, method: :post) do |form| -%>
   <div class="c-input">
     <%= form.label :id, "Partner ID (usually main portion of web domain)"%>
     <%= form.text_field(:id, required: true, value: '', class: 'c-input__text', style: 'width:100%') %>

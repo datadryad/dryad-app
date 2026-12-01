@@ -22,11 +22,17 @@ module StashEngine
       partner.class.name.parameterize.sub('stashengine-', '').sub('tenant', 'institution').sub('journalorganization', 'publisher')
     end
 
-    def payer_payment_details_debug_path(payer)
+    def partner_details_path(payer)
       payment_details_sponsor_path(id: payer.id, type: make_type(payer))
     end
 
-    def payer_payment_details_path(sponsor)
+    def partner_variable_path(payer)
+      return partner_details_path(payer) if controller.is_a?(PaymentDetailsController)
+
+      url_for(payer)
+    end
+
+    def payer_commitments_path(sponsor)
       payment_commitments_path(sponsor_id: sponsor.id, type: make_type(sponsor))
     end
 

@@ -35,7 +35,6 @@
 <h2>Display</h2>
 <p>This setting controls whether <%= @tenant.short_name.presence || 'the institution'%>, if <b>active</b>, is displayed on the public partner list.</p>
 <p><%= form.check_box :partner_display, {checked: @tenant.partner_display}, 1, 0 %> <%= form.label :partner_display, "Partner is displayed", class: 'c-input__label' %></p>
-
 <h2>Sponsor</h2>
 <p>Are the institution's fees sponsored by another institution?</p>
 <div class="c-input">
@@ -46,16 +45,4 @@
   <%= label_tag 'sponsor_id', 'Choose a sponsoring institution' %>
   <%= select_tag('sponsor_id', options_for_select(options, @tenant.sponsor_id), class: 'c-input__select') %>
 </div>
-
-<h2>Partnership</h2>
-<div id="payment_notice" role="status" class="callout warn" <%= !@tenant.sponsor_id ? 'hidden' : ''  %>>
-  <p>Payment information must be set at the sponsor level.</p>
-</div>
-
-<div id="payment_container" <%= @tenant.sponsor_id ? 'hidden' : ''  %>>
-<%= render '/stash_engine/payment_configuration/form', format: :html,
-  sponsor_id: nil,
-  payment_configuration: @payment_configuration,
-  plan_options: [ ['', 'None'] ] + StashEngine::Tenant::PAYMENT_PLANS.map {|p| [p, p.capitalize]}
-%>
 </div>

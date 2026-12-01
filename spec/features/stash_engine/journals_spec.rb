@@ -47,63 +47,63 @@ RSpec.feature 'Journals', type: :feature do
     end
 
     it 'allows changing ISSNs as a system admin', js: true do
-      visit journals_path
+      visit journal_path(@journal)
       expect(page).to have_content(@journal.title)
       within(:css, "form[action=\"#{edit_journal_path(id: @journal.id)}\"]") do
-        find('.c-admin-edit-icon').click
+        find('button').click
       end
       within(:css, '#genericModalDialog') do
         find('#issn').set('1111-2222')
         find('input[name=commit]').click
       end
-      expect(page.find("#row_#{@journal.id}")).to have_text('1111-2222')
+      expect(page).to have_text('1111-2222')
       changed = StashEngine::Journal.find(@journal.id)
       expect(changed.issn_array).to include('1111-2222')
     end
 
     it 'allows changing ppr default as a system admin', js: true do
-      visit journals_path
+      visit journal_path(@journal)
       expect(page).to have_content(@journal.title)
       within(:css, "form[action=\"#{edit_journal_path(id: @journal.id)}\"]") do
-        find('.c-admin-edit-icon').click
+        find('button').click
       end
       within(:css, '#genericModalDialog') do
         find('#default_to_ppr').click
         find('input[name=commit]').click
       end
-      expect(page.find("#row_#{@journal.id}")).to have_text('True')
+      expect(page).to have_text("Default to PPR:\ntrue")
       changed = StashEngine::Journal.find(@journal.id)
       expect(changed.default_to_ppr).to be true
     end
 
     it 'allows changing sponsor as a system admin', js: true do
       org = create(:journal_organization)
-      visit journals_path
+      visit journal_path(@journal)
       expect(page).to have_content(@journal.title)
       within(:css, "form[action=\"#{edit_journal_path(id: @journal.id)}\"]") do
-        find('.c-admin-edit-icon').click
+        find('button').click
       end
       within(:css, '#genericModalDialog') do
         find("#sponsor_id option[value='#{org.id}']").select_option
         find('input[name=commit]').click
       end
-      expect(page.find("#row_#{@journal.id}")).to have_text(org.name)
+      expect(page).to have_text(org.name)
       changed = StashEngine::Journal.find(@journal.id)
       expect(changed.sponsor_id).to be org.id
     end
 
     it 'allows adding a flag as a system admin', js: true do
-      visit journals_path
+      visit journal_path(@journal)
       expect(page).to have_content(@journal.title)
       within(:css, "form[action=\"#{edit_journal_path(id: @journal.id)}\"]") do
-        find('.c-admin-edit-icon').click
+        find('button').click
       end
       within(:css, '#genericModalDialog') do
         check 'Flag'
         fill_in 'note', with: 'Test flag note'
         find('input[name=commit]').click
       end
-      expect(page.find("#row_#{@journal.id}")).to have_css('i[title="Test flag note"]')
+      expect(page).to have_text('Test flag note')
       changed = StashEngine::Journal.find(@journal.id)
       expect(changed.flag.note).to eq('Test flag note')
     end

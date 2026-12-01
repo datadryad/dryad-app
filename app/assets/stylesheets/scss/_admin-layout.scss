@@ -551,6 +551,12 @@
   }  
 }
 
+.att-value {
+  display: flex;
+  column-gap: .5ch;
+  align-items: baseline;
+}
+
 .payment-log {
   li {
     display: flex;

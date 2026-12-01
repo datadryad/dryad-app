@@ -1,2 +1,3 @@
-document.getElementById("row_<%= @journal.id %>").innerHTML = "<%= escape_javascript(render partial: 'admin_journal_row', locals: {j: @journal}) %>";
+document.getElementById("basic-settings").innerHTML = "<%= escape_javascript(render partial: 'settings') %>";
+document.getElementById("integration-settings").innerHTML = "<%= escape_javascript(render partial: 'integration') %>";
 document.getElementById('genericModalDialog').close();
