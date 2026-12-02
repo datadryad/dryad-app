@@ -24,6 +24,11 @@ module StashEngine
       @orgs = @orgs.page(@page).per(@page_size)
     end
 
+    def show
+      @org = authorize StashEngine::JournalOrganization.find(params[:id])
+      @limits_service = Payments::Sponsor.new(@org.limits_sponsor, plan: @payment_plan, year: Date.today.year)
+    end
+
     def edit
       @org = authorize StashEngine::JournalOrganization.find(params[:id])
       @payment_configuration = @org.payment_configuration || @org.build_payment_configuration
@@ -54,9 +59,9 @@ module StashEngine
       errs = @org.errors.full_messages
       if errs.any?
         @error_message = errs[0]
-        render 'stash_engine/shared/update_error' and return
+        render 'stash_engine/shared/update_error', formats: [:js] and return
       end
-      render js: "window.location.search = '?q=#{@org.name}'"
+      redirect_to @org
     end
 
     private

@@ -82,7 +82,7 @@ class PaymentRecord < ApplicationRecord
         url = Rails.application.routes.url_helpers.journals_path(id: payer.id)
         text = payer.title
       when 'StashEngine::Tenant'
-        url = Rails.application.routes.url_helpers.tenants_path(id: payer.id)
+        url = Rails.application.routes.url_helpers.tenant_path(id: payer.id)
         text = payer.short_name
       end
     end

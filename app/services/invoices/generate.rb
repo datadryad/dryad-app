@@ -55,6 +55,7 @@ module Invoices
       context = PdfTemplateContext.new
       context.instance_variable_set(:@sponsor, sponsor)
       context.instance_variable_set(:@identifiers, Payments::Sponsor.new(sponsor, year: year).invoice_identifiers)
+      context.instance_variable_set(:@identifiers, StashEngine::Identifier.none)
       context.instance_variable_set(:@calculations, summary)
       rendered_html = erb_template.result(context.instance_eval { binding })
 

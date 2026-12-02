@@ -276,7 +276,7 @@ Rails.application.routes.draw do
           post 'api', to: 'api_application'
         end
       end
-      resources :users, :tenants, :journals, :journal_organizations
+      resources :users, :tenants, :journals, :journal_organizations, except: [:destroy]
     end
 
     # admin_dashboard

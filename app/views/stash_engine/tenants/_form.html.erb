@@ -29,13 +29,12 @@
   <%= form.label :campus_contacts, "Place each email address on a new line:"%>
   <%= form.text_area(:campus_contacts, value: @tenant.campus_contacts&.join("\n"), class: 'c-input__textarea', style: 'width:100%') %>
 </div>
-<h2>Active</h2>
+<h2>Enabled</h2>
 <p>This setting controls whether <%= @tenant.short_name.presence || 'the institution'%> is enabled and selectable from the admin dashboard.</p>
-<p><%= form.check_box :enabled, {checked: @tenant.enabled}, 1, 0 %> <%= form.label :enabled, "Partner is active", class: 'c-input__label' %></p>
+<p><%= form.check_box :enabled, {checked: @tenant.enabled}, 1, 0 %> <%= form.label :enabled, "Partner is enabled", class: 'c-input__label' %></p>
 <h2>Display</h2>
-<p>This setting controls whether <%= @tenant.short_name.presence || 'the institution'%>, if <b>active</b>, is displayed on the public partner list.</p>
+<p>This setting controls whether <%= @tenant.short_name.presence || 'the institution'%>, if <b>enabled</b>, is displayed on the public partner list.</p>
 <p><%= form.check_box :partner_display, {checked: @tenant.partner_display}, 1, 0 %> <%= form.label :partner_display, "Partner is displayed", class: 'c-input__label' %></p>
-
 <h2>Sponsor</h2>
 <p>Are the institution's fees sponsored by another institution?</p>
 <div class="c-input">
@@ -46,16 +45,4 @@
   <%= label_tag 'sponsor_id', 'Choose a sponsoring institution' %>
   <%= select_tag('sponsor_id', options_for_select(options, @tenant.sponsor_id), class: 'c-input__select') %>
 </div>
-
-<h2>Partnership</h2>
-<div id="payment_notice" role="status" class="callout warn" <%= !@tenant.sponsor_id ? 'hidden' : ''  %>>
-  <p>Payment information must be set at the sponsor level.</p>
-</div>
-
-<div id="payment_container" <%= @tenant.sponsor_id ? 'hidden' : ''  %>>
-<%= render '/stash_engine/payment_configuration/form', format: :html,
-  sponsor_id: nil,
-  payment_configuration: @payment_configuration,
-  plan_options: [ ['', 'None'] ] + StashEngine::Tenant::PAYMENT_PLANS.map {|p| [p, p.capitalize]}
-%>
 </div>

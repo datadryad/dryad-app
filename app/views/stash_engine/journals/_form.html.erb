@@ -14,14 +14,6 @@
 <%= form.text_area(:alt_title, value: @journal.alternate_titles.map(&:title).join("\n"), class: 'c-input__textarea', style: 'width:100%;') %>
 </div>
 <p><%= form.check_box :preprint_server, {checked: @journal.preprint_server}, 1, 0 %> <%= form.label :preprint_server, "When checked, the journal is included on lists of preprint servers" %></p>
-<p class="o-admin-form-inline">
-<%= form.label :journal_code, "Identifying short code for email integration"%>
-<%= form.text_field(:journal_code, value: @journal.journal_code, class: 'c-input__text', style: 'font-family: Monaco, monospace; font-size: .8em;') %>
-</p>
-<p class="o-admin-form-inline">
-<%= form.label :manuscript_number_regex, "Manuscript number RegEx"%>
-<%= form.text_field(:manuscript_number_regex, value: @journal.manuscript_number_regex, class: 'c-input__text', style: 'flex: 2; font-family: Monaco, monospace; font-size: .8em;') %>
-</p>
 </div>
 <h3>Peer review</h3>
 <p><%= form.check_box :default_to_ppr, {checked: @journal.default_to_ppr, disabled: !@journal.allow_review_workflow}, 1, 0 %> <%= form.label :default_to_ppr, "When checked, PPR is enforced for submissions" %></p>
@@ -55,8 +47,4 @@
   %>
   <%= label_tag 'sponsor_id', 'Choose a sponsoring organization'%>
   <%= select_tag('sponsor_id', options_for_select(options, @journal.sponsor_id), class: 'c-input__select') %>
-</div>
-
-<div id="payment_notice" role="status" class="callout warn">
-  <p>Payment information must be set at the publisher level.</p>
 </div>

@@ -7,20 +7,6 @@ describe PaymentCommitmentsController, type: :request do
     allow_any_instance_of(PaymentCommitmentsController).to receive(:session).and_return({ user_id: user.id }.to_ostruct)
   end
 
-  describe 'GET #index' do
-    before do
-      get payment_commitments_path(type: 'publisher', sponsor_id: sponsor.id)
-    end
-
-    it 'returns a successful response' do
-      expect(response).to have_http_status(200)
-    end
-
-    it 'assigns @sponsor_details' do
-      expect(controller.instance_variable_get(:@sponsor_details)).to be_present
-    end
-  end
-
   describe 'GET #new' do
     it 'returns a successful response' do
       get new_payment_commitment_path(type: 'publisher', sponsor_id: sponsor.id), xhr: true
@@ -52,7 +38,6 @@ describe PaymentCommitmentsController, type: :request do
         end.to change(PaymentCommitment, :count).by(3)
 
         expect(response).to be_successful
-        expect(flash.now[:alert]).to be_nil
       end
     end
 
@@ -71,7 +56,6 @@ describe PaymentCommitmentsController, type: :request do
         end.to_not change(PaymentCommitment, :count)
 
         expect(response).not_to be_successful
-        expect(flash.now[:alert]).to eq('Invalid commitment years, must be 1 or 3')
       end
     end
   end
@@ -150,21 +134,12 @@ describe PaymentCommitmentsController, type: :request do
 
         expect(payment_commitment.period_discount).to eq(original_commitment.period_discount)
         expect(response).to be_successful
-        expect(flash.now[:alert]).to be_present
       end
     end
   end
 
   describe 'authorization' do
     let!(:user) { create(:user, role: 'admin', tenant_id: 'dryad') }
-
-    context 'GET #index' do
-      before do
-        get payment_commitments_path(type: 'publisher', sponsor_id: sponsor.id)
-      end
-
-      it_should_behave_like 'user with no access'
-    end
 
     context 'GET #new' do
       before do

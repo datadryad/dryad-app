@@ -1,15 +1,16 @@
 <td>
   <div class="c-lined-table__with-actions">
-    <div class="c-lined-table__data"><%= t.id %></div>
+    <div class="c-lined-table__data">
+      <% if policy(t).edit? %>
+        <%= link_to(t.id, tenant_path(id: t.id)) %>
+      <% else %>        
+        <%= t.id %>
+      <% end %>      
+    </div>
     <% if policy(t).edit? %>
       <div class="c-lined-table__with-actions">
-          <% if t.flag.present? %>
-            <span><i class="fas fa-flag inst" aria-label="Flagged" title="<%= t.flag.note %>"></i></span>
-          <% end %>
-        <%= form_with(url: edit_tenant_path(id: t.id), method: :get, local: false) do %>
-          <button class="c-admin-edit-icon" aria-label="Edit institution" aria-haspopup="dialog" id="edit_button_<%= t.id %>">
-            <i class="fa fa-pencil" aria-hidden="true"></i>
-          </button>
+        <% if t.flag.present? %>
+          <span><i class="fas fa-flag inst" aria-label="Flagged" title="<%= t.flag.note %>"></i></span>
         <% end %>
       </div>
     <% end %>
@@ -57,10 +58,7 @@
       <a href="<%= partner_dashboard_path(type: 'institution', id: t.id) %>" class="c-admin-edit-icon" title="Partner dashboard" aria-label="Partner dashboard"><i class="fas fa-gauge-simple-high" aria-hidden="true"></i></a>
     <% end %>
     <% if policy(:payment_details).sponsor? %>
-      <a href="<%= payer_payment_details_debug_path(t) %>" class="c-admin-edit-icon" title="Payment details" aria-label="Payment details"><i class="fas fa-code" aria-hidden="true"></i></a>
-    <% end %>
-    <% if policy(:payment_commitment).index? %>
-      <a href="<%= payer_payment_details_path(t) %>" class="c-admin-edit-icon" title="Contracts details" aria-label="Contracts details"><i class="fas fa-dollar" aria-hidden="true"></i></a>
+      <a href="<%= partner_details_path(t) %>" class="c-admin-edit-icon" title="Payment details" aria-label="Payment details"><i class="fas fa-code" aria-hidden="true"></i></a>
     <% end %>
   </div>
   <% else %>

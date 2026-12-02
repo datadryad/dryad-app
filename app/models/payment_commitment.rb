@@ -42,7 +42,7 @@ class PaymentCommitment < ApplicationRecord
 
   belongs_to :sponsor, polymorphic: true
 
-  validates_presence_of :note
+  validates_presence_of :note, :asf
   validates_uniqueness_of :year, scope: :sponsor, conditions: -> { where(deleted_at: nil) }
   validates :dpc_tier, inclusion: { in: :available_tiers, message: 'is invalid' }
 

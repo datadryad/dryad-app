@@ -20,7 +20,7 @@ module Invoices
       raise 'Invalid sponsor' unless sponsor.present?
       raise 'Sponsor contract is not configured' unless commitment.present?
 
-      @current_invoice_total = current_commitment.asf_due + dpc_commitment_price(current_commitment) + current_commitment.ldf_commitment
+      @current_invoice_total = current_commitment.asf_due + current_commitment.dpc_commitment_price + current_commitment.ldf_commitment
       @asf_prepaid_for_next_year = current_commitment.asf_prepaid - @current_invoice_total
       @current_invoice_payment = @asf_prepaid_for_next_year > 0 ? 0 : @current_invoice_total - current_commitment.asf_prepaid
       @prepay_carryover_used = [@current_invoice_total, current_commitment.asf_prepaid].min
@@ -152,9 +152,14 @@ module Invoices
     end
 
     def prepayment_balance
+      prepayment_used = if @asf_prepaid_for_next_year > 0
+                          @asf_prepaid_for_next_year - @total_next_invoice
+                        else
+                          0
+                        end
       result << ['2027 Starting Prepayment Balance', formatted_amount(@asf_prepaid_for_next_year)]
       result << ["#{year} Additional Charges for Usage above Commitment", formatted_amount(@dpc_overage_charges.abs)]
-      result << ['Prepayment Used to Cover Additional Charges', formatted_amount(-@dpc_overage_charges.abs)]
+      result << ['Prepayment Used to Cover Additional Charges', formatted_amount(prepayment_used)]
       result << ['Prepayment Balance Available for Future Use', formatted_amount(@asf_prepaid_for_next_year)]
     end
 
@@ -192,7 +197,8 @@ module Invoices
       @next_year_prepayment = [@asf_prepaid_for_next_year, @total_next_invoice].min
       result << ["#{next_commitment.year} Amount Due", formatted_amount(@total_next_invoice)]
       result << ['Prepayment Credit Applied', formatted_amount(@next_year_prepayment)]
-      result << ["#{next_commitment.year} Amount Invoiced", formatted_amount(@total_next_invoice - @next_year_prepayment)]
+      result << [' Additional Charges Applied', formatted_amount(@dpc_overage_charges.abs)]
+      result << ["#{next_commitment.year} Amount Invoiced", formatted_amount(@total_next_invoice - @next_year_prepayment + @dpc_overage_charges.abs)]
       add_separator
     end
 
@@ -237,17 +243,6 @@ module Invoices
 
     def next_commitment
       @next_commitment ||= PaymentCommitment.where(year: year + 1, sponsor: sponsor).first
-    end
-
-    def dpc_commitment_price(current_commitment)
-      return current_commitment.dpc_commitment_price if current_commitment.dpc_tier != CUSTOM_ESTIMATED_DATASETS_TIER[:tier]
-
-      price = CUSTOM_ESTIMATED_DATASETS_TIER[:prices].find do |tier|
-        formatted_amount(tier[:price]) if tier[:year] == current_commitment.year
-      end
-      return consumed_dpc * price[:price] if price
-
-      raise 'Wrong commitments DPC configuration. Please check the contract and update the commitments.'
     end
   end
 end
