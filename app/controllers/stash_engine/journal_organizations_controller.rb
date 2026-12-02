@@ -1,5 +1,5 @@
 module StashEngine
-  class JournalOrganizationAdminController < ApplicationController
+  class JournalOrganizationsController < ApplicationController
     helper SortableTableHelper
     before_action :require_user_login
     before_action :setup_paging, only: :index
@@ -37,7 +37,7 @@ module StashEngine
       errs = @org.errors.full_messages
       if errs.any?
         @error_message = errs[0]
-        render 'stash_engine/user_admin/update_error' and return
+        render 'stash_engine/shared/update_error' and return
       end
       respond_to(&:js)
     end
@@ -54,7 +54,7 @@ module StashEngine
       errs = @org.errors.full_messages
       if errs.any?
         @error_message = errs[0]
-        render 'stash_engine/user_admin/update_error' and return
+        render 'stash_engine/shared/update_error' and return
       end
       render js: "window.location.search = '?q=#{@org.name}'"
     end

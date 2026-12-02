@@ -13,7 +13,7 @@ class ExternalIntegrationsController < ApplicationController
     @integration = ExternalIntegration.create permit_params
     if @integration.errors.any?
       @error_message = @integration.errors.full_messages.first
-      render 'stash_engine/user_admin/update_error' and return
+      render 'stash_engine/shared/update_error' and return
     end
     render :close_modal
   end
@@ -23,7 +23,7 @@ class ExternalIntegrationsController < ApplicationController
     @integration.update permit_params
     if @integration.errors.any?
       @error_message = @integration.errors.full_messages.first
-      render 'stash_engine/user_admin/update_error' and return
+      render 'stash_engine/shared/update_error' and return
     end
     render :close_modal
   end

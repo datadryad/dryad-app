@@ -1,5 +1,5 @@
 module StashEngine
-  class TenantAdminController < ApplicationController
+  class TenantsController < ApplicationController
     helper SortableTableHelper
     before_action :require_user_login
     before_action :setup_paging, only: :index
@@ -43,6 +43,11 @@ module StashEngine
       @tenants = @tenants.includes(%i[logo ror_orgs flag]).page(@page).per(@page_size)
     end
 
+    def show
+      @tenant = authorize StashEngine::Tenant.find(params[:id])
+      @limits_service = Payments::Sponsor.new(@tenant.limits_sponsor, plan: @payment_plan, year: Date.today.year)
+    end
+
     def edit
       @tenant = authorize StashEngine::Tenant.find(params[:id])
       @payment_configuration = @tenant.payment_configuration || @tenant.build_payment_configuration
@@ -56,7 +61,7 @@ module StashEngine
       errs = @tenant.errors.full_messages
       if errs.any?
         @error_message = errs[0]
-        render 'stash_engine/user_admin/update_error' and return
+        render 'stash_engine/shared/update_error' and return
       end
       update_associations
       respond_to(&:js)
@@ -76,7 +81,7 @@ module StashEngine
       errs = @tenant.errors.full_messages
       if errs.any?
         @error_message = errs[0]
-        render 'stash_engine/user_admin/update_error' and return
+        render 'stash_engine/shared/update_error' and return
       end
       update_associations
       render js: "window.location.search = '?q=#{edit_params[:id]}'"

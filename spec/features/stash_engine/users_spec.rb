@@ -1,4 +1,4 @@
-RSpec.feature 'UserAdmin', type: :feature do
+RSpec.feature 'Users', type: :feature do
 
   include DatasetHelper
   include Mocks::CurationActivity
@@ -8,7 +8,7 @@ RSpec.feature 'UserAdmin', type: :feature do
   include Mocks::Stripe
   include Mocks::DataFile
 
-  context :user_admin do
+  context :users do
 
     before(:each) do
       mock_salesforce!
@@ -25,7 +25,7 @@ RSpec.feature 'UserAdmin', type: :feature do
         @user1 = create(:user, tenant_id: 'match_tenant')
         @user2 = create(:user, tenant_id: 'ucop')
       end.to change(StashEngine::User, :count).by(2)
-      visit stash_url_helpers.user_admin_path
+      visit users_path
       select 'Match Tenant', from: 'tenant_filter'
       click_on 'Search'
       expect(page).to have_link(@user1.name)
@@ -35,12 +35,12 @@ RSpec.feature 'UserAdmin', type: :feature do
     describe 'Editing users', js: true do
       before(:each) do
         expect { @user = create(:user) }.to change(StashEngine::User, :count).by(1)
-        visit stash_url_helpers.user_admin_path
+        visit users_path
         expect(page).to have_link(@user.name)
       end
 
       it 'allows changing user email as a system admin', js: true do
-        within(:css, "form[action=\"#{stash_url_helpers.user_edit_path(id: @user.id)}\"]") do
+        within(:css, "form[action=\"#{edit_user_path(id: @user.id)}\"]") do
           find('.c-admin-edit-icon').click
         end
         within(:css, '#genericModalDialog') do
@@ -52,7 +52,7 @@ RSpec.feature 'UserAdmin', type: :feature do
 
       it 'allows changing user tenant as a system admin', js: true do
         dryad = create(:tenant_dryad)
-        within(:css, "form[action=\"#{stash_url_helpers.user_edit_path(id: @user.id)}\"]") do
+        within(:css, "form[action=\"#{edit_user_path(id: @user.id)}\"]") do
           find('.c-admin-edit-icon').click
         end
         within(:css, '#genericModalDialog') do
@@ -64,7 +64,7 @@ RSpec.feature 'UserAdmin', type: :feature do
       end
 
       it 'allows adding a flag as a system admin', js: true do
-        within(:css, "form[action=\"#{stash_url_helpers.user_edit_path(id: @user.id)}\"]") do
+        within(:css, "form[action=\"#{edit_user_path(id: @user.id)}\"]") do
           find('.c-admin-edit-icon').click
         end
         within(:css, '#genericModalDialog') do
@@ -76,7 +76,7 @@ RSpec.feature 'UserAdmin', type: :feature do
       end
 
       it 'shows the system roles selection' do
-        within(:css, "form[action=\"#{stash_url_helpers.user_edit_path(id: @user.id)}\"]") do
+        within(:css, "form[action=\"#{edit_user_path(id: @user.id)}\"]") do
           find('.c-admin-edit-icon').click
         end
         expect(page).to have_content('Dryad system roles:')
@@ -89,7 +89,7 @@ RSpec.feature 'UserAdmin', type: :feature do
           @journal = create(:journal)
           create(:funder)
           @user.update(tenant_id: 'dryad')
-          within(:css, "form[action=\"#{stash_url_helpers.user_edit_path(id: @user.id)}\"]") do
+          within(:css, "form[action=\"#{edit_user_path(id: @user.id)}\"]") do
             find('.c-admin-edit-icon').click
           end
         end
@@ -146,7 +146,7 @@ RSpec.feature 'UserAdmin', type: :feature do
             journal = create(:journal)
             create(:role, user: @user, role_object: journal)
             @user.update(orcid: nil)
-            within(:css, "form[action=\"#{stash_url_helpers.user_edit_path(id: @user.id)}\"]") do
+            within(:css, "form[action=\"#{edit_user_path(id: @user.id)}\"]") do
               find('.c-admin-edit-icon').click
             end
           end
@@ -164,7 +164,7 @@ RSpec.feature 'UserAdmin', type: :feature do
         describe 'system role' do
           before(:each) do
             create(:role, user: @user)
-            within(:css, "form[action=\"#{stash_url_helpers.user_edit_path(id: @user.id)}\"]") do
+            within(:css, "form[action=\"#{edit_user_path(id: @user.id)}\"]") do
               find('.c-admin-edit-icon').click
             end
           end
@@ -185,7 +185,7 @@ RSpec.feature 'UserAdmin', type: :feature do
             create(:tenant_dryad)
             @user.update(tenant_id: 'dryad')
             create(:role, user: @user, role_object: @user.tenant)
-            within(:css, "form[action=\"#{stash_url_helpers.user_edit_path(id: @user.id)}\"]") do
+            within(:css, "form[action=\"#{edit_user_path(id: @user.id)}\"]") do
               find('.c-admin-edit-icon').click
             end
             expect(page).to have_text('Institution role')
@@ -207,7 +207,7 @@ RSpec.feature 'UserAdmin', type: :feature do
           before(:each) do
             org = create(:journal_organization)
             create(:role, user: @user, role_object: org)
-            within(:css, "form[action=\"#{stash_url_helpers.user_edit_path(id: @user.id)}\"]") do
+            within(:css, "form[action=\"#{edit_user_path(id: @user.id)}\"]") do
               find('.c-admin-edit-icon').click
             end
             expect(page).to have_text('Publisher role')
@@ -229,7 +229,7 @@ RSpec.feature 'UserAdmin', type: :feature do
           before(:each) do
             journal = create(:journal)
             create(:role, user: @user, role_object: journal)
-            within(:css, "form[action=\"#{stash_url_helpers.user_edit_path(id: @user.id)}\"]") do
+            within(:css, "form[action=\"#{edit_user_path(id: @user.id)}\"]") do
               find('.c-admin-edit-icon').click
             end
             expect(page).to have_text('Journal role')
@@ -251,7 +251,7 @@ RSpec.feature 'UserAdmin', type: :feature do
           before(:each) do
             funder = create(:funder)
             create(:role, user: @user, role_object: funder)
-            within(:css, "form[action=\"#{stash_url_helpers.user_edit_path(id: @user.id)}\"]") do
+            within(:css, "form[action=\"#{edit_user_path(id: @user.id)}\"]") do
               find('.c-admin-edit-icon').click
             end
             expect(page).to have_text('Funder role')
@@ -274,7 +274,7 @@ RSpec.feature 'UserAdmin', type: :feature do
 
       it 'does not allow merging users as a curator', js: true do
         sign_in(create(:user, role: 'curator'), false)
-        visit stash_url_helpers.user_admin_path
+        visit users_path
         expect(page).to have_link(@user.name)
         expect(page).to have_link(@user2.name)
         expect(page).not_to have_css("#user_ids_selections_#{@user.id}")
@@ -291,7 +291,7 @@ RSpec.feature 'UserAdmin', type: :feature do
         target_email = @user2.email
         target_orcid = @user.orcid
 
-        visit stash_url_helpers.user_admin_path
+        visit users_path
         expect(page).to have_link(@user.name)
         expect(page).to have_link(@user2.name)
 

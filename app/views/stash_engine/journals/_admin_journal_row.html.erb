@@ -6,7 +6,7 @@
       <% if j.flag.present? %>
         <span><i class="fas fa-flag jour" aria-label="Flagged" title="<%= j.flag.note %>"></i></span>
       <% end %>
-      <%= form_with(url: journal_edit_path(id: j.id), method: :get, local: false) do %>
+      <%= form_with(url: edit_journal_path(id: j.id), method: :get, local: false) do %>
         <button class="c-admin-edit-icon" aria-label="Edit journal" aria-haspopup="dialog" id="edit_button_<%= j.id %>">
           <i class="fas fa-pencil" aria-hidden="true"></i>
         </button>
@@ -66,11 +66,11 @@
 </td>
 <td>
   <% if j.sponsor_id.present? %>
-    <a href="<%= publisher_admin_path(q: j.sponsor.name) %>"><%= j.sponsor.name %></a>
+    <a href="<%= journal_organizations_path(q: j.sponsor.name) %>"><%= j.sponsor.name %></a>
   <% end %>
 </td>
 <td>
   <% if j.payment_sponsor.present? && j.payment_sponsor.id != j.sponsor_id %>
-    <a href="<%= publisher_admin_path(q: j.payment_sponsor&.name) %>"><%= j.payment_sponsor&.name %></a>
+    <a href="<%= journal_organizations_path(q: j.payment_sponsor&.name) %>"><%= j.payment_sponsor&.name %></a>
   <% end %>
 </td>

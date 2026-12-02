@@ -1,6 +1,18 @@
-RSpec.feature 'TenantAdmin', type: :feature do
+RSpec.feature 'Tenants', type: :feature do
 
-  context :tenant_admin do
+  context :logos do
+    it 'displays the correct logo for UCOP' do
+      create(:tenant)
+      @user = create(:user, tenant_id: 'ucop')
+      sign_in(@user)
+      visit root_path
+      # Always expect to see the Dryad logo
+      expect(page).to have_css('img[alt="Dryad"]')
+      expect(page).to have_css("img[alt=\" #{@user.tenant.short_name}\"]")
+    end
+  end
+
+  context :tenants do
 
     before(:each) do
       @mock = create(:tenant)
@@ -12,7 +24,7 @@ RSpec.feature 'TenantAdmin', type: :feature do
     end
 
     it 'adds a new tenant', js: true do
-      visit stash_url_helpers.tenant_admin_path
+      visit tenants_path
       click_button 'Add new'
       expect(page).to have_content('Enter a new institutional partner')
       within(:css, '#genericModalDialog') do
@@ -27,7 +39,7 @@ RSpec.feature 'TenantAdmin', type: :feature do
     end
 
     it 'shows an error', js: true do
-      visit stash_url_helpers.tenant_admin_path
+      visit tenants_path
       click_button 'Add new'
       expect(page).to have_content('Enter a new institutional partner')
       within(:css, '#genericModalDialog') do
@@ -47,7 +59,7 @@ RSpec.feature 'TenantAdmin', type: :feature do
         create(:tenant, id: 'member1', short_name: 'Member 1', sponsor_id: 'consortium')
         create(:tenant, id: 'member2', short_name: 'Member 2', sponsor_id: 'consortium')
       end.to change(StashEngine::Tenant, :count).by(3)
-      visit stash_url_helpers.tenant_admin_path
+      visit tenants_path
       select 'Consortium', from: 'consortium'
       click_on 'Search'
       expect(page).to have_content('Member 1')
@@ -56,9 +68,9 @@ RSpec.feature 'TenantAdmin', type: :feature do
     end
 
     it 'allows changing the logo as a system admin', js: true do
-      visit stash_url_helpers.tenant_admin_path
+      visit tenants_path
       expect(page).to have_content(@match.short_name)
-      within(:css, "form[action=\"#{tenant_edit_path(id: @match.id)}\"]") do
+      within(:css, "form[action=\"#{edit_tenant_path(id: @match.id)}\"]") do
         find('.c-admin-edit-icon').click
       end
       within(:css, '#genericModalDialog') do
@@ -72,9 +84,9 @@ RSpec.feature 'TenantAdmin', type: :feature do
     end
 
     it 'allows changing ROR IDs as a system admin', js: true do
-      visit stash_url_helpers.tenant_admin_path
+      visit tenants_path
       expect(page).to have_content(@match.short_name)
-      within(:css, "form[action=\"#{tenant_edit_path(id: @match.id)}\"]") do
+      within(:css, "form[action=\"#{edit_tenant_path(id: @match.id)}\"]") do
         find('.c-admin-edit-icon').click
       end
       within(:css, '#genericModalDialog') do
@@ -87,9 +99,9 @@ RSpec.feature 'TenantAdmin', type: :feature do
     end
 
     it 'allows changing display as a system admin', js: true do
-      visit stash_url_helpers.tenant_admin_path
+      visit tenants_path
       expect(page).to have_content(@match.short_name)
-      within(:css, "form[action=\"#{tenant_edit_path(id: @match.id)}\"]") do
+      within(:css, "form[action=\"#{edit_tenant_path(id: @match.id)}\"]") do
         find('.c-admin-edit-icon').click
       end
       within(:css, '#genericModalDialog') do
@@ -102,9 +114,9 @@ RSpec.feature 'TenantAdmin', type: :feature do
     end
 
     it 'allows disabling as a system admin', js: true do
-      visit stash_url_helpers.tenant_admin_path
+      visit tenants_path
       expect(page).to have_content(@match.short_name)
-      within(:css, "form[action=\"#{tenant_edit_path(id: @match.id)}\"]") do
+      within(:css, "form[action=\"#{edit_tenant_path(id: @match.id)}\"]") do
         find('.c-admin-edit-icon').click
       end
       within(:css, '#genericModalDialog') do
@@ -117,9 +129,9 @@ RSpec.feature 'TenantAdmin', type: :feature do
     end
 
     it 'allows adding a flag as a system admin', js: true do
-      visit stash_url_helpers.tenant_admin_path
+      visit tenants_path
       expect(page).to have_content(@match.short_name)
-      within(:css, "form[action=\"#{tenant_edit_path(id: @match.id)}\"]") do
+      within(:css, "form[action=\"#{edit_tenant_path(id: @match.id)}\"]") do
         find('.c-admin-edit-icon').click
       end
       within(:css, '#genericModalDialog') do
