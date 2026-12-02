@@ -12,8 +12,6 @@
 #
 module StashEngine
   class JournalOrganization < ApplicationRecord
-    def self.use_relative_model_naming? = true
-
     self.table_name = 'stash_engine_journal_organizations'
     PAYMENT_PLANS = %w[SUBSCRIPTION PREPAID DEFERRED TIERED 2025].freeze
 

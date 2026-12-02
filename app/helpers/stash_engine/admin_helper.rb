@@ -29,7 +29,14 @@ module StashEngine
     def partner_variable_path(payer)
       return partner_details_path(payer) if controller.is_a?(PaymentDetailsController)
 
-      url_for(payer)
+      case partner.class.name
+      when 'StashEngine::JournalOrganization'
+        journal_organization_path(payer)
+      when 'StashEngine::Journal'
+        journal_path(payer)
+      when StashEngine::Tenant
+        tenant_path(payer)
+      end
     end
 
     def payer_commitments_path(sponsor)

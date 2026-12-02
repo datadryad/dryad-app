@@ -23,8 +23,6 @@ require 'json'
 require 'ostruct'
 module StashEngine
   class Tenant < ApplicationRecord
-    def self.use_relative_model_naming? = true
-
     self.table_name = 'stash_engine_tenants'
     PAYMENT_PLANS = %w[SUBSCRIPTION TIERED 2025].freeze
 

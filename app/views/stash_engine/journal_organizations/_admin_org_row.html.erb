@@ -1,6 +1,6 @@
 <td>
   <% if policy(o).edit? %>
-      <%= link_to(o.name, url_for(o)) %>
+      <%= link_to(o.name, journal_organization_path(o)) %>
     <% else %>        
       <%= o.name %>
     <% end %>      
@@ -40,7 +40,7 @@
 </td>
 <td>
   <% if o.parent_org && policy(o).edit? %>
-      <%= link_to(o.parent_org.name, url_for(o.parent_org)) %>
+      <%= link_to(o.parent_org.name, journal_organization_path(o.parent_org)) %>
     <% else %>        
       <%= o.parent_org&.name %>
     <% end %>      
