@@ -66,6 +66,7 @@ class PaymentCommitmentService
   end
 
   def update(payment_commitment, attrs)
+    attrs = attrs.to_h.symbolize_keys
     attrs = { dpc_tier: payment_commitment.dpc_tier }.merge(attrs)
     payment_commitment.assign_attributes(attrs)
     payment_commitment.assign_attributes(dpc_attributes(attrs, payment_commitment.year))
