@@ -73,6 +73,7 @@ class PaymentCommitmentsController < StashEngine::ApplicationController
       asf_prepaid: create_params[:asf_prepaid].to_f,
       prepayment_carryover: create_params[:prepayment_carryover].to_f,
       dpc_tier: create_params[:dpc_tier].to_i,
+      dpc_commitment_price: create_params[:dpc_commitment_price].to_f,
       start_date: create_params[:start_date] ? create_params[:start_date].to_date : Time.current,
       consortium_discount: create_params[:consortium_discount].to_i,
       covers_ldf: ActiveModel::Type::Boolean.new.cast(create_params[:covers_ldf]),
@@ -85,7 +86,7 @@ class PaymentCommitmentsController < StashEngine::ApplicationController
   def edit_params
     params.require(:payment_commitment).permit(%i[start_date
                                                   period_discount consortium_discount
-                                                  dpc_tier dpc_carryover
+                                                  dpc_tier dpc_commitment_price dpc_carryover
                                                   covers_ldf ldf_size_limit ldf_commitment ldf_carryover
                                                   asf asf_prepaid prepayment_carryover note])
   end

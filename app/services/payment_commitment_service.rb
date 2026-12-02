@@ -40,38 +40,36 @@ class PaymentCommitmentService
     discounts = COMMITMENT_DISCOUNTS[commitment_years.to_s]
     period_discount = year == 0 ? discounts[0] : discounts[year - 1]
     payment_config = sponsor.payment_configuration
-    tier = dpc_tier_info(options[:dpc_tier])
 
-    {
-      sponsor: sponsor,
-      commitment_years: commitment_years,
-      note: "Create year #{year} - #{for_year} of #{commitment_years} years commitment",
-      year: for_year,
-      year_index: year,
-      start_date: options[:start_date],
-      payment_plan: payment_config.payment_plan,
-      asf: options[:asf],
-      period_discount: period_discount,
-      consortium_discount: options[:consortium_discount],
-      dpc_commitment_price: tier[:price],
-      dpc_commitment: tier[:range].max,
-      dpc_carryover: 0,
-      dpc_tier: options[:dpc_tier],
-      covers_ldf: options[:covers_ldf],
-      ldf_commitment: options[:ldf],
-      ldf_carryover: 0,
-      ldf_size_limit: options[:ldf_size_limit],
-      asf_prepaid: prepaid_asf(options[:asf_prepaid], year, options[:include_year_0]),
-      prepayment_carryover: index == 0 ? options[:prepayment_carryover] : 0,
-      asf_due: calculate_asf_due(options[:asf], period_discount, options[:consortium_discount])
-    }
+    dpc_attributes(options, for_year).merge(
+      {
+        sponsor: sponsor,
+        commitment_years: commitment_years,
+        note: "Create year #{year} - #{for_year} of #{commitment_years} years commitment",
+        year: for_year,
+        year_index: year,
+        start_date: options[:start_date],
+        payment_plan: payment_config.payment_plan,
+        asf: options[:asf],
+        period_discount: period_discount,
+        consortium_discount: options[:consortium_discount],
+        dpc_carryover: 0,
+        covers_ldf: options[:covers_ldf],
+        ldf_commitment: options[:ldf],
+        ldf_carryover: 0,
+        ldf_size_limit: options[:ldf_size_limit],
+        asf_prepaid: prepaid_asf(options[:asf_prepaid], year, options[:include_year_0]),
+        prepayment_carryover: index == 0 ? options[:prepayment_carryover] : 0,
+        asf_due: calculate_asf_due(options[:asf], period_discount, options[:consortium_discount])
+      }
+    )
   end
 
   def update(payment_commitment, attrs)
+    attrs = { dpc_tier: payment_commitment.dpc_tier }.merge(attrs)
     payment_commitment.assign_attributes(attrs)
-    tier = dpc_tier_info(attrs[:dpc_tier])
-    payment_commitment.dpc_commitment_price = tier&.[](:price)
-    payment_commitment.dpc_commitment = tier&.dig(:range)&.max
+    payment_commitment.assign_attributes(dpc_attributes(attrs, payment_commitment.year))
+
     if payment_commitment.valid?
       asf_due = calculate_asf_due(attrs[:asf].to_f, attrs[:period_discount].to_f, attrs[:consortium_discount].to_f)
       payment_commitment.asf_due = asf_due
@@ -104,4 +102,26 @@ class PaymentCommitmentService
     dpc_tier_info(dpc_tier).present?
   end
 
+  def dpc_attributes(attrs, for_year)
+    if attrs[:dpc_tier].to_i != CUSTOM_ESTIMATED_DATASETS_TIER[:tier].to_i
+      tier = dpc_tier_info(attrs[:dpc_tier])
+      return {
+        dpc_commitment_price: tier&.[](:price),
+        dpc_commitment: tier&.[](:range)&.max,
+        dpc_tier: attrs[:dpc_tier]
+      }
+    end
+
+    {
+      dpc_commitment_price: attrs[:dpc_commitment_price],
+      dpc_commitment: attrs[:dpc_commitment_price].to_f / custom_price_for_year(for_year),
+      dpc_tier: attrs[:dpc_tier]
+    }
+  end
+
+  def custom_price_for_year(year)
+    CUSTOM_ESTIMATED_DATASETS_TIER[:prices].each do |price_tier|
+      return price_tier[:price] if price_tier[:year] == year
+    end
+  end
 end

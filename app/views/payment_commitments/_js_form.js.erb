@@ -19,3 +19,15 @@ ldf.addEventListener('change', () => {
       carryover.removeAttribute('readonly')
   }
 })
+
+var dpc_tier = document.getElementById('payment_commitment_dpc_tier')
+dpc_tier.addEventListener('change', () => {
+  var price = document.getElementById('payment_commitment_dpc_commitment_price')
+  if (String(dpc_tier.value) === '17') {
+    price.removeAttribute('readonly')
+  } else {
+    price.setAttribute('readonly', true)
+    price.value = ''
+  }
+})
+

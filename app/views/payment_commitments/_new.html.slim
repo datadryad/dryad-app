@@ -30,7 +30,10 @@ h1 id="dialog-title" Add new contract
     = f.number_field :consortium_discount, value: params[:consortium_discount], class: 'c-input__text'
   .c-input
     label.c-input__label [for=:dpc_tier] Data Publishing Charge (DPC) tier:
-    = f.select :dpc_tier, dpc_pricing_tiers_options,  { selected: params[:dpc_tier] }, class: 'c-input__text'
+    = f.select :dpc_tier, dpc_pricing_tiers_options,  { selected: params[:dpc_tier] }, class: 'c-input__text', id: 'payment_commitment_dpc_tier'
+  .c-input
+    label.c-input__label [for=:dpc_commitment_price] Data Publishing Charge (DPC) paid:
+    = f.number_field :dpc_commitment_price, class: 'c-input__text', id: 'payment_commitment_dpc_commitment_price', readonly: params[:dpc_tier] != CUSTOM_ESTIMATED_DATASETS_TIER[:tier]
 
   h3 Large Data Fees
   .c-input

@@ -158,7 +158,7 @@ describe PaymentCommitmentService, type: :service do
   describe '#update' do
     let(:service) { PaymentCommitmentService.new(sponsor) }
     let!(:payment_commitment) do
-      create(:payment_commitment, sponsor: sponsor, asf: 100, period_discount: 0, consortium_discount: 0, dpc_commitment_price: 2700)
+      create(:payment_commitment, sponsor: sponsor, asf: 100, period_discount: 0, consortium_discount: 0, dpc_commitment_price: 2700, asf_due: 150.0)
     end
 
     context 'with valid parameters' do
@@ -194,10 +194,72 @@ describe PaymentCommitmentService, type: :service do
         service.update(payment_commitment, update_params)
         updated_commitment = PaymentCommitment.find(payment_commitment.id)
 
-        expect(updated_commitment.asf).to be_nil
+        expect(updated_commitment.asf).to eq(100)
         expect(updated_commitment.period_discount).to be_zero
-        expect(updated_commitment.consortium_discount).to eq(5)
-        expect(updated_commitment.asf_due).to be_zero
+        expect(updated_commitment.consortium_discount).to be_zero
+        expect(updated_commitment.asf_due).to eq(150)
+      end
+    end
+
+    context 'with dpc tier changes' do
+      context 'changing to a standard tier' do
+        let(:update_params) do
+          {
+            asf: 10_000,
+            period_discount: 0,
+            consortium_discount: 0,
+            dpc_tier: 3
+          }
+        end
+
+        it 'updates dpc_commitment_price and dpc_commitment based on the new tier' do
+          updated_commitment = service.update(payment_commitment, update_params)
+          updated_commitment.reload
+
+          expect(updated_commitment.dpc_tier).to eq(3)
+          expect(updated_commitment.dpc_commitment_price).to eq(2_700)
+          expect(updated_commitment.dpc_commitment).to eq(25)
+        end
+      end
+
+      context 'changing to the custom tier' do
+        let(:update_params) do
+          {
+            asf: 10_000,
+            period_discount: 0,
+            consortium_discount: 0,
+            dpc_tier: CUSTOM_ESTIMATED_DATASETS_TIER[:tier],
+            dpc_commitment_price: 9_600
+          }
+        end
+
+        it 'computes dpc_commitment from the custom price for the year' do
+          updated_commitment = service.update(payment_commitment, update_params)
+          updated_commitment.reload
+
+          expect(updated_commitment.dpc_tier).to eq(CUSTOM_ESTIMATED_DATASETS_TIER[:tier])
+          expect(updated_commitment.dpc_commitment_price).to eq(9_600)
+          expect(updated_commitment.dpc_commitment).to eq(100)
+        end
+      end
+
+      context 'changing to an invalid tier' do
+        let(:update_params) do
+          {
+            asf: 10_000,
+            period_discount: 0,
+            consortium_discount: 0,
+            dpc_tier: 999
+          }
+        end
+
+        it 'does not update the payment commitment' do
+          service.update(payment_commitment, update_params)
+          updated_commitment = PaymentCommitment.find(payment_commitment.id)
+
+          expect(updated_commitment.dpc_tier).to eq(1)
+          expect(updated_commitment.asf).to eq(100)
+        end
       end
     end
   end
