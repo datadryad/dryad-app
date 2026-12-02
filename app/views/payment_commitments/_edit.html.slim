@@ -29,6 +29,9 @@ h1 id="dialog-title" Edit contract for #{@commitment.year}
     label.c-input__label [for=:dpc_tier] Data Publishing Charge (DPC) tier:
     = f.select :dpc_tier, dpc_pricing_tiers_options,  { selected: @commitment.dpc_tier }, class: 'c-input__text'
   .c-input
+    label.c-input__label [for=:dpc_commitment_price] Data Publishing Charge (DPC) paid:
+    = f.number_field :dpc_commitment_price, class: 'c-input__text', readonly: @commitment.dpc_tier != CUSTOM_ESTIMATED_DATASETS_TIER[:tier]
+  .c-input
     label.c-input__label [for=:dpc_carryover] DPC carryover from previous year:
     = f.number_field :dpc_carryover, class: 'c-input__text'
 

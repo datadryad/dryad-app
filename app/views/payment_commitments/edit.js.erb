@@ -1,4 +1,4 @@
-// open a modal dialog
+// edit modal dialog
 document.getElementById('genericModalContent').innerHTML = '';
 document.getElementById('genericModalContent').append(document.createRange().createContextualFragment("<%= escape_javascript(render partial: 'edit') %>"));
 document.getElementById('genericModalDialog').showModal();
