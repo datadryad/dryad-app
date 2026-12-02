@@ -32,10 +32,14 @@ h3 Authentication
       b #{k.to_s.humanize}:
       span = v.is_a?(Array) ? v.join(', ') : v
 h3 Included organizations (ROR IDs)
-p 
-  - @tenant.ror_orgs.each_with_index do |org, i|
-    a href="#{org.ror_id}" target="_blank"
-      = org.name
-      i class="fas fa-arrow-up-right-from-square exit-icon" aria-label=" (opens in new window)" role="img"
-    - unless i == @tenant.ror_orgs.size - 1
-      |, 
+- if @tenant.ror_orgs.present?
+  p 
+    - @tenant.ror_orgs.each_with_index do |org, i|
+      a href="#{org.ror_id}" target="_blank"
+        = org.name
+        i class="fas fa-arrow-up-right-from-square exit-icon" aria-label=" (opens in new window)" role="img"
+      - unless i == @tenant.ror_orgs.size - 1
+        |, 
+- else
+  .callout.blank
+    p: em None

@@ -29,11 +29,11 @@
   <%= form.label :campus_contacts, "Place each email address on a new line:"%>
   <%= form.text_area(:campus_contacts, value: @tenant.campus_contacts&.join("\n"), class: 'c-input__textarea', style: 'width:100%') %>
 </div>
-<h2>Active</h2>
+<h2>Enabled</h2>
 <p>This setting controls whether <%= @tenant.short_name.presence || 'the institution'%> is enabled and selectable from the admin dashboard.</p>
-<p><%= form.check_box :enabled, {checked: @tenant.enabled}, 1, 0 %> <%= form.label :enabled, "Partner is active", class: 'c-input__label' %></p>
+<p><%= form.check_box :enabled, {checked: @tenant.enabled}, 1, 0 %> <%= form.label :enabled, "Partner is enabled", class: 'c-input__label' %></p>
 <h2>Display</h2>
-<p>This setting controls whether <%= @tenant.short_name.presence || 'the institution'%>, if <b>active</b>, is displayed on the public partner list.</p>
+<p>This setting controls whether <%= @tenant.short_name.presence || 'the institution'%>, if <b>enabled</b>, is displayed on the public partner list.</p>
 <p><%= form.check_box :partner_display, {checked: @tenant.partner_display}, 1, 0 %> <%= form.label :partner_display, "Partner is displayed", class: 'c-input__label' %></p>
 <h2>Sponsor</h2>
 <p>Are the institution's fees sponsored by another institution?</p>

@@ -1,6 +1,10 @@
 #page-columns
   #page-content
-    h1 #{@org.name}
+    .changes-header
+      h1 #{@org.name}
+      a href="#{partner_dashboard_path(type: 'publisher', id: @org.id)}"
+        i class="fas fa-gauge-simple-high" aria-hidden="true" style="margin-right: .35ch;"
+        |Partner dashboard
     .changes-header
       h2#partner-settings style="margin-top: 0" Partner settings
       = form_with(url: edit_journal_organization_path(id: @org.id), method: :get, local: false) do
@@ -10,7 +14,11 @@
     #basic-settings
       = render partial: 'settings'
     h3#journals Journals
-    p = @org.journals_sponsored_deep.map(&:title).join(', ')
+    - if @org.journals_sponsored_deep.present?
+      p = @org.journals_sponsored_deep.map(&:title).join(', ')
+    - else
+      .callout.blank
+        p: em None 
     .changes-header
       h2#payment-settings Payment settings
       = form_with(url: payment_details_edit_path(id: @org.id, type: make_type(@org)), method: :get, local: false) do
@@ -18,11 +26,7 @@
           |Edit 
           i class="fas fa-pencil" aria-hidden="true"
     = render partial: '/payment_details/settings', locals: { partner: @org, inherits: [@org.limits_sponsor, @org.payment_sponsor].uniq.reject{|s| s == @org} }
-    .changes-header
-      h2 id="contracts" Contracts
-  nav#page-nav aria-label="Page navigation"
-    button#nav-mobile-button.o-button__plain-text1 aria-label="Expand page menu" aria-controls="page-nav": i class="fas fa-angles-up"
-    ul
-      li: a href="#partner-settings" Partner Settings
-      li: a href="#payment-settings" Payment Settings
-      li: a href="#contracts" Contracts
+- if policy([:payment_commitment]).index?
+  h2 id="contracts" Contracts
+  = render partial: '/payment_commitments/commitments', locals: {sponsor: @org}
+  = render partial: '/payment_commitments/invoices', locals: {sponsor: @org}

@@ -1,58 +1,70 @@
 h1 id="dialog-title" Edit contract for #{@commitment.year}
-= form_with url: payment_commitment_path(@commitment.id, sponsor_id: @sponsor.id, type: make_type(@sponsor)), method: :put, local: false, model: @commitment do |f|
-  - if flash[:alert]
-    .js-alert.c-alert--error role="alert"
-      .c-alert__text
-        = flash[:alert]
+= form_with url: payment_commitment_path(@commitment.id, sponsor_id: @sponsor.id, type: make_type(@sponsor)), method: :put, local: false, class: 'wide-form', model: @commitment do |f|
+  
+  .input-line
+    .input-stack
+      = f.label :start_date, 'Start date:', class: 'input-label'
+      = f.date_field :start_date, class: 'c-input__text', 'aria-describedby': 'start_date-ex'
+      span#start-date-ex Start date for entire agreement
+    .input-stack
+      = f.label :asf_prepaid, 'Prepayment:', class: 'input-label'
+      = f.number_field :asf_prepaid, class: 'c-input__text', 'aria-describedby': 'asf_prepaid-ex'
+      span#asf_prepaid-ex $USD, used for ASF, DPC, LDF
+    .input-stack
+      = f.label :prepayment_carryover, 'Prepayment carryover:', class: 'input-label'
+      = f.number_field :prepayment_carryover, class: 'c-input__text', 'aria-describedby': 'prepayment_carryover-ex'
+      span#prepayment_carryover-ex $USD, from previous year
+  .input-line
+    .input-stack
+      = f.label :asf, 'Annual Service Fee:', class: 'input-label'
+      = f.number_field :asf, class: 'c-input__text', 'aria-describedby': 'asf-ex'
+      span#asf-ex $USD
+    .input-stack
+      = f.label :period_discount, 'Discount:', class: 'input-label'
+      = f.number_field :period_discount, class: 'c-input__text', 'aria-describedby': 'period_discount-ex'
+      span#period_discount-ex Percentage, based on multi-year contract
+    .input-stack
+      = f.label :consortium_discount, 'Consortium discount:', class: 'input-label'
+      = f.number_field :consortium_discount, class: 'c-input__text', 'aria-describedby': 'consortium_discount-ex'
+      span#consortium_discount-ex Percentage
+  .input-line
+    .input-stack
+      = f.label :dpc_tier, 'Data Publishing Charge tier estimate:', class: 'input-label'
+      = f.select :dpc_tier, dpc_pricing_tiers_options,  { selected: @commitment.dpc_tier }, class: 'c-input__select', 'aria-describedby': 'dpc_tier-ex'
+      span#dpc_tier-ex Estimated publications per year
+    .input-stack
+      = f.label :dpc_commitment_price, 'Data Publishing Charge commitment:', class: 'input-label'
+      = f.number_field :dpc_commitment_price, class: 'c-input__text', readonly: params[:dpc_tier] != CUSTOM_ESTIMATED_DATASETS_TIER[:tier], 'aria-describedby': 'dpc_commitment_price-ex'
+      span#dpc_commitment_price-ex $USD, editable for custom tier only
+    .c-input
+      = f.label :dpc_carryover, 'Data Publishing Charge carryover:', class: 'input-label'
+      = f.number_field :dpc_carryover, class: 'c-input__text', 'aria-describedby': 'dpc_carryover-ex'
+      span#dpc_carryover-ex $USD, from previous year
+  
+  div style="display: flex; align-items: baseline; gap: 2ch"
+    h2 style="margin-bottom: 0" Large Data Fees
+    .radio_choice
+      label.input-label
+        = f.check_box :covers_ldf, {style: "margin-left: 10px", checked: @commitment.covers_ldf}, 1, 0
+        | Sponsor will cover Large Data Fees
+  .input-line
+    .input-stack
+      = f.label :ldf_size_limit, 'Large Data Fee limit:', class: 'input-label'
+      = f.select :ldf_size_limit, ldf_pricing_tiers_options,  { selected: @commitment.ldf_size_limit }, class: 'c-input__select', readonly: !@commitment.covers_ldf, 'aria-describedby': 'ldf_limit-ex'
+      span#ldf_limit-ex Per dataset LDF max paid by partner
+    .input-stack
+      =f.label :ldf_commitment, 'Large Data Fee commitment:', class: 'input-label'
+      = f.number_field :ldf_commitment, class: 'c-input__text', readonly: !@commitment.covers_ldf, 'aria-describedby': 'ldf_commitment-ex'
+      span#ldf_commitment-ex $USD, max LDF paid by partner per year
+    .c-input
+      = f.label :ldf_carryover, 'Large Data Fee carryover:', class: 'input-label'
+      = f.number_field :ldf_carryover, class: 'c-input__text', readonly: !@commitment.covers_ldf, 'aria-describedby': 'ldf_carryover-ex'
+      span#ldf_carryover-ex $USD, from previous year
 
-  .c-input
-    label.c-input__label [for=:start_date] Start date:
-    = f.date_field :start_date, class: 'c-input__text'
-  .c-input
-    label.c-input__label [for=:asf] Annual Service Fee:
-    = f.number_field :asf, class: 'c-input__text'
-  .c-input
-    label.c-input__label [for=:asf_prepaid] Prepayment requested:
-    = f.number_field :asf_prepaid, class: 'c-input__text'
-  .c-input
-    label.c-input__label [for=:prepayment_carryover] Prepayment carryover form previous year:
-    = f.number_field :prepayment_carryover, class: 'c-input__text'
-
-  .c-input
-    label.c-input__label [for=:period_discount] Discount:
-    = f.number_field :period_discount, class: 'c-input__text'
-  .c-input
-    label.c-input__label [for=:consortium_discount] Consortium discount:
-    = f.number_field :consortium_discount, class: 'c-input__text'
-
-  .c-input
-    label.c-input__label [for=:dpc_tier] Data Publishing Charge (DPC) tier:
-    = f.select :dpc_tier, dpc_pricing_tiers_options,  { selected: @commitment.dpc_tier }, class: 'c-input__text'
-  .c-input
-    label.c-input__label [for=:dpc_commitment_price] Data Publishing Charge (DPC) paid:
-    = f.number_field :dpc_commitment_price, class: 'c-input__text', readonly: @commitment.dpc_tier != CUSTOM_ESTIMATED_DATASETS_TIER[:tier]
-  .c-input
-    label.c-input__label [for=:dpc_carryover] DPC carryover from previous year:
-    = f.number_field :dpc_carryover, class: 'c-input__text'
-
-  h3 Large Data Fees
-  .c-input
-    label.c-input__label
-      | When checked, sponsor covers Large Data Fees
-      = f.check_box :covers_ldf, {style: "margin-left: 10px", checked: @commitment.covers_ldf}, 1, 0
-  .c-input
-    label.c-input__label [for=:ldf_size_limit] Limit file size for Large Data billed to partner
-    = f.select :ldf_size_limit, ldf_pricing_tiers_options,  { selected: @commitment.ldf_size_limit }, class: 'c-input__text', readonly: !@commitment.covers_ldf
-  .c-input
-    label.c-input__label [for=:ldf_commitment] Large Data Fee:
-    = f.number_field :ldf_commitment, class: 'c-input__text', readonly: !@commitment.covers_ldf
-  .c-input
-    label.c-input__label [for=:ldf_carryover] Large Data Fee carryover from previous year:
-    = f.number_field :ldf_carryover, class: 'c-input__text', readonly: !@commitment.covers_ldf
-
-  .c-input
-    label.c-input__label [for=:note] Note:
-    = f.textarea :note, class: 'c-input__textarea'
-  .c-modal__buttons-right
-    = submit_tag 'Save', class: 'o-button__plain-text2'
-    = button_tag 'Cancel', type: 'button', id: 'cancel_dialog', class:'o-button__plain-text7'
+  div style="display: flex; align-items: end; gap: 4ch; margin-bottom: 2ch;"
+    .input-stack style="flex: 1"
+      = f.label :note, 'Describe your changes (required):', class: 'input-label'
+      = f.textarea :note, class: 'c-input__textarea', style: 'width: 100%'
+    .c-modal__buttons-right
+      = submit_tag 'Save', class: 'o-button__plain-text2'
+      = button_tag 'Cancel', type: 'button', id: 'cancel_dialog', class:'o-button__plain-text7'
