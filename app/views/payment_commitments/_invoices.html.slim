@@ -1,17 +1,23 @@
-h3 Invoices
-- if sponsor.invoices.any?
-  .table-wrapper.c-lined-table-wrapper style="margin-top: 0"
-    table.c-lined-table
-      tr
-        th Year
-        th Invoice amount
-        th style="width:100px"
-      - sponsor.invoices.each do |invoice|
+div
+  .changes-header
+    h3 Invoices
+    - if policy(:payment_commitment).draft_invoice?
+      = link_to draft_invoice_path(sponsor_id: sponsor.id, type: make_type(sponsor)), target: "_blank" do
+        i.fa.fa-download aria-hidden="true" style="margin-right: 5px"
+        | Draft Invoice
+  - if sponsor.invoices.any?
+    .table-wrapper.c-lined-table-wrapper style="margin-top: 0"
+      table.c-lined-table
         tr
-          td = invoice.year
-          td.align-end = formatted_amount invoice.amount
-          td
-            a href=invoice.download_url Download
-- else
-  .callout.blank
-    p: em No invoices
+          th Year
+          th Invoice amount
+          th style="width:100px"
+        - sponsor.invoices.each do |invoice|
+          tr
+            td = invoice.year
+            td.align-end = formatted_amount invoice.amount
+            td
+              a href=invoice.download_url Download
+  - else
+    .callout.blank
+      p: em No invoices

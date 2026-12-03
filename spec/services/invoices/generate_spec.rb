@@ -48,9 +48,9 @@ describe Invoices::Generate, type: :service do
     let(:summary) { instance_double(Invoices::Summary, generate_pdf: summary_html) }
 
     before do
-      allow(Invoices::Calculations).to receive(:new).with(commitment, sponsor, year).and_return(calculations)
+      allow(Invoices::Calculations).to receive(:new).with(commitment, sponsor, year, update_carryovers: false).and_return(calculations)
       allow(Invoices::Summary).to receive(:new).with(invoice_data).and_return(summary)
-      allow(service).to receive(:generate_identifiers_list).with(summary_html).and_return(pdf)
+      allow(service).to receive(:generate_identifiers_list).with(summary_html, draft: false).and_return(pdf)
     end
 
     it 'generates and writes the invoice PDF to S3' do
@@ -71,6 +71,24 @@ describe Invoices::Generate, type: :service do
       it 'raises an invalid sponsor error' do
         expect { service.as_pdf }.to raise_error('Invalid sponsor')
       end
+    end
+  end
+
+  describe '#invoice_pdf' do
+    let(:invoice_data) { [['Date', 'Amount'], ['2026-11-01', '$100.00']] }
+    let(:summary_html) { '<table>invoice summary</table>' }
+    let(:pdf) { 'fake pdf bytes' }
+    let(:calculations) { instance_double(Invoices::Calculations, generate: [invoice_data, 100.0]) }
+    let(:summary) { instance_double(Invoices::Summary, generate_pdf: summary_html) }
+
+    before do
+      allow(Invoices::Calculations).to receive(:new).with(commitment, sponsor, year, update_carryovers: false).and_return(calculations)
+      allow(Invoices::Summary).to receive(:new).with(invoice_data).and_return(summary)
+      allow(service).to receive(:generate_identifiers_list).with(summary_html, draft: false).and_return(pdf)
+    end
+
+    it 'returns the pdf and the invoice total' do
+      expect(service.invoice_pdf).to eq([pdf, 100.0])
     end
   end
 

@@ -1,6 +1,7 @@
 <% higher_level = @sponsor.class.method_defined?(:payers_sponsored) && @sponsor.payers_sponsored.reject{|y| y == @sponsor}.present? %>
 <div class="table-wrapper c-lined-table-wrapper" style="margin-top: .5rem; margin-bottom: 3rem">
   <%= PayerDetailsService.new(@sponsor).name %>
+  <%= @draft ? " - Draft invoice report" : "" %>
 </div>
 
 <div class="table-wrapper c-lined-table-wrapper" style="margin-top: .5rem; margin-bottom: 3rem">
@@ -25,7 +26,7 @@
       </tr>
     </thead>
     <tbody>
-    <% @identifiers.includes(:payments, latest_resource: [:last_curation_activity]).each do |ident| %>
+    <% @identifiers.includes(:dpc_payment, latest_resource: [:resource_publication, :contributors, :tenant, :journal_issn, journal: [:sponsor]]).each do |ident| %>
       <% res = ident.latest_resource %>
       <tr>
         <td>

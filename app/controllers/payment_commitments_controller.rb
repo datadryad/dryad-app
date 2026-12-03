@@ -38,6 +38,24 @@ class PaymentCommitmentsController < StashEngine::ApplicationController
     respond_to(&:js)
   end
 
+  def draft_invoice
+    authorize PaymentCommitment
+
+    invoice = Invoices::Generate.new(@sponsor, 2026)
+    pdf, _totals = invoice.invoice_pdf(draft: true)
+    if pdf
+      send_data(
+        pdf,
+        filename: "DRAFT_#{StashEngine::GenericFile.sanitize_file_name(PayerDetailsService.new(@sponsor).name)}_2026_invoice.pdf",
+        type: 'application/pdf',
+        disposition: 'inline'
+      )
+    else
+      flash[:alert] = 'Unable to generate draft invoice report.'
+      redirect_back(fallback_location: root_path)
+    end
+  end
+
   private
 
   def set_sponsor

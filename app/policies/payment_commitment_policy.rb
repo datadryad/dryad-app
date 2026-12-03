@@ -20,4 +20,7 @@ class PaymentCommitmentPolicy < ApplicationPolicy
     index?
   end
 
+  def draft_invoice?
+    index?
+  end
 end
