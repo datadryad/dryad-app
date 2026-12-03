@@ -46,7 +46,7 @@ h1 id="dialog-title" Edit contract for #{@commitment.year}
     .radio_choice
       label.input-label
         = f.check_box :covers_ldf, {style: "margin-left: 10px", checked: @commitment.covers_ldf}, 1, 0
-        | Sponsor will cover Large Data Fees
+        | Partner will sponsor Large Data Fees
   .input-line
     .input-stack
       = f.label :ldf_size_limit, 'Large Data Fee limit:', class: 'input-label'
