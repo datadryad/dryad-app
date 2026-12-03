@@ -303,14 +303,14 @@ module StashEngine
         return
       end
       update_author_orcid(invitation)
-      update_identifier_metadata(invitation) unless identifier.date_first_published.nil?
+      update_identifier_metadata(invitation)
       redirect_to stash_url_helpers.show_path(identifier.to_s), flash: { info: "Your ORCID #{@auth_hash.uid} has been added for this dataset." }
     end
 
     def update_author_orcid(invitation)
       invitation.update(orcid: @auth_hash['uid'], accepted_at: Time.new.utc)
-      last_submitted_resource = invitation.resource
-      resources = invitation.identifier.resources.where(['id >= ?', last_submitted_resource.id])
+      invited_resource = invitation.resource
+      resources = invitation.identifier.resources.where(['id >= ?', invited_resource.id])
       # updates all orcids for last submitted resource and resources after, even in-progress, error ... whatever
       resources.each do |resource|
         authors = resource.authors.where(author_email: invitation.email)
@@ -319,8 +319,10 @@ module StashEngine
     end
 
     def update_identifier_metadata(invitation)
-      id_svc = Datacite::DoiGen.new(resource: invitation.resource)
-      id_svc.update_identifier_metadata!
+      return unless invitation.resource.identifier.published?
+
+      public_resource = invitation.resource.identifier.latest_resource_with_public_metadata
+      PublicationJob.perform_async(public_resource.last_curation_activity_id)
     end
 
     def validate_ip(tenant:)
