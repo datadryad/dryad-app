@@ -44,7 +44,7 @@ class PaymentCommitment < ApplicationRecord
 
   validates :note, presence: { message: 'Describing your changes is required' }
   validates :asf, presence: { message: 'Annual Service Fee is required' }
-  validates :year, uniqueness: { scope: :sponsor, conditions: -> { where(deleted_at: nil) }, message: 'Year must be unique' }
+  validates :year, uniqueness: { scope: :sponsor, conditions: -> { where(deleted_at: nil) }, message: 'Year has already been taken' }
   validates :dpc_tier, inclusion: { in: :available_tiers, message: 'Data Publishing Charge tier is invalid' }
 
   before_save :set_note
