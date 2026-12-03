@@ -1,13 +1,13 @@
 require 'csv'
-
+# rubocop:disable Metrics/ClassLength
 module Invoices
   class Calculations
     include ActionView::Helpers::NumberHelper
     include Invoices::CommonMethods
 
-    attr_reader :commitment, :sponsor, :year, :result
+    attr_reader :commitment, :sponsor, :year, :result, :update_carryovers
 
-    def initialize(payment_commitment, sponsor, year)
+    def initialize(payment_commitment, sponsor, year, update_carryovers: false)
       @commitment = payment_commitment
       @sponsor = sponsor
       @year = year
@@ -15,6 +15,7 @@ module Invoices
       @dpc_overage_charges = 0
       @covers_dpc = sponsor&.payment_configuration&.covers_dpc?
       @covers_ldf = sponsor&.payment_configuration&.covers_ldf?
+      @update_carryovers = update_carryovers
     end
 
     def generate
@@ -46,6 +47,7 @@ module Invoices
       following_year_summary
       add_separator
 
+      set_next_year_carryovers
       [result, @current_invoice_total]
     end
 
@@ -227,6 +229,17 @@ module Invoices
       result << ['']
     end
 
+    def set_next_year_carryovers
+      return unless update_carryovers
+
+      next_commitment&.update(
+        dpc_carryover: @dpc_for_next_year,
+        ldf_carryover: @ldf_for_next_year,
+        asf_prepaid: [@asf_prepaid_for_next_year - @prepayment_used.to_f, 0].max,
+        note: "Set carryover values for #{next_commitment.year}"
+      )
+    end
+
     def consumed_dpc
       @consumed_dpc ||= Payments::Sponsor.new(sponsor, year: year).invoice_identifiers.count
     end
@@ -248,3 +261,4 @@ module Invoices
     end
   end
 end
+# rubocop:enable Metrics/ClassLength

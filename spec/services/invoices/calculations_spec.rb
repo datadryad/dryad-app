@@ -328,5 +328,27 @@ RSpec.describe Invoices::Calculations, type: :service do
         end
       end
     end
+
+    context 'update_carryovers flag' do
+      context 'when update_carryovers is false (default)' do
+        it 'does not update the next year commitment' do
+          expect(next_year_commitment).not_to receive(:update)
+          service.generate
+        end
+      end
+
+      context 'when update_carryovers is true' do
+        subject(:service) { described_class.new(commitment, sponsor, year, update_carryovers: true) }
+
+        it 'updates the next year commitment with the carryover values' do
+          service.generate
+          next_year_commitment.reload
+          expect(next_year_commitment.dpc_carryover).to eq(5)
+          expect(next_year_commitment.ldf_carryover).to eq(4_180)
+          expect(next_year_commitment.asf_prepaid).to eq(23_830)
+          expect(next_year_commitment.update_notes.values).to include('Set carryover values for 2027')
+        end
+      end
+    end
   end
 end

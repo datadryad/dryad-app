@@ -48,7 +48,7 @@ describe Invoices::Generate, type: :service do
     let(:summary) { instance_double(Invoices::Summary, generate_pdf: summary_html) }
 
     before do
-      allow(Invoices::Calculations).to receive(:new).with(commitment, sponsor, year).and_return(calculations)
+      allow(Invoices::Calculations).to receive(:new).with(commitment, sponsor, year, update_carryovers: false).and_return(calculations)
       allow(Invoices::Summary).to receive(:new).with(invoice_data).and_return(summary)
       allow(service).to receive(:generate_identifiers_list).with(summary_html).and_return(pdf)
     end
