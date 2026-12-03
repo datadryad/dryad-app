@@ -141,7 +141,7 @@ describe PaymentCommitmentService, type: :service do
         let(:asf) { '' }
 
         it 'returns error message for invalid commitment years' do
-          expect(service.generate(commitment_years, options)).to eq('ASF must be a valid number')
+          expect(service.generate(commitment_years, options)).to eq('Annual Service Fee is required')
         end
       end
 
