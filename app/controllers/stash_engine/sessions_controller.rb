@@ -293,18 +293,24 @@ module StashEngine
     def orcid_invitation
       invitations = OrcidInvitation.where(identifier_id: @params['identifier_id']).where(secret: @params['invitation'])
       identifier = Identifier.find(@params['identifier_id'])
+      redirect_path = identifier.published? ? stash_url_helpers.show_path(identifier.to_s) : stash_url_helpers.root_path
       if invitations.empty?
-        redirect_to stash_url_helpers.show_path(identifier.to_s)
+        redirect_to redirect_path
         return
       end
       invitation = invitations.first
       if invitation.accepted_at
-        redirect_to stash_url_helpers.show_path(identifier.to_s), flash: { info: "You've already added your ORCID to this dataset" }
+        redirect_to redirect_path, flash: { info: "You've already added your ORCID to this dataset" }
         return
       end
       update_author_orcid(invitation)
-      update_identifier_metadata(invitation)
-      redirect_to stash_url_helpers.show_path(identifier.to_s), flash: { info: "Your ORCID #{@auth_hash.uid} has been added for this dataset." }
+      update_identifier_metadata(identifier)
+      msg = if identifier.published?
+              "Your ORCID #{@auth_hash.uid} has been added for this dataset."
+            else
+              "Your ORCID #{@auth_hash.uid} has been added for a dataset that has not yet been published."
+            end
+      redirect_to redirect_path, flash: { info: msg }
     end
 
     def update_author_orcid(invitation)
@@ -318,10 +324,10 @@ module StashEngine
       end
     end
 
-    def update_identifier_metadata(invitation)
-      return unless invitation.resource.identifier.published?
+    def update_identifier_metadata(identifier)
+      return unless identifier.published?
 
-      public_resource = invitation.resource.identifier.latest_resource_with_public_metadata
+      public_resource = identifier.latest_resource_with_public_metadata
       PublicationJob.perform_async(public_resource.last_curation_activity_id)
     end
 
