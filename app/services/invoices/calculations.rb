@@ -3,6 +3,7 @@ require 'csv'
 module Invoices
   class Calculations
     include ActionView::Helpers::NumberHelper
+    include Invoices::CommonMethods
 
     attr_reader :commitment, :sponsor, :year, :result
 
@@ -126,8 +127,16 @@ module Invoices
       dpc_overage_charges_label = "Total DPC Remaining for Carryover to #{year + 1} (Overage)"
 
       if @dpc_for_next_year < 0
-        @dpc_overage_charges = @dpc_for_next_year * 125
         dpc_overage_charges_label = "Total DPC Additional amount due for #{year + 1} (Overage)"
+        @dpc_overage_charges = if is_custom_tier?(current_commitment.dpc_tier)
+                                 # user custom tier price for the year per dataset for overage
+                                 @dpc_for_next_year * custom_price_for_year(year)
+                               else
+                                 # user rule of $125 per dataset for overage
+                                 @dpc_for_next_year * 125
+                               end
+        @dpc_overage_charges = @dpc_overage_charges.abs
+        @dpc_for_next_year = 0
       end
 
       @total_next_invoice += @dpc_overage_charges
@@ -136,8 +145,8 @@ module Invoices
       result << ["DPC Commitment Paid in #{year}", current_commitment.dpc_commitment]
       result << ['DPC Carryover from Previous Year', current_commitment.dpc_carryover]
       result << ["Total DPC Consumed in #{year}", consumed_dpc]
-      result << [dpc_overage_charges_label, @dpc_for_next_year]
-      result << ['DPC Charge (only applies for overage)', formatted_amount(@dpc_overage_charges)]
+      result << [dpc_overage_charges_label, total - consumed_dpc]
+      result << ['DPC Charge (only applies for overage)', formatted_amount(-@dpc_overage_charges)]
     end
 
     def add_ldf_year_usage
@@ -152,15 +161,13 @@ module Invoices
     end
 
     def prepayment_balance
-      prepayment_used = if @asf_prepaid_for_next_year > 0
-                          @asf_prepaid_for_next_year - @total_next_invoice
-                        else
-                          0
-                        end
+      @prepayment_used = @dpc_overage_charges
+      remaining_prepayment = @asf_prepaid_for_next_year - @prepayment_used
+
       result << ['2027 Starting Prepayment Balance', formatted_amount(@asf_prepaid_for_next_year)]
-      result << ["#{year} Additional Charges for Usage above Commitment", formatted_amount(@dpc_overage_charges.abs)]
-      result << ['Prepayment Used to Cover Additional Charges', formatted_amount(prepayment_used)]
-      result << ['Prepayment Balance Available for Future Use', formatted_amount(@asf_prepaid_for_next_year)]
+      result << ["#{year} Additional Charges for Usage above Commitment", formatted_amount(@dpc_overage_charges)]
+      result << ['Prepayment Used to Cover Additional Charges', formatted_amount(@prepayment_used)]
+      result << ['Prepayment Balance Available for Future Use', formatted_amount(remaining_prepayment)]
     end
 
     def next_year_summary
@@ -181,7 +188,7 @@ module Invoices
 
       if @covers_dpc
         result << ["#{next_commitment.year} Data Publishing Charge (# of datasets)", next_commitment.dpc_commitment]
-        result << ["#{year} Data Publishing Charge Carryover Credit (Due)", @dpc_for_next_year]
+        result << ["#{year} Data Publishing Charge Carryover Credit (Due)", [0, @dpc_for_next_year].max]
         result << ["Total Data Publishing Charge Available in #{next_commitment.year}", next_commitment.dpc_commitment + @dpc_for_next_year]
         result << ['Data Publishing Charge - Amount due', formatted_amount(next_commitment.dpc_commitment_price)]
         add_separator
@@ -194,26 +201,30 @@ module Invoices
     end
 
     def invoice_totals
-      @next_year_prepayment = [@asf_prepaid_for_next_year, @total_next_invoice].min
+      invoice_with_charges = @total_next_invoice + @prepayment_used
+      if invoice_with_charges <= @asf_prepaid_for_next_year
+        @prepayment_used = invoice_with_charges
+        total_invoiced = 0
+      else
+        @prepayment_used = @asf_prepaid_for_next_year
+        total_invoiced = @asf_prepaid_for_next_year - invoice_with_charges
+      end
+
       result << ["#{next_commitment.year} Amount Due", formatted_amount(@total_next_invoice)]
-      result << ['Prepayment Credit Applied', formatted_amount(@next_year_prepayment)]
-      result << [' Additional Charges Applied', formatted_amount(@dpc_overage_charges.abs)]
-      result << ["#{next_commitment.year} Amount Invoiced", formatted_amount(@total_next_invoice - @next_year_prepayment + @dpc_overage_charges.abs)]
+      result << ['Additional Charges Applied', formatted_amount(@dpc_overage_charges)]
+      result << ['Prepayment Credit Applied', formatted_amount(@prepayment_used)]
+      result << ["#{next_commitment.year} Amount Invoiced", formatted_amount(total_invoiced.abs)]
       add_separator
     end
 
     def following_year_summary
-      result << ["Prepayment Remaining for #{@future_year}", formatted_amount(@asf_prepaid_for_next_year - @next_year_prepayment.to_f)]
+      result << ["Prepayment Remaining for #{@future_year}",
+                 formatted_amount([@asf_prepaid_for_next_year - @prepayment_used.to_f, 0].max)]
     end
 
     # rubocop:enable Metrics/AbcSize
     def add_separator
       result << ['']
-    end
-
-    def tier_by_price(tier_definition, price)
-      sorted = tier_definition.sort_by { |dataset| -dataset[:price] }
-      sorted.find { |dataset| dataset[:price] <= price }
     end
 
     def consumed_dpc
@@ -222,15 +233,6 @@ module Invoices
 
     def consumed_ldf
       @consumed_ldf ||= Payments::Sponsor.new(sponsor, year: year).spent_ldf
-    end
-
-    def formatted_amount(amount)
-      precision = amount == amount.to_i ? 0 : 2
-      number_to_currency amount, precision: precision
-    end
-
-    def percent(amount)
-      "#{amount}%"
     end
 
     def commitment_records

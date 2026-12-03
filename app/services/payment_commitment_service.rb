@@ -1,4 +1,6 @@
 class PaymentCommitmentService
+  include Invoices::CommonMethods
+
   attr_reader :sponsor, :error
 
   def initialize(sponsor)
@@ -118,11 +120,5 @@ class PaymentCommitmentService
       dpc_commitment: attrs[:dpc_commitment_price].to_f / custom_price_for_year(for_year),
       dpc_tier: attrs[:dpc_tier]
     }
-  end
-
-  def custom_price_for_year(year)
-    CUSTOM_ESTIMATED_DATASETS_TIER[:prices].each do |price_tier|
-      return price_tier[:price] if price_tier[:year] == year
-    end
   end
 end
