@@ -161,7 +161,7 @@ module StashEngine
     end
 
     def preview_check
-      render :no_preview if params[:resource_id].to_i != @resource.id || !can_download?
+      render :no_preview, formats: [:js] if params[:resource_id].to_i != @resource.id || !can_download?
     end
 
     def preview_file
