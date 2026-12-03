@@ -68,7 +68,12 @@ module StashEngine
 
       if payments.any?
         invoicer = Stash::Payments::StripeInvoicer.new(payments.last.resource)
-        return !invoicer.invoice_paid? if invoicer.invoice_created?
+        # invoice exists and is paid, payment is not needed
+        return false if invoicer.invoice_created? && invoicer.invoice_paid?
+        # invoice exists and is not paid, payment is needed
+        return true if invoicer.invoice_created? && payments.last.created?
+        # invoice was voided, continue if user_must_pay?
+        return false if invoicer.invoice_created? && payments.last.void? && !user_must_pay?
       end
 
       return false unless last_invoiced_file_size.to_i.zero?
