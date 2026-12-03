@@ -30,7 +30,7 @@ class PaymentCommitmentsController < StashEngine::ApplicationController
     @commitment = @sponsor.commitments.find(params[:id])
     @commitment = PaymentCommitmentService.new(@sponsor).update(@commitment, edit_params)
     if @commitment.errors.any?
-      @error_message = @commitment.errors.full_messages.to_sentence
+      @error_message = @commitment.errors.messages.values.flatten.to_sentence
       render 'stash_engine/shared/update_error' and return
     end
 

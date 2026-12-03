@@ -11,7 +11,7 @@ class PaymentCommitmentService
   def generate(commitment_years, options = {})
     return 'Invalid commitment years, must be 1 or 3' unless commitment_years.to_i.in?([1, 3])
     return 'Start date must be a valid date' unless options[:start_date].is_a?(Date)
-    return 'ASF must be a valid number' if options[:asf].blank?
+    return 'Annual Service Fee is required' if options[:asf].blank?
     return 'Data Publishing Charge tier is invalid' unless valid_dpc_tier?(options[:dpc_tier])
     return 'Large Data Fee size limit is incorrect' unless options[:ldf_size_limit].present?
 
