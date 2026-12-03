@@ -1,9 +1,9 @@
 <nav aria-label="Account management navigation" class="section-nav" style="column-gap: 3ch; row-gap: 1ch">
   <h1 style="margin-bottom: 0;">Manage accounts</h1>
   <ul class="c-header__nav-group">
-    <li class="c-second__nav-item"><a<% if current == 'users' %> aria-current="page"<%end%> href="<%= user_admin_path %>">Users</a>
-    <li class="c-second__nav-item"><a<% if current == 'tenants' %> aria-current="page"<%end%> href="<%= tenant_admin_path %>">Institutions</a>
-    <li class="c-second__nav-item"><a<% if current == 'journals' %> aria-current="page"<%end%> href="<%= journal_admin_path %>">Journals</a>
-    <li class="c-second__nav-item"><a<% if current == 'publishers' %> aria-current="page"<%end%> href="<%= publisher_admin_path %>">Publishers</a>
+    <li class="c-second__nav-item"><a<% if current == 'users' %> aria-current="page"<%end%> href="<%= users_path %>">Users</a>
+    <li class="c-second__nav-item"><a<% if current == 'tenants' %> aria-current="page"<%end%> href="<%= tenants_path %>">Institutions</a>
+    <li class="c-second__nav-item"><a<% if current == 'journals' %> aria-current="page"<%end%> href="<%= journals_path %>">Journals</a>
+    <li class="c-second__nav-item"><a<% if current == 'publishers' %> aria-current="page"<%end%> href="<%= journal_organizations_path %>">Publishers</a>
   </ul>
 </nav>

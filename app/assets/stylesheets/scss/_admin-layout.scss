@@ -551,6 +551,12 @@
   }  
 }
 
+.att-value {
+  display: flex;
+  column-gap: .5ch;
+  align-items: baseline;
+}
+
 .payment-log {
   li {
     display: flex;
@@ -629,5 +635,14 @@
     @media (max-width: 650px) { 
       flex-basis: 100%;
     }
+  }
+}
+
+.wide-form {
+  display: flex;
+  flex-direction: column;
+  gap: 2ch;
+  .input-line > * {
+    flex: 1
   }
 }

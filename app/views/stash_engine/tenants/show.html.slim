@@ -1,0 +1,26 @@
+#page-columns
+  #page-content
+    .changes-header
+      h1 #{@tenant.short_name} (#{@tenant.id})
+      a href="#{partner_dashboard_path(type: 'institution', id: @tenant.id)}"
+        i class="fas fa-gauge-simple-high" aria-hidden="true" style="margin-right: .35ch;"
+        |Partner dashboard
+    .changes-header
+      h2#partner-settings style="margin-top: 0" Partner settings
+      = form_with(url: edit_tenant_path(id: @tenant.id), method: :get, local: false) do
+        button.o-button__plain-text7 aria-haspopup="dialog"
+          |Edit 
+          i class="fas fa-pencil" aria-hidden="true"
+    #basic-settings
+      = render partial: 'settings'
+    .changes-header
+      h2#payment-settings Payment settings
+      = form_with(url: payment_details_edit_path(id: @tenant.id, type: make_type(@tenant)), method: :get, local: false) do
+        button class="o-button__plain-text7" aria-haspopup="dialog"
+          |Edit 
+          i class="fas fa-pencil" aria-hidden="true"
+    = render partial: '/payment_details/settings', locals: { partner: @tenant, inherits: [@tenant.limits_sponsor, @tenant.payment_sponsor].uniq.reject{|s| s == @tenant} }
+- if policy([:payment_commitment]).index?
+  h2 id="contracts" Contracts
+  = render partial: '/payment_commitments/commitments', locals: {sponsor: @tenant}
+  = render partial: '/payment_commitments/invoices', locals: {sponsor: @tenant}

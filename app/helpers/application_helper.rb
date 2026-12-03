@@ -82,7 +82,7 @@ module ApplicationHelper
     end
     tier = CUSTOM_ESTIMATED_DATASETS_TIER
     res += [[
-      "Custom Tier : #{tier[:range].min} + (#{tier[:prices].map { |a| "#{a[:year]} - #{formatted_amount(a[:price])}" }.join(', ')})",
+      "Custom Tier: #{tier[:range].min}+ (variable per year)",
       tier[:tier]
     ]]
     res

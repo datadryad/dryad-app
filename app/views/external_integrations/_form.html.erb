@@ -1,6 +1,21 @@
-<h1 id="dialog-title"><%= @integration.integrator.title %> - ScholarOne integration</h1>
+<h1 id="dialog-title">Integration settings<h1>
+<h2>Email integration settings</h2>
+<%= form_with(url: journal_path(@journal.id), method: :patch, local: false) do |form| -%>
+  <p class="o-admin-form-inline">
+  <%= form.label :journal_code, "Identifying short code for email integration:"%>
+  <%= form.text_field(:journal_code, value: @journal.journal_code, class: 'c-input__text', style: 'font-family: Monaco, monospace; font-size: .8em;') %>
+  </p>
+  <p class="o-admin-form-inline">
+  <%= form.label :manuscript_number_regex, "Manuscript number RegEx:"%>
+  <%= form.text_field(:manuscript_number_regex, value: @journal.manuscript_number_regex, class: 'c-input__text', style: 'flex: 2; font-family: Monaco, monospace; font-size: .8em;') %>
+  </p>
+  <div class="c-modal__buttons-right">
+    <%= submit_tag 'Submit', class: 'o-button__plain-text2' %>
+    <%= button_tag 'Cancel', type: 'button', id: 'cancel_dialog', class: 'o-button__plain-text7' %>
+  </div>
+<% end %>
+<h2>ScholarOne integration settings</h2>
 <%= form_with(model: @integration, local: false) do |form| -%>
-
   <%= form.hidden_field :id %>
   <%= form.hidden_field :integration %>
   <%= form.hidden_field :integrator_type %>
@@ -22,6 +37,6 @@
 
   <div class="c-modal__buttons-right">
     <%= submit_tag 'Submit', class: 'o-button__plain-text2' %>
-    <%= button_tag 'Cancel', type: 'button', id: 'cancel_dialog', class: 'o-button__plain-text7' %>
+    <%= button_tag 'Cancel', type: 'button', id: 'cancel_dialog2', class: 'o-button__plain-text7' %>
   </div>
 <% end %>

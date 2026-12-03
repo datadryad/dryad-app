@@ -1,22 +1,23 @@
 class PaymentCommitmentPolicy < ApplicationPolicy
 
+  def index?
+    @user.min_manager?
+  end
+
   def new?
-    create?
+    index?
   end
 
   def create?
-    @user.superuser?
+    index?
   end
 
   def edit?
-    create?
+    index?
   end
 
   def update?
-    create?
+    index?
   end
 
-  def index?
-    create?
-  end
 end

@@ -4,7 +4,7 @@
     <li><%= link_to 'My account', my_account_path %></li>
     <li><%= link_to 'Saved searches', saved_searches_path %></li>
     <% if current_user.system_user? %>
-      <li><%= link_to 'Manage accounts', user_admin_path %></li>
+      <li><%= link_to 'Manage accounts', users_path %></li>
     <% end %>
     <li><%= link_to 'Logout', sessions_destroy_path, id: 'log-in-out', class: 'js-nav-out', method: :post %></li>
   </ul>

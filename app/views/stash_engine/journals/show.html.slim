@@ -1,0 +1,26 @@
+#page-columns
+  #page-content
+    .changes-header
+      h1 = @journal.title
+      a href="#{partner_dashboard_path(type: 'journal', id: @journal.id)}"
+        i class="fas fa-gauge-simple-high" aria-hidden="true" style="margin-right: .35ch;"
+        |Partner dashboard
+    .changes-header
+      h2#journal-settings style="margin-top: 0" Journal settings    
+      = form_with(url: edit_journal_path(id: @journal.id), method: :get, local: false) do
+        button.o-button__plain-text7 aria-haspopup="dialog"
+          |Edit 
+          i class="fas fa-pencil" aria-hidden="true"
+    div#basic-settings
+      = render partial: 'settings'
+    .changes-header
+      h2#integration Integration
+      = form_with(url: form_external_integrations_path, method: :get, local: false) do |f|
+        = f.hidden_field :integration, value: 'scholarone'
+        = f.hidden_field :integrator_type, value: @journal.class.name
+        = f.hidden_field :integrator_id, value: @journal.id
+        button.o-button__plain-text7 aria-haspopup="dialog"
+          |Edit 
+          i class="fas fa-pencil" aria-hidden="true"
+    div#integration-settings
+      = render partial: 'integration'

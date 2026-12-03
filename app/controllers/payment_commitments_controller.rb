@@ -2,12 +2,6 @@ class PaymentCommitmentsController < StashEngine::ApplicationController
   before_action :require_user_login
   before_action :set_sponsor
 
-  def index
-    authorize PaymentCommitment
-
-    @sponsor_details = PayerDetailsService.new(@sponsor).details
-  end
-
   def new
     authorize PaymentCommitment
     respond_to(&:js)
@@ -16,12 +10,10 @@ class PaymentCommitmentsController < StashEngine::ApplicationController
   def create
     authorize PaymentCommitment
 
-    error_message = PaymentCommitmentService.new(@sponsor).generate(create_params[:commitment_years].to_i, create_options)
-    if error_message.is_a?(String)
-      flash.now[:alert] = error_message
-    else
-      @reload = true
-    end
+    @error_message = PaymentCommitmentService.new(@sponsor).generate(create_params[:commitment_years].to_i, create_options)
+    render 'stash_engine/shared/update_error' and return if @error_message.is_a?(String)
+
+    @reload = true
     respond_to(&:js)
   end
 
@@ -38,10 +30,11 @@ class PaymentCommitmentsController < StashEngine::ApplicationController
     @commitment = @sponsor.commitments.find(params[:id])
     @commitment = PaymentCommitmentService.new(@sponsor).update(@commitment, edit_params)
     if @commitment.errors.any?
-      flash.now[:alert] = @commitment.errors.full_messages.to_sentence
-    else
-      @reload = true
+      @error_message = @commitment.errors.full_messages.to_sentence
+      render 'stash_engine/shared/update_error' and return
     end
+
+    @reload = true
     respond_to(&:js)
   end
 

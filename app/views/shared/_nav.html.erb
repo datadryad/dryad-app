@@ -56,7 +56,7 @@
             <li><%= link_to 'Admin dashboard', admin_dashboard_path %>
             <% if current_user.system_user? %>
               <li><%= link_to 'Curation stats', curation_stats_path %>
-              <li><%= link_to 'Journals', journals_path %>
+              <li><%= link_to 'Journals', journals_public_path %>
               <% if current_user.min_curator? %>
                 <li><%= link_to 'Publication updater', publication_updater_path %>
                 <li><%= link_to 'Deleted datasets', deleted_data_path %>

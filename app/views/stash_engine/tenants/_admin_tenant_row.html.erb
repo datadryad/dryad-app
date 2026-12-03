@@ -1,0 +1,67 @@
+<td>
+  <div class="c-lined-table__with-actions">
+    <div class="c-lined-table__data">
+      <% if policy(t).edit? %>
+        <%= link_to(t.id, tenant_path(id: t.id)) %>
+      <% else %>        
+        <%= t.id %>
+      <% end %>      
+    </div>
+    <% if policy(t).edit? %>
+      <div class="c-lined-table__with-actions">
+        <% if t.flag.present? %>
+          <span><i class="fas fa-flag inst" aria-label="Flagged" title="<%= t.flag.note %>"></i></span>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</td>
+<td><%= t.short_name %></td>
+<td><%= t.long_name %></td>
+<td><%= t.authentication&.strategy&.sub('_', ' ')&.capitalize&.sub('Ip', 'IP') %></td>
+<td>
+  <%= "<img src='#{t.logo.data}' style='min-width: 40px;' alt='#{t.short_name} logo'/>".html_safe if t.logo&.data&.present? %>
+</td>
+<td>
+  <%= t.ror_ids.map {|r|
+    org = t.ror_orgs.find{ |o| o.ror_id == r }
+    "<a href='#{r}' target='_blank'>#{org ? org.name : r}<i class='fas fa-arrow-up-right-from-square exit-icon' aria-label=' (opens in new window)' role='img'></i></a>"}.join(', ').html_safe
+  %>
+</td>
+<td>
+  <span style="color: <%= t.enabled ? '#3c763d' : 'rgb(209, 44, 29)'%>">
+    <%= t.enabled ? "Enabled" : "Disabled" %>
+  </span>
+</td>
+<td>
+  <span style="color: <%= t.partner_display ? '#3c763d' : 'rgb(209, 44, 29)'%>">
+    <%= t.partner_display ? "Shown" : "Hidden" %>
+  </span>
+</td>
+<td>
+  <% if t.payment_sponsor&.payment_configuration&.payment_plan&.present? %>
+  <div class="c-lined-table__with-actions">
+    <div class="c-lined-table__data">
+      <b>Plan:</b> <%= t.payment_sponsor&.payment_configuration&.payment_plan&.humanize %><br/>
+      <b>Covers LDF:</b> <%= t.payment_sponsor&.payment_configuration&.covers_ldf ? "Yes" : "No" %>
+      <% if t.payment_sponsor&.payment_configuration&.covers_ldf %>
+        <% if t.payment_sponsor.payment_configuration.ldf_limit.present? %>
+          (Up to <%= filesize(ESTIMATED_FILES_SIZE.find{|tier| tier[:tier] == t.payment_sponsor.payment_configuration.ldf_limit }[:range].max) %>)
+        <% end %>
+        <% if t.payment_sponsor.payment_configuration.yearly_ldf_limit.present? %>
+          <br/><b>Remaining commitment:</b> $<%= t.payment_sponsor.payment_configuration.yearly_ldf_limit - Payments::Sponsor.new(t.payment_sponsor).total_ldf %>
+        <% end %>
+        <% if t.sponsor_id %><br/><b>Inherited from:</b> <a href="?id=<%= t.sponsor_id %>"><%= t.sponsor_id %></a><% end %>
+      <% end %>
+    </div>
+    <% if PaymentDetailsPolicy.new(current_user, t).dashboard? %>
+      <a href="<%= partner_dashboard_path(type: 'institution', id: t.id) %>" class="c-admin-edit-icon" title="Partner dashboard" aria-label="Partner dashboard"><i class="fas fa-gauge-simple-high" aria-hidden="true"></i></a>
+    <% end %>
+    <% if policy(:payment_details).sponsor? %>
+      <a href="<%= partner_details_path(t) %>" class="c-admin-edit-icon" title="Payment details" aria-label="Payment details"><i class="fas fa-code" aria-hidden="true"></i></a>
+    <% end %>
+  </div>
+  <% else %>
+    <span style="color: rgb(209, 44, 29)">Disabled</span>
+  <% end %>
+</td>
