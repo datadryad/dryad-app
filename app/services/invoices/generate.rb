@@ -22,15 +22,19 @@ module Invoices
     def as_pdf
       raise 'Invalid sponsor' unless sponsor.present?
 
-      invoice_data, invoice_total = Invoices::Calculations.new(commitment, sponsor, year, update_carryovers: @update_carryovers).generate
-      summary = Invoices::Summary.new(invoice_data).generate_pdf
-      pdf = generate_identifiers_list(summary)
-
+      pdf, invoice_total = invoice_pdf
       if upload_to_s3(pdf, @file_path, s3_bucket_name: APP_CONFIG.s3.invoices_bucket)
         inv = SponsorInvoice.find_or_initialize_by(sponsor: sponsor, year: year)
         return inv.update(s3_key: @file_path, amount: invoice_total)
       end
       false
+    end
+
+    def invoice_pdf(draft: false)
+      invoice_data, invoice_total = Invoices::Calculations.new(commitment, sponsor, year, update_carryovers: @update_carryovers).generate
+      summary = Invoices::Summary.new(invoice_data).generate_pdf
+      pdf = generate_identifiers_list(summary, draft: draft)
+      [pdf, invoice_total]
     end
 
     private
@@ -39,7 +43,7 @@ module Invoices
       sponsor.commitments.find_by(year: year)
     end
 
-    def generate_identifiers_list(summary)
+    def generate_identifiers_list(summary, draft: false)
       return if sponsor.blank?
 
       template_path = Rails.root.join('app', 'views', 'payment_details', 'pdf_identifiers.html.erb')
@@ -49,6 +53,7 @@ module Invoices
       erb_template = ERB.new(html_template)
 
       context = PdfTemplateContext.new
+      context.instance_variable_set(:@draft, draft)
       context.instance_variable_set(:@sponsor, sponsor)
       context.instance_variable_set(:@identifiers, Payments::Sponsor.new(sponsor, year: year).invoice_identifiers)
       context.instance_variable_set(:@calculations, summary)
