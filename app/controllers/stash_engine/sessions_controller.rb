@@ -300,7 +300,7 @@ module StashEngine
       end
       invitation = invitations.first
       if invitation.accepted_at
-        redirect_to redirect_path, flash: { info: "You've already added your ORCID to this dataset" }
+        redirect_to redirect_path, flash: { info: "You've already added your ORCID" }
         return
       end
       update_author_orcid(invitation)
@@ -316,12 +316,9 @@ module StashEngine
     def update_author_orcid(invitation)
       invitation.update(orcid: @auth_hash['uid'], accepted_at: Time.new.utc)
       invited_resource = invitation.resource
-      resources = invitation.identifier.resources.where(['id >= ?', invited_resource.id])
-      # updates all orcids for last submitted resource and resources after, even in-progress, error ... whatever
-      resources.each do |resource|
-        authors = resource.authors.where(author_email: invitation.email)
-        authors.update_all(author_orcid: @auth_hash['uid'])
-      end
+      # updates all orcids for invited resource and all resources after
+      resources = invitation.identifier.resources.where(['id >= ?', invited_resource.id]).pluck(:id)
+      StashEngine::Author.where(resource_id: resources, author_email: invitation.email).update(author_orcid: @auth_hash['uid'])
     end
 
     def update_identifier_metadata(identifier)
