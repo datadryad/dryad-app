@@ -53,10 +53,6 @@ module StashEngine
       respond_to(&:js)
     end
 
-    def integration
-      @journal = authorize StashEngine::Journal.find(params[:id])
-    end
-
     def update
       @journal = authorize StashEngine::Journal.find(params[:id])
       @journal.update(update_hash)
@@ -118,7 +114,7 @@ module StashEngine
     end
 
     def update_issns
-      issns = edit_params[:issn].split("\n").map(&:strip)
+      issns = edit_params[:issn].split("\n").map(&:strip).uniq
       return issns.map { |id| { issn: id } } unless @journal&.issns&.any?
 
       @journal.issns.where.not(id: issns).destroy_all
