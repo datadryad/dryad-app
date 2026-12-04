@@ -293,34 +293,39 @@ module StashEngine
     def orcid_invitation
       invitations = OrcidInvitation.where(identifier_id: @params['identifier_id']).where(secret: @params['invitation'])
       identifier = Identifier.find(@params['identifier_id'])
+      redirect_path = identifier.published? ? stash_url_helpers.show_path(identifier.to_s) : stash_url_helpers.root_path
       if invitations.empty?
-        redirect_to stash_url_helpers.show_path(identifier.to_s)
+        redirect_to redirect_path
         return
       end
       invitation = invitations.first
       if invitation.accepted_at
-        redirect_to stash_url_helpers.show_path(identifier.to_s), flash: { info: "You've already added your ORCID to this dataset" }
+        redirect_to redirect_path, flash: { info: "You've already added your ORCID" }
         return
       end
       update_author_orcid(invitation)
-      update_identifier_metadata(invitation) unless identifier.date_first_published.nil?
-      redirect_to stash_url_helpers.show_path(identifier.to_s), flash: { info: "Your ORCID #{@auth_hash.uid} has been added for this dataset." }
+      update_identifier_metadata(identifier)
+      msg = if identifier.published?
+              "Your ORCID #{@auth_hash.uid} has been added for this dataset."
+            else
+              "Your ORCID #{@auth_hash.uid} has been added for a dataset that has not yet been published."
+            end
+      redirect_to redirect_path, flash: { info: msg }
     end
 
     def update_author_orcid(invitation)
       invitation.update(orcid: @auth_hash['uid'], accepted_at: Time.new.utc)
-      last_submitted_resource = invitation.resource
-      resources = invitation.identifier.resources.where(['id >= ?', last_submitted_resource.id])
-      # updates all orcids for last submitted resource and resources after, even in-progress, error ... whatever
-      resources.each do |resource|
-        authors = resource.authors.where(author_email: invitation.email)
-        authors.update_all(author_orcid: @auth_hash['uid'])
-      end
+      invited_resource = invitation.resource
+      # updates all orcids for invited resource and all resources after
+      resources = invitation.identifier.resources.where(['id >= ?', invited_resource.id]).pluck(:id)
+      StashEngine::Author.where(resource_id: resources, author_email: invitation.email).update(author_orcid: @auth_hash['uid'])
     end
 
-    def update_identifier_metadata(invitation)
-      id_svc = Datacite::DoiGen.new(resource: invitation.resource)
-      id_svc.update_identifier_metadata!
+    def update_identifier_metadata(identifier)
+      return unless identifier.published?
+
+      public_resource = identifier.latest_resource_with_public_metadata
+      PublicationJob.perform_async(public_resource.last_curation_activity_id)
     end
 
     def validate_ip(tenant:)

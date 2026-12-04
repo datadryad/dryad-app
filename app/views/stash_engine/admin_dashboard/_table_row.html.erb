@@ -89,9 +89,9 @@
   <% end %>
   <% if @fields.include?('dpc') %>
     <td>
-      <%= dataset.identifier.payer_name %>
-      <% if dataset.identifier.payer_name && dataset.identifier.dpc_payment.nil? %>
-       <em>(expected)</em>
+      <%= dataset.identifier.display_payer[:name].presence || 'Submitter' %>
+      <% if dataset.identifier.dpc_payment.nil? || (dataset.identifier.payer != dataset.identifier.recorded_payer) %>
+        <em>(expected)</em>
       <% end %>
       <% if dataset.identifier.receipts.present? && policy(dataset.identifier.receipts.last).show? %>
         <%= form_with(url: receipt_path(dataset.identifier.receipts.last), method: :get, local: false) do %>

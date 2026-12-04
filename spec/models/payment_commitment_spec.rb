@@ -43,7 +43,7 @@ describe PaymentCommitment, type: :model do
   end
 
   describe 'validations' do
-    it { is_expected.to validate_presence_of(:note) }
+    it { is_expected.to validate_presence_of(:note).with_message('Describing your changes is required') }
 
     context 'year uniqueness validation' do
       before { payment_commitment }
@@ -51,7 +51,7 @@ describe PaymentCommitment, type: :model do
       it 'validates uniqueness scoped to sponsor with deleted_at condition' do
         new_commitment = build(:payment_commitment, sponsor: sponsor, year: 2026)
         expect(new_commitment).not_to be_valid
-        expect(new_commitment.errors[:year]).to include('has already been taken')
+        expect(new_commitment.errors[:year].to_sentence).to include('has already been taken')
       end
 
       it 'allows duplicate year for same sponsor if one is deleted' do
@@ -85,7 +85,7 @@ describe PaymentCommitment, type: :model do
         [0, -1, 999, 1000].each do |tier|
           commitment.dpc_tier = tier
           expect(commitment).not_to be_valid
-          expect(commitment.errors[:dpc_tier]).to include('is invalid')
+          expect(commitment.errors[:dpc_tier].to_sentence).to include('is invalid')
         end
       end
     end

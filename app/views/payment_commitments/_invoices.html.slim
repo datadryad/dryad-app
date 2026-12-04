@@ -1,10 +1,10 @@
 div
   .changes-header
-    h3 Invoices
-    - if policy(:payment_commitment).draft_invoice?
+    h3 Invoice reports
+    - if sponsor.commitments.any? && policy(:payment_commitment).draft_invoice?
       = link_to draft_invoice_path(sponsor_id: sponsor.id, type: make_type(sponsor)), target: "_blank" do
         i.fa.fa-download aria-hidden="true" style="margin-right: 5px"
-        | Draft Invoice
+        | Draft new invoice report
   - if sponsor.invoices.any?
     .table-wrapper.c-lined-table-wrapper style="margin-top: 0"
       table.c-lined-table
@@ -20,4 +20,4 @@ div
               a href=invoice.download_url Download
   - else
     .callout.blank
-      p: em No invoices
+      p: em No invoice reports

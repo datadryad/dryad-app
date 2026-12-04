@@ -59,9 +59,9 @@ module StashEngine
       errs = @org.errors.full_messages
       if errs.any?
         @error_message = errs[0]
-        render 'stash_engine/shared/update_error', formats: [:js] and return
+        render 'stash_engine/shared/update_error' and return
       end
-      redirect_to @org
+      render js: "window.location = '#{journal_organization_path(@org)}'"
     end
 
     private

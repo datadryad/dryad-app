@@ -19,7 +19,8 @@
         button class="o-button__plain-text7" aria-haspopup="dialog"
           |Edit 
           i class="fas fa-pencil" aria-hidden="true"
-    = render partial: '/payment_details/settings', locals: { partner: @tenant, inherits: [@tenant.limits_sponsor, @tenant.payment_sponsor].uniq.reject{|s| s == @tenant} }
+    #details-settings
+      = render partial: '/payment_details/settings', locals: { partner: @tenant, inherits: [@tenant.limits_sponsor, @tenant.payment_sponsor].uniq.reject{|s| s == @tenant} }
 - if policy([:payment_commitment]).index?
   h2 id="contracts" Contracts
   = render partial: '/payment_commitments/commitments', locals: {sponsor: @tenant}

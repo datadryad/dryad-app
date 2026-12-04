@@ -81,10 +81,10 @@ module StashEngine
       errs = @tenant.errors.full_messages
       if errs.any?
         @error_message = errs[0]
-        render 'stash_engine/shared/update_error', formats: [:js] and return
+        render 'stash_engine/shared/update_error' and return
       end
       update_associations
-      redirect_to @tenant
+      render js: "window.location = '#{tenant_path(@tenant)}'"
     end
 
     private

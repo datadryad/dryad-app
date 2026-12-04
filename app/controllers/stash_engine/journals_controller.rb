@@ -53,10 +53,6 @@ module StashEngine
       respond_to(&:js)
     end
 
-    def integration
-      @journal = authorize StashEngine::Journal.find(params[:id])
-    end
-
     def update
       @journal = authorize StashEngine::Journal.find(params[:id])
       @journal.update(update_hash)
@@ -82,9 +78,9 @@ module StashEngine
       @journal.issns.each { |is| errs.concat(is.errors.full_messages) }
       if errs.any?
         @error_message = errs[0]
-        render 'stash_engine/shared/update_error', formats: [:js] and return
+        render 'stash_engine/shared/update_error' and return
       end
-      redirect_to @journal
+      render js: "window.location = '#{journal_path(@journal)}'"
     end
 
     private
@@ -118,7 +114,7 @@ module StashEngine
     end
 
     def update_issns
-      issns = edit_params[:issn].split("\n").map(&:strip)
+      issns = edit_params[:issn].split("\n").map(&:strip).uniq
       return issns.map { |id| { issn: id } } unless @journal&.issns&.any?
 
       @journal.issns.where.not(id: issns).destroy_all
