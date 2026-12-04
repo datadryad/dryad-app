@@ -1,7 +1,7 @@
 div
   .changes-header
     h3 Invoice reports
-    - if policy(:payment_commitment).draft_invoice?
+    - if sponsor.commitments.any? && policy(:payment_commitment).draft_invoice?
       = link_to draft_invoice_path(sponsor_id: sponsor.id, type: make_type(sponsor)), target: "_blank" do
         i.fa.fa-download aria-hidden="true" style="margin-right: 5px"
         | Draft new invoice report

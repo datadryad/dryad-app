@@ -82,9 +82,9 @@ module StashEngine
       @journal.issns.each { |is| errs.concat(is.errors.full_messages) }
       if errs.any?
         @error_message = errs[0]
-        render 'stash_engine/shared/update_error', formats: [:js] and return
+        render 'stash_engine/shared/update_error' and return
       end
-      redirect_to @journal
+      render js: "window.location = '#{journal_path(@journal)}'"
     end
 
     private

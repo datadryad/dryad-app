@@ -34,7 +34,7 @@ module StashEngine
         journal_organization_path(payer)
       when 'StashEngine::Journal'
         journal_path(payer)
-      when StashEngine::Tenant
+      when 'StashEngine::Tenant'
         tenant_path(payer)
       end
     end
