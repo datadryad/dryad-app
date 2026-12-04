@@ -24,7 +24,7 @@ function PaymentMessage({resource}) {
               <>
                 {' '}and{' '}
                 {fees.total ? 'partial ' : ''}
-                Large Data Fee (${formatCost(fees.storage_sponsored)})
+                Large Data Fee ({formatCost(fees.storage_sponsored)})
               </>
             )}.
             {partner.contact &&
