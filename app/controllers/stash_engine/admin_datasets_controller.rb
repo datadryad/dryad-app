@@ -177,7 +177,7 @@ module StashEngine
         @resource.reload
       else
         @error_message = 'No Dryad user found with this ORCID'
-        render 'stash_engine/user_admin/update_error' and return
+        render 'stash_engine/shared/update_error' and return
       end
       respond_to(&:js)
     end

@@ -1,0 +1,62 @@
+h1 id="dialog-title" Create new contract(s)
+= form_with url: payment_commitments_path, method: :post, local: false, class: 'wide-form' do |f|
+  .input-line
+    .input-stack
+      label.input-label [for=:commitment_years] Number of years:
+      = f.select :commitment_years, commitment_years_options,  { selected: params[:commitment_years] }, class: 'c-input__select', 'aria-describedby': 'commitment_years-ex'
+      span#commitment_years-ex Create 1 or 3 contracts; 3 adds discounts
+    .input-stack
+      label.input-label [for=:start_date] Start date:
+      = f.date_field :start_date, value: params[:start_date], class: 'c-input__text'
+      div style="margin-top: .5ch; display: flex; align-items: baseline; gap: 2ch"
+        .radio_choice
+          label.input-label
+            = f.check_box :include_year_0, {checked: params[:include_year_0]=='1', 'aria-describedby': 'include_year_0-ex'}, 1, 0
+            | Include year 0
+        span#include_year_0-ex = '(Create a partial year contract)'
+  .input-line
+    .input-stack
+      label.input-label [for=:asf_prepaid] Prepayment:
+      = f.number_field :asf_prepaid, value: params[:asf_prepaid], class: 'c-input__text'
+      span#asf_prepaid-ex $USD, used for ASF, DPC, LDF
+    .input-stack
+      label.input-label [for=:prepayment_carryover] Prepayment carryover:
+      = f.number_field :prepayment_carryover, value: params[:prepayment_carryover], class: 'c-input__text'
+      span#prepayment_carryover-ex $USD, from prior contract
+  .input-line
+    .input-stack
+      label.input-label [for=:asf] Annual Service Fee:
+      = f.number_field :asf, value: params[:asf], class: 'c-input__text', 'aria-describedby': 'asf-ex'
+      span#asf-ex $USD, applied per year
+    .input-stack
+      label.input-label [for=:consortium_discount] Consortium discount:
+      = f.number_field :consortium_discount, value: params[:consortium_discount], class: 'c-input__text'
+      span#consortium-discount-ex Percentage, applied per year
+  .input-line
+    .input-stack
+      label.input-label [for=:payment_commitment_dpc_tier] Data Publishing Charge tier estimate:
+      = f.select :dpc_tier, dpc_pricing_tiers_options,  { selected: params[:dpc_tier] }, class: 'c-input__select', id: 'payment_commitment_dpc_tier', 'aria-describedby': 'dpc_tier-ex'
+      span#dpc_tier-ex Estimated publications per year
+    .input-stack
+      label.input-label [for=:payment_commitment_dpc_commitment_price] Data Publishing Charge commitment:
+      = f.number_field :dpc_commitment_price, class: 'c-input__text', readonly: params[:dpc_tier] != CUSTOM_ESTIMATED_DATASETS_TIER[:tier], id: 'payment_commitment_dpc_commitment_price', 'aria-describedby': 'dpc_commitment_price-ex'
+      span#dpc_commitment_price-ex $USD, editable for custom tier only
+  div style="display: flex; align-items: baseline; gap: 2ch"
+    h2 style="margin-bottom: 0;" Large Data Fees
+    .radio_choice
+      label.input-label
+        = f.check_box :covers_ldf, {style: "margin-left: 10px", checked: params[:covers_ldf]=='1', id: 'payment_commitment_covers_ldf'}, 1, 0
+        | Partner will sponsor Large Data Fees
+  .input-line
+    .input-stack
+      label.input-label [for=:payment_commitment_ldf_size_limit] Large Data Fee limit:
+      = f.select :ldf_size_limit, ldf_pricing_tiers_options,  { selected: params[:ldf_size_limit] }, class: 'c-input__select', id: 'payment_commitment_ldf_size_limit', readonly: params[:covers_ldf]!='1', 'aria-describedby': 'ldf_limit-ex'
+      span#ldf_limit-ex Per dataset LDF max paid by partner
+    .input-stack
+      label.input-label [for=:payment_commitment_ldf_commitment] Large Data Fee commitment:
+      = f.number_field :ldf_commitment, value: params[:ldf_commitment], class: 'c-input__text', readonly: params[:covers_ldf]!='1', 'aria-describedby': 'ldf_commitment-ex', id: 'payment_commitment_ldf_commitment'
+      span#ldf_commitment-ex $USD, max LDF paid by partner per year
+
+  .c-modal__buttons-right
+    = submit_tag 'Save', class: 'o-button__plain-text2'
+    = button_tag 'Cancel', type: 'button', id: 'cancel_dialog', class:'o-button__plain-text7'

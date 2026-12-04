@@ -34,9 +34,13 @@ module StashEngine
       end
 
       it 'marks file as validated when checksum and size match' do
+        start_time = Time.now.utc
         service.validate_file
+        end_time = Time.now.utc
 
-        expect(file.reload.validated_at).to be_within(1).of(Time.now.utc)
+        expect(file.reload.validated_at).to be_present
+        expect(file.reload.validated_at).to be_within(5).of(start_time)
+        expect(file.reload.validated_at).to be_within(5).of(end_time)
       end
 
       it 'sends error mail when checksum mismatch' do

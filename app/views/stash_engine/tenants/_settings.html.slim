@@ -1,0 +1,45 @@
+- if @tenant.flag.present?
+  .att-value
+    i class="fas fa-flag inst" aria-label="Flagged"
+    | #{@tenant.flag.note}
+div style="display: flex; justify-content: space-between; align-items: center; gap: 2ch"
+  div
+    - @tenant.attributes.excluding('id', 'authentication', 'low_income_country', 'logo_id', 'created_at', 'updated_at').each do |n, v|
+      - case n
+        - when 'campus_contacts'
+          - if @tenant.campus_contacts.present?
+            .att-value
+              b #{n.humanize}:
+              span = @tenant.campus_contacts.join(', ')
+        - when 'sponsor_id'
+          - if @tenant.sponsor_id.present?
+            .att-value
+              b #{n.humanize}:
+              span = @tenant.sponsor&.short_name
+        - else
+          .att-value
+            b #{n.humanize}:
+            span = v
+  - if @tenant.logo.present?
+    img src="#{@tenant.logo.data}" style="max-height: 60px" alt="logo for #{@tenant.short_name}"
+h3 Authentication
+.att-value
+  b Strategy:
+  span = @tenant.authentication&.strategy&.humanize&.sub('Ip', 'IP')
+- if @tenant.authentication&.strategy&.present?
+  - @tenant.authentication.to_h.except(:strategy).each do |k, v|
+    .att-value
+      b #{k.to_s.humanize}:
+      span = v.is_a?(Array) ? v.join(', ') : v
+h3 Included organizations (ROR IDs)
+- if @tenant.ror_orgs.present?
+  p 
+    - @tenant.ror_orgs.each_with_index do |org, i|
+      a href="#{org.ror_id}" target="_blank"
+        = org.name
+        i class="fas fa-arrow-up-right-from-square exit-icon" aria-label=" (opens in new window)" role="img"
+      - unless i == @tenant.ror_orgs.size - 1
+        |, 
+- else
+  .callout.blank
+    p: em None

@@ -5,7 +5,7 @@
 <h2 id="journals-label">Manage journals</h2>
 
 <div class="o-admin-form-inline">
-<%= form_with(url: stash_url_helpers.journal_admin_path, method: 'get', id: 'admin_search') do %>
+<%= form_with(url: stash_url_helpers.journals_path, method: 'get', id: 'admin_search') do %>
   <div class="o-admin-form-inline">
     <div class="o-admin-form-pair">
       <label for="search-terms">Journal search:</label>
@@ -39,7 +39,7 @@
         <% if ps == current_ps %>
           <span class="page-current"><%= ps %></span>
         <% else %>
-          <%= link_to(ps, stash_url_helpers.journal_admin_path(request.parameters.except(:action, :controller).merge(page_size: ps, page: 1)), 'aria-label': "#{ps} results per page") %>
+          <%= link_to(ps, stash_url_helpers.journals_path(request.parameters.except(:action, :controller).merge(page_size: ps, page: 1)), 'aria-label': "#{ps} results per page") %>
         <% end %>
       <% end %>
     </div>

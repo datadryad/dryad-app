@@ -1,7 +1,7 @@
 class PaymentDetailsController < StashEngine::ApplicationController
   before_action :require_user_login
   before_action :set_sponsor, except: :identifier
-  before_action :setup_paging, only: %i[sponsor dashboard]
+  before_action :setup_paging, only: %i[sponsor dashboard show]
 
   helper StashEngine::SortableTableHelper
 
@@ -69,7 +69,7 @@ class PaymentDetailsController < StashEngine::ApplicationController
     @payment_plan = params[:plan] || '2025'
     @sponsor_details = PayerDetailsService.new(@sponsor).details
     @service = Payments::Sponsor.new(@sponsor, plan: @payment_plan, year: @calculation_year)
-    @limits_service = Payments::Sponsor.new(@sponsor.limits_sponsor, plan: @payment_plan)
+    @limits_service = Payments::Sponsor.new(@sponsor.limits_sponsor, plan: @payment_plan, year: @calculation_year)
   end
 
   def setup_paging

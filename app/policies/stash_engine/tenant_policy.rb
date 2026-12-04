@@ -1,11 +1,15 @@
 module StashEngine
   class TenantPolicy < ApplicationPolicy
     def index?
-      @user.present?
+      @user.system_user?
+    end
+
+    def show?
+      index?
     end
 
     def admin?
-      @user.system_user?
+      index?
     end
 
     def edit?
