@@ -1,2 +1,3 @@
 document.getElementById("basic-settings").innerHTML = "<%= escape_javascript(render partial: 'settings') %>";
+document.getElementById('details-settings').innerHTML = "<%= escape_javascript(render partial: '/payment_details/settings', locals: { partner: @org, inherits: [@org.limits_sponsor, @org.payment_sponsor].uniq.reject{|s| s == @org} }) %>";
 document.getElementById('genericModalDialog').close();
