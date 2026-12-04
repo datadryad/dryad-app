@@ -36,6 +36,11 @@ end
 # IPs to block outright
 # Rack::Attack.blocklist_ip("17.31.15.82")
 
+ips_to_block_on_download = [
+  '172.31', '64.233', '47.76', '8.210', '207.241', '57.141.16',
+  '124.243.154', '23.230.188', '47.128.55', '104.168.127', '192.177.30', '23.230.141', '104.252.188', '9.232.78', '192.177.134', '23.230.11',
+  '176.20.192', '23.230.222', '142.252.168', '87.56.2', '23.230.193', '201.25.173', '160.79.106', '195.40.66', '87.56.15', '23.230.61'
+]
 # Set a long block period for any client that is explicitly looking for security holes,
 # or crawling every link they can find with no regard to our servers
 Rack::Attack.blocklist('malicious_clients') do |req|
@@ -47,12 +52,7 @@ Rack::Attack.blocklist('malicious_clients') do |req|
       req.path.include?('wp-json') ||
       req.path.include?('wordpress') ||
       req.path.include?('api/v2/cmdb/') ||
-      (req.ip.start_with?('172.31') && start_w_wo_stash?(req.path, '/downloads')) ||
-      (req.ip.start_with?('64.233') && start_w_wo_stash?(req.path, '/downloads')) ||
-      (req.ip.start_with?('47.76') && start_w_wo_stash?(req.path, '/downloads')) ||
-      (req.ip.start_with?('8.210') && start_w_wo_stash?(req.path, '/downloads')) ||
-      (req.ip.start_with?('207.241') && start_w_wo_stash?(req.path, '/downloads')) ||
-      (req.ip.start_with?('57.141.16') && start_w_wo_stash?(req.path, '/downloads')) ||
+      (ips_to_block_on_download.any? { |ip| req.ip.start_with?(ip) } && start_w_wo_stash?(req.path, '/downloads')) ||
       (req.ip.start_with?('43.1') && req.path.start_with?('/search')) ||
       (req.ip.start_with?('74.7')) ||
       /\S+\.php/.match?(req.path)
