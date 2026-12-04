@@ -17,7 +17,7 @@
           <td <% if resource.id == @identifier.latest_resource_id %>id="status_update-status"<% end %>><%= resource.last_curation_activity.readable_status %></td>
           <td <% if resource.id == @identifier.latest_resource_id %>id="status_update-date"<% end %>><%= formatted_datetime(resource.last_curation_activity.created_at) %></td>
           <td><%= formatted_datetime(resource.updated_at) %></td>
-          <td><%= resource.editor ? "<a href=\"#{user_admin_profile_path(id: resource.editor.id)}\">#{resource.editor.name}</a>".html_safe : '' %></td>
+          <td><%= resource.editor ? "<a href=\"#{user_path(id: resource.editor.id)}\">#{resource.editor.name}</a>".html_safe : '' %></td>
           <td>
             <div class="input-line">
               <button class="c-admin-edit-icon log-button" title="Curation activity" aria-label="Curation activity v<%= resource.stash_version.version %>" aria-controls="cactivity_<%=resource.id %>" aria-expanded="false">

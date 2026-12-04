@@ -76,10 +76,42 @@ module ApplicationHelper
     end
   end
 
+  def dpc_pricing_tiers_options
+    res = ESTIMATED_DATASETS.map do |tier|
+      ["Tier #{tier[:tier]}: #{tier[:range].min} - #{tier[:range].max} (#{formatted_amount(tier[:price])})", tier[:tier]]
+    end
+    tier = CUSTOM_ESTIMATED_DATASETS_TIER
+    res += [[
+      "Custom Tier: #{tier[:range].min}+ (variable per year)",
+      tier[:tier]
+    ]]
+    res
+  end
+
+  def commitment_years_options
+    COMMITMENT_DISCOUNTS.keys.sort_by(&:to_i).map { |k| [k, k.to_i] }
+  end
+
+  def commitment_dpc_price(commitment, year)
+    return formatted_amount commitment.dpc_commitment_price if commitment.dpc_tier != CUSTOM_ESTIMATED_DATASETS_TIER[:tier]
+
+    price = CUSTOM_ESTIMATED_DATASETS_TIER[:prices].find do |tier|
+      formatted_amount(tier[:price]) if tier[:year] == year
+    end
+    return "#{formatted_amount price[:price]}/dataset" if price
+
+    'custom'
+  end
+
   def partner_nav_path
     object = current_user.roles.admin_roles.first.role_object
     type = make_type(object)
 
     partner_dashboard_path(type: type, id: object.id)
+  end
+
+  def formatted_amount(amount, precision: 0)
+    new_precision = amount == amount.to_i ? precision : 2
+    number_to_currency amount, precision: new_precision
   end
 end

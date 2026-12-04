@@ -4,7 +4,7 @@ class PaymentDetailsPolicy < ApplicationPolicy
   end
 
   def identifier?
-    @user.system_user?
+    @user.min_manager?
   end
 
   def edit?

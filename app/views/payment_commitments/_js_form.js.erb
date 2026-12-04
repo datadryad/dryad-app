@@ -1,0 +1,33 @@
+var ldf = document.getElementById('payment_commitment_covers_ldf')
+ldf.addEventListener('change', () => {
+  var limit = document.getElementById('payment_commitment_ldf_size_limit')
+  var amount_limit = document.getElementById('payment_commitment_ldf_commitment')
+  var carryover = document.getElementById('payment_commitment_ldf_carryover')
+  if (!ldf.checked) {
+    limit.setAttribute('readonly', true)
+    amount_limit.setAttribute('readonly', true)
+    limit.value = ''
+    amount_limit.value = ''
+    if(carryover) {
+      carryover.value = ''
+      carryover.setAttribute('readonly', true)
+    }
+  } else {
+    limit.removeAttribute('readonly')
+    amount_limit.removeAttribute('readonly')
+    if(carryover)
+      carryover.removeAttribute('readonly')
+  }
+})
+
+var dpc_tier = document.getElementById('payment_commitment_dpc_tier')
+dpc_tier.addEventListener('change', () => {
+  var price = document.getElementById('payment_commitment_dpc_commitment_price')
+  if (String(dpc_tier.value) === '17') {
+    price.removeAttribute('readonly')
+  } else {
+    price.setAttribute('readonly', true)
+    price.value = ''
+  }
+})
+

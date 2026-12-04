@@ -1,0 +1,65 @@
+<td>
+  <div class="c-lined-table__with-actions">
+    <div class="c-lined-table__data">
+      <% if policy(j).edit? %>
+        <%= link_to(j.title, journal_path(id: j.id)) %>
+      <% else %>        
+        <%= j.title %>
+      <% end %>      
+    </div>
+    <% if policy(j).edit? %>
+      <div class="c-lined-table__with-actions">
+        <% if j.flag.present? %>
+          <span><i class="fas fa-flag jour" aria-label="Flagged" title="<%= j.flag.note %>"></i></span>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</td>
+<td><%= j.issn_array.join(", ") %></td>
+<td>
+  <% if j.integrated_at.present? %>
+    <span title="Last received: <%= formatted_date(j.integrated_at) if j.integrated_at.present? %>" style="cursor: help; white-space: nowrap;">
+      <i class="fa fa-check-circle" aria-hidden="true" role="img" aria-label="Data integrated" style="color: #3c763d"></i>
+      <% if j.has_integration?(:scholarone) %>ScholarOne<% elsif j.api_journal? %>API<% else %>Email<% end %>
+    </span>
+  <% end %>
+<td>
+  <span style="color: <%= j.default_to_ppr ? '#3c763d' : 'rgb(209, 44, 29)'%>">
+    <%= j.default_to_ppr ? "True" : "False" %>
+  </span>
+</td>
+<td>
+  <% if j.payment_sponsor&.payment_configuration&.payment_plan&.present? %>
+  <div class="c-lined-table__with-actions">
+    <div class="c-lined-table__data">
+      <b>Plan:</b> <%= j.payment_sponsor&.payment_configuration&.payment_plan&.humanize %><br/>
+      <b>Covers LDF:</b> <%= j.limits_sponsor&.payment_configuration&.covers_ldf ? "Yes" : "No" %>
+      <% if j.limits_sponsor&.payment_configuration&.covers_ldf %>
+        <% if j.limits_sponsor.payment_configuration.ldf_limit.present? %>
+          (Up to <%= filesize(ESTIMATED_FILES_SIZE.find{|tier| tier[:tier] == j.limits_sponsor.payment_configuration.ldf_limit }[:range].max) %>)
+        <% end %>
+        <% if j.limits_sponsor.payment_configuration.yearly_ldf_limit.present? %>
+          <br/><b>Remaining commitment:</b> $<%= j.limits_sponsor.payment_configuration.yearly_ldf_limit - Payments::Sponsor.new(j.limits_sponsor).total_ldf %>
+        <% end %>
+      <% end %>
+    </div>
+    <% if PaymentDetailsPolicy.new(current_user, j).dashboard? %>
+      <a href="<%= partner_dashboard_path(type: 'journal', id: j.id) %>" class="c-admin-edit-icon" title="Partner dashboard" aria-label="Partner dashboard"><i class="fas fa-gauge-simple-high" aria-hidden="true"></i></a>
+    <% end %>
+    <% if policy(:payment_details).sponsor? %>
+      <a href="<%= partner_details_path(j) %>" class="c-admin-edit-icon" title="Payment details" aria-label="Payment details"><i class="fas fa-code" aria-hidden="true"></i></a>
+    <% end %>
+  </div>
+  <% end %>
+</td>
+<td>
+  <% if j.sponsor_id.present? %>
+    <a href="<%= journal_organizations_path(q: j.sponsor.name) %>"><%= j.sponsor.name %></a>
+  <% end %>
+</td>
+<td>
+  <% if j.payment_sponsor.present? && j.payment_sponsor.id != j.sponsor_id %>
+    <a href="<%= journal_organizations_path(q: j.payment_sponsor&.name) %>"><%= j.payment_sponsor&.name %></a>
+  <% end %>
+</td>
