@@ -8,7 +8,7 @@ div.att-value
 - if @journal.alternate_titles.present?
   div.att-value
     b Alternate titles:
-    span = journal.alternate_titles.map(&:title).join(', ')
+    span = @journal.alternate_titles.map(&:title).join(', ')
 - @journal.attributes.slice('preprint_server', 'default_to_ppr', 'allow_review_workflow').each do |n, v|
   div.att-value
     b #{n.sub('review_workflow', 'ppr').humanize.sub('ppr', 'PPR')}:
