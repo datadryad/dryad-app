@@ -11,13 +11,28 @@
       <tr>
         <th scope="row">Dryad fees</th>
         <td>$<%= receipt.fees[:dpc_sponsored].presence || receipt.fees[:storage_fee].to_i %></td>
-        <% if receipt.fees[:dpc_sponsored] %><td>$<%= receipt.fees[:storage_fee].to_i + receipt.fees[:storage_sponsored].to_i %></td><% end %>
+        <% if receipt.fees[:storage_fee_total] %>
+          <td>$<%= receipt.fees[:storage_fee_total].to_i %></td>
+        <% elsif receipt.fees[:dpc_sponsored] %>
+          <td>$<%= receipt.fees[:storage_fee].to_i + receipt.fees[:storage_sponsored].to_i %></td>
+        <% end %>
       </tr>
       <tr>
         <th scope="row">Sponsor credit</th>
         <td>-$<%= receipt.fees[:dpc_sponsored].to_i %></td>
-        <% if receipt.fees[:dpc_sponsored]%><td>-$<%= receipt.fees[:storage_sponsored].to_i %></td><% end %>
+        <% if receipt.fees[:storage_fee_sponsored] %>
+          <td>$<%= receipt.fees[:storage_fee_sponsored].to_i %></td>
+        <% elsif receipt.fees[:dpc_sponsored]%>
+          <td>-$<%= receipt.fees[:storage_sponsored].to_i %></td>
+        <% end %>
       </tr>
+      <% if receipt.fees[:already_paid] %>
+        <tr>
+          <th scope="row">Already paid</th>
+          <td></td>
+          <td>$<%= receipt.fees[:already_paid].to_i %></td>
+        </tr>
+      <% end %>
       <tr>
         <th scope="row">Submitter total</th>
         <td><% unless receipt.fees[:dpc_sponsored] %>$<%= receipt.fees[:storage_fee].to_i %><% end %></td>

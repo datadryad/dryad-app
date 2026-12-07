@@ -58,6 +58,7 @@ module FeeCalculator
         add_storage_usage_fees
       end
       add_storage_fee_label
+      add_receipt_totals
       @sum_options.merge(total: @sum)
     end
 
@@ -273,6 +274,12 @@ module FeeCalculator
       add_zero_fee(:storage_fee)
       @sum_options[:storage_fee_label] = PRODUCT_NAME_MAPPER[:storage_fee]
       @sum_options.merge(total: @sum)
+    end
+
+    def add_receipt_totals
+      @sum_options[:storage_fee_total] = storage_fee_tier[:price]
+      @sum_options[:storage_fee_sponsored] = resource.identifier.sponsored_payment_logs.sum(:ldf) + @sum_options[:storage_sponsored]
+      @sum_options[:already_paid] = resource.identifier.payments.paid.sum(:amount)
     end
   end
 end
