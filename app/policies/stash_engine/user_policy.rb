@@ -4,12 +4,8 @@ module StashEngine
       @user.system_user?
     end
 
-    def merge_popup?
-      merge?
-    end
-
-    def merge?
-      @user.min_manager?
+    def show?
+      index?
     end
 
     def edit?
@@ -20,12 +16,16 @@ module StashEngine
       edit?
     end
 
-    def api_application?
+    def merge?
       edit?
     end
 
-    def user_profile?
-      @user.system_user?
+    def merge_popup?
+      merge?
+    end
+
+    def api_application?
+      edit?
     end
   end
 end

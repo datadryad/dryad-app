@@ -106,7 +106,7 @@
     "puppeteer": "^25.8.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "react-router": "8.3.0",
+    "react-router": "8.5.1",
     "react_ujs": "^2.6.1",
     "remark-sub-super": "^1.0.21",
     "sass": "^1.97.0",

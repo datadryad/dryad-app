@@ -109,6 +109,8 @@ module SearchHelper
   end
 
   def result_citation(c, issn)
+    return '' if c.is_a?(String)
+
     if c['author'].is_a?(Array)
       str = c['author'].first(3).map { |a| a['family'] }.join(', ')
       str += ', et al' if c['author'].size > 3

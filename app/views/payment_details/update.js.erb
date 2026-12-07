@@ -1,2 +1,7 @@
-document.getElementById("configuration").innerHTML = "<%= escape_javascript(render partial: 'configuration') %>";
+if (document.getElementById('configuration')) {
+  document.getElementById('configuration').innerHTML = "<%= escape_javascript(render partial: 'configuration') %>";
+}
+if (document.getElementById('details-settings')) {
+  document.getElementById('details-settings').innerHTML = "<%= escape_javascript(render partial: 'settings', locals: { partner: @sponsor, inherits: [@sponsor.limits_sponsor, @sponsor.payment_sponsor].uniq.reject{|s| s == @sponsor} }) %>";
+}
 document.getElementById('genericModalDialog').close();

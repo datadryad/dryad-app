@@ -129,7 +129,6 @@ Rails.application.routes.draw do
     
     resources :internal_data, shallow: true, as: 'stash_engine_internal_data'
     resources :resource_publications, shallow: true, as: 'resource_publication'
-    resources :tenants, only: %i[index show]
 
     resources :data_files, :software_files, :supp_files do
       member do
@@ -140,8 +139,6 @@ Rails.application.routes.draw do
         get 'sd_report'
       end
     end
-
-    resources :edit_histories, only: [:index]
 
     # these are weird and different and want to get rid of these with file redesign
     match 'data_file/validate_urls/:resource_id', to: 'data_files#validate_urls', as: 'data_file_validate_urls', via: %i[get post put]
@@ -237,7 +234,6 @@ Rails.application.routes.draw do
     get 'publication_policy', to: 'pages#publication_policy'
     get 'privacy', to: 'pages#privacy'
     get 'accessibility', to: 'pages#accessibility'
-    get 'membership', to: 'pages#membership'
     get 'publishers', to: 'pages#fees_publisher'
     get 'institutions', to: 'pages#fees_institution'
     get 'fee_waiver', to: 'pages#fee_waiver'
@@ -254,7 +250,7 @@ Rails.application.routes.draw do
     get 'test', to: 'pages#test'
     get 'ip_error', to: 'pages#ip_error'
 
-    # user management
+    # user account management
     get 'account', to: 'user_account#index', as: 'my_account'
     post 'account/merge', to: 'user_account#request_merge', as: 'merge_accounts'
     post 'account/edit', to: 'user_account#edit', as: 'edit_account'
@@ -269,34 +265,19 @@ Rails.application.routes.draw do
     match 'saved_search/:id', to: 'saved_searches#update', via: %i[put patch], as: 'update_saved_search'
     delete 'saved_search/:id', to: 'saved_searches#destroy', as: 'saved_search_delete'
 
-    # admin user management
-    get 'user_admin', to: 'user_admin#index' # main page for administering users
-    # page for viewing a single user
-    get 'user_admin/user_profile/:id', to: 'user_admin#user_profile', as: 'user_admin_profile'
-    # admin editing user
-    get 'user_admin/merge', to: 'user_admin#merge_popup', as: 'user_merge_popup'
-    post 'user_admin/merge', to: 'user_admin#merge', as: 'user_admin_merge'
-    get 'user_admin/:id/edit', to: 'user_admin#edit', as: 'user_edit'
-    post 'user_admin/:id', to: 'user_admin#update', as: 'user_update'
-    post 'user_admin/:id/api', to: 'user_admin#api_application', as: 'user_api'
-    # admin tenant management
-    get 'tenant_admin', to: 'tenant_admin#index'
-    get 'tenant_admin/:id/edit', to: 'tenant_admin#edit', as: 'tenant_edit'
-    post 'tenant_admin/:id', to: 'tenant_admin#update', as: 'tenant_update'
-    get 'tenant_admin/new', to: 'tenant_admin#new', as: 'tenant_new'
-    post 'tenant_admin', to: 'tenant_admin#create', as: 'tenant_create'
-    # admin journal management
-    get 'journal_admin', to: 'journal_admin#index'
-    get 'journal_admin/:id/edit', to: 'journal_admin#edit', as: 'journal_edit'
-    post 'journal_admin/:id', to: 'journal_admin#update', as: 'journal_update'
-    get 'journal_admin/new', to: 'journal_admin#new', as: 'journal_new'
-    post 'journal_admin', to: 'journal_admin#create', as: 'journal_create'
-    # admin publisher management
-    get 'publisher_admin', to: 'journal_organization_admin#index', as: 'publisher_admin'
-    get 'publisher_admin/:id/edit', to: 'journal_organization_admin#edit', as: 'publisher_edit'
-    post 'publisher_admin/:id', to: 'journal_organization_admin#update', as: 'publisher_update'
-    get 'publisher_admin/new', to: 'journal_organization_admin#new', as: 'publisher_new'
-    post 'publisher_admin', to: 'journal_organization_admin#create', as: 'publisher_create'
+    # admin account management
+    scope path: '/accounts' do
+      resources :users do
+        collection do
+          get 'merge', to: 'merge_popup'
+          post 'merge', to: 'merge'
+        end
+        member do
+          post 'api', to: 'api_application'
+        end
+      end
+      resources :users, :tenants, :journals, :journal_organizations, except: [:destroy]
+    end
 
     # admin_dashboard
     match 'admin_dashboard', to: 'admin_dashboard#index', via: %i[get post]
@@ -366,7 +347,7 @@ Rails.application.routes.draw do
     get 'curation_stats/charts', to: 'curation_stats#charts'
 
     # Journals
-    get 'journals', to: 'journals#index'
+    get 'journals', to: 'journals#public', as: 'journals_public'
 
     # GMail authentication page for journals
     get 'gmail_auth', to: 'gmail_auth#index'
@@ -392,6 +373,11 @@ Rails.application.routes.draw do
     collection do
       get :form
     end
+  end
+
+  scope path: '/partner/:type/:sponsor_id' do
+    resources :payment_commitments, except: [:destroy]
+    get :draft_invoice, to: 'payment_commitments#draft_invoice', as: 'draft_invoice'
   end
 
   ########################## StashDatacite support ######################################
@@ -630,6 +616,7 @@ Rails.application.routes.draw do
   get '/stash/interested', to: redirect('/contact#get-involved')
   get '/stash/ds_admin', to: redirect('/admin_dashboard')
   get '/ds_admin_funders', to: redirect('/admin_dashboard')
+  get '/membership', to: redirect('/partner_terms')
 
   get '/stash', to: redirect('/')
   get '/stash/*path', to: redirect { |params, req|

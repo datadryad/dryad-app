@@ -106,7 +106,9 @@
   kbd, samp, code {
     background-color: white;
   }
-
+  &.blank {
+  	background-color: $lightest-gray;
+  }
   &.alt {
     background-color: $lightest-green;
   }

@@ -5,6 +5,10 @@ module StashEngine
       @user.system_user?
     end
 
+    def show?
+      index?
+    end
+
     def edit?
       @user.min_manager?
     end

@@ -21,6 +21,10 @@ module StashEngine
       def contributors
         []
       end
+
+      def authors
+        []
+      end
     end
 
     class Identifier

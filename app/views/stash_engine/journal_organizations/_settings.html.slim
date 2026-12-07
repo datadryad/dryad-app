@@ -1,0 +1,16 @@
+- @org.attributes.excluding('id', 'type', 'created_at', 'updated_at').each do |n, v|
+  - case n
+    - when 'contact'
+      - if @org.contact.present?
+        .att-value
+          b #{n.humanize}:
+          span = @org.contact.join(', ')
+    - when 'parent_org_id'
+      - if @org.parent_org_id.present?
+        .att-value
+          b #{n.humanize}:
+          span = @org.parent_org.name
+    - else
+      .att-value
+        b #{n.humanize}:
+        span = v

@@ -4,7 +4,15 @@ class PaymentDetailsPolicy < ApplicationPolicy
   end
 
   def identifier?
-    @user.system_user?
+    @user.min_manager?
+  end
+
+  def edit?
+    @user.superuser?
+  end
+
+  def update?
+    @user.superuser?
   end
 
   def dashboard?
