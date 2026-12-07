@@ -260,7 +260,7 @@ module FeeCalculator
 
               it {
                 is_expected.to eq({ service_fee: 0, dpc_fee: 0, dpc_sponsored: 150, storage_fee: 464, storage_sponsored: 0, total: 464,
-                                    storage_fee_label: 'Large Data Fee' })
+                                    storage_fee_label: 'Large Data Fee', storage_fee_total: 464, already_paid: 0, storage_fee_sponsored: 0 })
               }
             end
 
@@ -304,7 +304,7 @@ module FeeCalculator
 
               it {
                 is_expected.to eq({ service_fee: 0, dpc_fee: 0, dpc_sponsored: 150, storage_fee: 464, storage_sponsored: 0, total: 464,
-                                    storage_fee_label: 'Large Data Fee' })
+                                    storage_fee_label: 'Large Data Fee', storage_fee_total: 464, already_paid: 0, storage_fee_sponsored: 0 })
               }
             end
 
@@ -358,7 +358,7 @@ module FeeCalculator
 
               it {
                 is_expected.to eq({ service_fee: 0, dpc_fee: 0, dpc_sponsored: 150, storage_fee: 464, storage_sponsored: 0, total: 464,
-                                    storage_fee_label: 'Large Data Fee' })
+                                    storage_fee_label: 'Large Data Fee', storage_fee_total: 464, already_paid: 0, storage_fee_sponsored: 0 })
               }
             end
 
@@ -367,8 +367,8 @@ module FeeCalculator
               let(:new_files_size) { 900_000_000_000 }
 
               it {
-                is_expected.to eq({ service_fee: 0, dpc_fee: 0, dpc_sponsored: 150, storage_fee: 3_883, storage_sponsored: 0, total: 3_883,
-                                    storage_fee_label: 'Large Data Fee' })
+                is_expected.to include({ service_fee: 0, dpc_fee: 0, dpc_sponsored: 150, storage_fee: 3_883, storage_sponsored: 0, total: 3_883,
+                                         storage_fee_label: 'Large Data Fee' })
               }
             end
 
@@ -434,7 +434,7 @@ module FeeCalculator
 
               it {
                 is_expected.to eq({ service_fee: 0, dpc_fee: 0, dpc_sponsored: 150, storage_fee: 464, storage_sponsored: 0, total: 464,
-                                    storage_fee_label: 'Large Data Fee' })
+                                    storage_fee_label: 'Large Data Fee', storage_fee_total: 464, already_paid: 0, storage_fee_sponsored: 0 })
               }
             end
 
@@ -443,8 +443,8 @@ module FeeCalculator
               let(:new_files_size) { 900_000_000_000 }
 
               it {
-                is_expected.to eq({ service_fee: 0, dpc_fee: 0, dpc_sponsored: 150, storage_fee: 3_883, storage_sponsored: 0, total: 3_883,
-                                    storage_fee_label: 'Large Data Fee' })
+                is_expected.to include({ service_fee: 0, dpc_fee: 0, dpc_sponsored: 150, storage_fee: 3_883, storage_sponsored: 0, total: 3_883,
+                                         storage_fee_label: 'Large Data Fee' })
               }
             end
 

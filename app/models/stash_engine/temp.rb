@@ -52,6 +52,10 @@ module StashEngine
       def payments
         StashEngine::Temp::Payments.new
       end
+
+      def sponsored_payment_logs
+        SponsoredPaymentLog.none
+      end
     end
 
     class Payments
@@ -65,6 +69,10 @@ module StashEngine
 
       def where
         self
+      end
+
+      def sum(_key)
+        0
       end
 
       def not(_resource_id)
