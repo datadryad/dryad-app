@@ -277,6 +277,8 @@ module FeeCalculator
     end
 
     def add_receipt_totals
+      return unless resource
+
       @sum_options[:storage_fee_total] = storage_fee_tier[:price]
       @sum_options[:storage_fee_sponsored] = resource.identifier.sponsored_payment_logs.sum(:ldf) + @sum_options[:storage_sponsored]
       @sum_options[:already_paid] = resource.identifier.payments.paid.sum(:amount)
