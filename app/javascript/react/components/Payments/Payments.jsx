@@ -7,43 +7,7 @@ import CalculateFees, {formatCost} from '../CalculateFees';
 import {ExitIcon} from '../ExitButton';
 import InvoiceForm from './InvoiceForm';
 import {useStore} from '../../shared/store';
-
-
-function Receipt({fees, resource}) {
-  if (!fees.dpc_sponsored) return null
-  if(resource.identifier.last_invoiced_file_size) return null
-
-  return (
-    <>
-      <p>Your fee breakdown is as follows:</p>
-      <div className="table-wrapper" style={{textAlign: 'center'}}>
-        <table style={{margin: '0 auto'}}>
-          <caption style={{fontSize: '.98rem'}}>All Dryad fees are set on a cost-recovery basis.</caption>
-          <thead>
-            <tr><td></td><th scope="col">Data Publishing Charge</th><th scope="col">Large Data Fee</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">Dryad fees</th>
-              <td>{formatCost(fees.dpc_sponsored)}</td>
-              <td>{formatCost(fees.storage_fee + fees.storage_sponsored)}</td>
-            </tr>
-            <tr>
-              <th scope="row">Sponsor credit</th>
-              <td>-{formatCost(fees.dpc_sponsored)}</td>
-              <td>-{formatCost(fees.storage_sponsored)}</td>
-            </tr>
-            <tr>
-              <th scope="row">Amount due</th>
-              <td></td>
-              <td>{formatCost(fees.storage_fee)}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </>
-  )
-}
+import Receipt from './Receipt';
 
 function InvoicingPageMessage({fees}) {
   if (fees.dpc_sponsored) {
@@ -135,7 +99,7 @@ function Payments({
               </button>
             </p>
             <CalculateFees resource={resource} />
-            <Receipt fees={fees} resource={resource} />
+            <Receipt fees={fees} />
             <InvoicingPageMessage fees={fees} />
           </>
         )}

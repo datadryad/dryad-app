@@ -4,11 +4,11 @@
     span = partner.payment_sponsor.payment_configuration.payment_plan&.humanize
   .att-value
     b Covers LDF: 
-    span = partner.limits_sponsor.payment_configuration.covers_ldf ? "Yes" : "No"
-    - if partner.limits_sponsor.payment_configuration.covers_ldf
+    span = partner.limits_sponsor.payment_configuration&.covers_ldf ? "Yes" : "No"
+    - if partner.limits_sponsor.payment_configuration&.covers_ldf
       - if partner.limits_sponsor.payment_configuration.ldf_limit.present?
         |(Up to #{filesize(ESTIMATED_FILES_SIZE.find{|tier| tier[:tier] == partner.limits_sponsor.payment_configuration.ldf_limit }[:range].max)})
-  - if partner.limits_sponsor.payment_configuration.covers_ldf
+  - if partner.limits_sponsor.payment_configuration&.covers_ldf
     - if partner.limits_sponsor.payment_configuration.yearly_ldf_limit.present?
       .att-value
         b Remaining LDF commitment:

@@ -147,4 +147,6 @@ CONSORTIUM_DISCOUNT = [
   { discount: 15, range: 11..   25 },
   { discount: 20, range: 26..1_000 }
 ].freeze
+
+INFORMATIVE_FEE_KEYS = %i[total storage_fee_total already_paid storage_fee_sponsored ppr_warning storage_sponsored dpc_sponsored storage_fee_label coupon_id].freeze
 # rubocop:enable Layout/SpaceInsideRangeLiteral, Layout/ExtraSpacing, Layout/IndentationWidth, Layout/ElseAlignment, Layout/EndAlignment
