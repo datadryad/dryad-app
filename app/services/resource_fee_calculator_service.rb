@@ -21,7 +21,7 @@ class ResourceFeeCalculatorService
   end
 
   def fully_paid?
-    storage_fee_tier[:price] == resource.identifier.payments.paid.sum(:amount)
+    storage_fee_tier[:price] <= resource.identifier.payments.paid.sum(:amount)
   end
 
   private
