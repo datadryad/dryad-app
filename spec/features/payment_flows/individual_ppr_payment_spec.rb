@@ -160,7 +160,7 @@ RSpec.feature 'PPR PaymentFlows for individual users', type: :feature, js: true 
 
                 expect(page).to have_content('This dataset has been previously submitted and the Data Publishing Charge has been paid for 34 B.')
                 expect(page).to have_content(
-                  'Since the dataset size has increased to 20 GB, an additional charge of $370.00 is due at submission for curation and publication.'
+                  'Additional charges may be due at submission for curation and publication, dependent on the final dataset size.'
                 )
               end
             end
