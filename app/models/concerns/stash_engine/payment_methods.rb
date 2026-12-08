@@ -76,7 +76,11 @@ module StashEngine
         return false if invoicer.invoice_created? && payments.last.void? && !user_must_pay?
       end
 
-      return false unless last_invoiced_file_size.to_i.zero?
+      if sponsor.nil?
+        return false if ResourceFeeCalculatorService.new(latest_resource).fully_paid?
+      else
+        return false unless last_invoiced_file_size.to_i.zero?
+      end
 
       true
     end
