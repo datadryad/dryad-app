@@ -23,4 +23,8 @@ class PaymentCommitmentPolicy < ApplicationPolicy
   def draft_invoice?
     index?
   end
+
+  def log?
+    index?
+  end
 end

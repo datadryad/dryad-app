@@ -1,0 +1,6 @@
+h1.dialog_title #{@commitment.year} contract log
+ul.o-list.zebra-list.payment-log
+  - @commitment.update_notes.each do |date, note|
+    li
+      span = formatted_datetime(date)
+      span = note
