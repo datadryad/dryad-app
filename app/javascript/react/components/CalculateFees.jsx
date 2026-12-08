@@ -30,7 +30,7 @@ export default function CalculateFees({resource}) {
           </p>
         ) : null}
         {ppr && (
-          <p>Additional charges may be due at submission for curation and publication, dependant on the final dataset size.</p>
+          <p>Additional charges may be due at submission for curation and publication, dependent on the final dataset size.</p>
         )}
       </>
     );
