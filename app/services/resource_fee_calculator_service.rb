@@ -20,6 +20,10 @@ class ResourceFeeCalculatorService
     FeeCalculatorService.new(type).sponsored_tier(resource, payer_record)
   end
 
+  def fully_paid?
+    storage_fee_tier[:price] <= resource.identifier.payments.paid.sum(:amount)
+  end
+
   private
 
   def type
