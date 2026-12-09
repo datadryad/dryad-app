@@ -108,6 +108,7 @@ module StashEngine
       %i[api_contacts notify_contacts review_contacts].each do |contacts|
         update[contacts] = edit_params[contacts].to_s.split("\n").map(&:strip).to_json if edit_params.key?(contacts)
       end
+      update[:data_workflow] = edit_params[:data_workflow].to_s.split("\n").map(&:strip) if edit_params.key?(:data_workflow)
       update[:issns_attributes] = update_issns if edit_params.key?(:issn)
       update[:alternate_titles_attributes] = update_alts if edit_params.key?(:alt_title)
       update
@@ -132,7 +133,7 @@ module StashEngine
     def edit_params
       params.permit(:id, :title, :issn, :alt_title, :notify_contacts, :review_contacts, :api_contacts,
                     :preprint_server, :journal_code, :manuscript_number_regex, :peer_review_custom_text, :sponsor_id,
-                    :default_to_ppr, :allow_review_workflow, :flag, :note,
+                    :default_to_ppr, :allow_review_workflow, :flag, :note, :data_workflow,
                     flag_attributes: %i[id note _destroy],
                     payment_configuration_attributes: %i[id payment_plan covers_ldf ldf_limit yearly_ldf_limit ldf_limit_notification _destroy])
     end

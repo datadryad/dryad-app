@@ -6,7 +6,7 @@
   <%= render 'stash_engine/flags/admin_form', record: @journal %>
 </p>
 <div class="c-input">
-<%= form.label :issn, "Place each Journal ISSN on a new line:"%>
+<%= form.label :issn, "Place each journal ISSN on a new line:"%>
 <%= form.text_area(:issn, value: @journal.issn_array.join("\n"), class: 'c-input__textarea', style: 'width:100%;') %>
 </div>
 <div class="c-input">
@@ -27,7 +27,7 @@
 <%= form.label :api_contacts, "Place each email address on a new line:"%>
 <%= form.text_area(:api_contacts, value: @journal.api_contacts&.join("\n"), class: 'c-input__textarea', style: 'width:100%') %>
 </div>
-<h3>Review contacts</h3>
+<h3>Submission/review contacts</h3>
 <p>These addresses will be emailed when related submissions enter PPR</p>
 <div class="c-input">
 <%= form.label :review_contacts, "Place each email address on a new line:"%>
@@ -38,6 +38,12 @@
 <div class="c-input">
 <%= form.label :notify_contacts, "Place each email address on a new line:"%>
 <%= form.text_area(:notify_contacts, value: @journal.notify_contacts&.join("\n"), class: 'c-input__textarea', style: 'width:100%') %>
+</div>
+<h3>Data review workflow</h3>
+<p>Workflow steps for the data review status. If this is blank, datasets will not go through data review.</p>
+<div class="c-input">
+<%= form.label :data_workflow, "A list of step names for display, each on a new line:"%>
+<%= form.text_area(:data_workflow, value: @journal.data_workflow&.join("\n"), class: 'c-input__textarea', style: 'width:100%', rows: 4) %>
 </div>
 <h3>Parent org</h3>
 <div class="c-input">
