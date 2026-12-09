@@ -38,6 +38,13 @@ class PaymentCommitmentsController < StashEngine::ApplicationController
     respond_to(&:js)
   end
 
+  def log
+    authorize PaymentCommitment
+
+    @commitment = @sponsor.commitments.find(params[:id])
+    respond_to(&:js)
+  end
+
   def draft_invoice
     authorize PaymentCommitment
 
