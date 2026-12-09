@@ -28,9 +28,11 @@ module StashDatacite
       @resource.update(hold_for_peer_review: false)
 
       if errors || not_paid
-        CurationService.new(resource: @resource, status: 'awaiting_payment', note: 'Full DPC payment required').process if not_paid
-
         invoicer = Stash::Payments::StripeInvoicer.new(@resource.identifier.payments.last&.resource)
+        if not_paid
+          CurationService.new(resource: @resource, user_id: current_user.id, status: 'awaiting_payment', note: 'Release from PPR').process
+          CurationService.new(resource: @resource, status: 'awaiting_payment', note: 'Full DPC payment required').process
+        end
         if errors || (not_paid && !invoicer.invoice_created?)
           flash[:notice] = 'Please pay the remaining DPC to submit for curation and publication' if not_paid
           flash[:alert] = 'Unable to submit dataset for curation. Please correct submission errors' if errors
