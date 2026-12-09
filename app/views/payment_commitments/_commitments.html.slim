@@ -40,7 +40,7 @@ div
             td.align-end= formatted_amount commitment.asf_prepaid
             - if policy(:payment_commitment).edit?
               td: div.c-lined-table__with-actions
-                = form_with(url: commitment_log_path(id: commitment.id, sponsor_id: sponsor.id, type: make_type(sponsor)), method: :get, local: false) do
+                = form_with(url: log_payment_commitment_path(id: commitment.id, sponsor_id: sponsor.id, type: make_type(sponsor)), method: :get, local: false) do
                   button.c-admin-edit-icon aria-label="View log" title="View log" aria-haspopup="dialog" id="history_button_#{sponsor.id}"
                     i.fas.fa-clock-rotate-left aria-hidden="true"
                 = form_with(url: edit_payment_commitment_path(id: commitment.id, sponsor_id: sponsor.id, type: make_type(sponsor)), method: :get, local: false) do

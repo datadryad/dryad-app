@@ -376,9 +376,10 @@ Rails.application.routes.draw do
   end
 
   scope path: '/partner/:type/:sponsor_id' do
-    resources :payment_commitments, except: [:destroy]
+    resources :payment_commitments, except: [:destroy] do
+      get :log, on: :member
+    end
     get :draft_invoice, to: 'payment_commitments#draft_invoice', as: 'draft_invoice'
-    get :log, to: 'payment_commitments#log', as: 'commitment_log'
   end
 
   ########################## StashDatacite support ######################################
