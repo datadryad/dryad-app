@@ -22,3 +22,11 @@ div.att-value
   div.att-value
    b Parent org:
    span: a href="#{journal_organization_path(@journal.sponsor)}" = @journal.sponsor.name
+
+h3 Data review workflow
+- if @journal.data_workflow.present?
+  ol
+    - @journal.data_workflow.map do |step|
+      li = step
+- else
+  p None
