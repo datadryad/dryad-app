@@ -15,7 +15,7 @@ div style="display: flex; justify-content: space-between; align-items: center; g
           - if @tenant.sponsor_id.present?
             .att-value
               b #{n.humanize}:
-              span = @tenant.sponsor&.short_name
+              a href="#{tenant_path(@tenant.sponsor)}" = @tenant.sponsor&.short_name
         - else
           .att-value
             b #{n.humanize}:
