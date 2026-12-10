@@ -55,6 +55,7 @@ Rack::Attack.blocklist('malicious_clients') do |req|
       (ips_to_block_on_download.any? { |ip| req.ip.start_with?(ip) } && start_w_wo_stash?(req.path, '/downloads')) ||
       (req.ip.start_with?('43.1') && req.path.start_with?('/search')) ||
       (req.ip.start_with?('74.7')) ||
+      (req.ip.start_with?('47.79') && req.path.start_with?('/api/v2/search')) ||
       /\S+\.php/.match?(req.path)
   end
 end
