@@ -104,12 +104,12 @@ module StashEngine
       valid = %i[title preprint_server default_to_ppr allow_review_workflow manuscript_number_regex peer_review_custom_text journal_code
                  flag_attributes payment_configuration_attributes]
       update = edit_params.slice(*valid).to_h
-      update[:sponsor_id] = edit_params[:sponsor_id].presence
+      update[:sponsor_id] = edit_params[:sponsor_id].presence if edit_params.key?(:sponsor_id)
       %i[api_contacts notify_contacts review_contacts].each do |contacts|
-        update[contacts] = edit_params[contacts].to_s.split("\n").map(&:strip).to_json
+        update[contacts] = edit_params[contacts].to_s.split("\n").map(&:strip).to_json if edit_params.key?(contacts)
       end
-      update[:issns_attributes] = update_issns
-      update[:alternate_titles_attributes] = update_alts
+      update[:issns_attributes] = update_issns if edit_params.key?(:issns)
+      update[:alternate_titles_attributes] = update_alts if edit_params.key?(:alt_title)
       update
     end
 
