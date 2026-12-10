@@ -108,7 +108,7 @@ module StashEngine
       %i[api_contacts notify_contacts review_contacts].each do |contacts|
         update[contacts] = edit_params[contacts].to_s.split("\n").map(&:strip).to_json if edit_params.key?(contacts)
       end
-      update[:issns_attributes] = update_issns if edit_params.key?(:issns)
+      update[:issns_attributes] = update_issns if edit_params.key?(:issn)
       update[:alternate_titles_attributes] = update_alts if edit_params.key?(:alt_title)
       update
     end
