@@ -1,0 +1,25 @@
+.activity-log-header
+  h2 Data review
+  - if policy(@resource).data_review?
+    = form_with url: new_data_review_log_path(resource_id: @resource.id), method: :get, local: false
+      button.o-button__plain-text2 Update workflow status/note
+  
+- if @identifier.data_review_logs.present?
+  = render partial: 'logs'
+- else
+  div style="background-color: #f2f2f2; padding: .5ch": em None
+
+- if policy(@resource).data_review?
+  .input-line style="justify-content: flex-end; align-items: baseline;"
+    p: b role="heading" aria-level="3" Data reviewer actions:
+    .input-stack
+      = form_with url: new_action_required_report_path(id: @resource.id), method: :get, local: false
+        button.o-button__plain-text1 aria-haspopup="dialog" Create author feedback report
+      = form_with url: action_required_reports_path(id: @identifier.id), method: :get, local: false do
+        button.o-button__plain-text7 style="padding: .75ch 0" aria-haspopup="dialog" View report history
+    .input-stack
+      - if @identifier.data_review_logs&.last&.status == @options.last
+        = form_with url: release_data_review_logs_path(resource_id: @resource.id), method: :post, data: { confirm: "Approve on behalf of #{@resource.journal.title} and release for Dryad curation?" }
+          button.o-button__plain-text0 Approve for curation
+      = form_with url: reject_data_review_logs_path(resource_id: @resource.id), method: :post, data: { confirm: "Reject this dataset on behalf of #{@resource.journal.title}?" }
+        button.o-button__plain-text7  style="padding: .75ch 0" Reject dataset

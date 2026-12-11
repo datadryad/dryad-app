@@ -1,0 +1,21 @@
+div.table-wrapper.c-lined-table-wrapper style="margin-top: 0;" role="region" tabindex="0" aria-label="Data review table"
+  table style="width: 100%"
+    thead
+      tr
+        th Version
+        th Status
+        th Timestamp
+        th User
+        th Note
+    tbody
+      - @identifier.data_review_logs.each do |log|
+        tr
+          td = log.resource.stash_version.version
+          td = log.status
+          td = formatted_datetime(log.created_at)
+          td
+            - if policy(log.user).index?
+              a href="#{user_path(log.user)}" = log.user.name
+            - else
+              = log.user.name
+          td = log.note

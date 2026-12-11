@@ -1,0 +1,11 @@
+h1#dialog-title Update data review status
+= form_with url: data_review_logs_path(resource_id: @resource.id), local: false, class: 'wide-form' do |f|
+  .input-stack
+    label.input-label [for=:status] Data review status:
+    = f.select :status, @options, {selected: @resource.data_review_logs.last.status}, class: 'c-input__select'
+  .input-stack
+    label.input-label for="note" required=true Note (required):
+    = f.text_area :note, class: 'c-input__textarea', style: "width: 100%"
+  .c-modal__buttons-right
+    = submit_tag 'Submit', class: 'o-button__plain-text2'
+    = button_tag 'Cancel', type: 'button', id: 'cancel_dialog', class:'o-button__plain-text7'
