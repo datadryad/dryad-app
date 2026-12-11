@@ -9,7 +9,7 @@
       <div id="file_downloads"></div>
       <p class="download-info"><span>Click names to download individual files</span>
       <% if current_user.blank? && resource.total_file_size > APP_CONFIG.unauthenticated_download_size_limit %>
-        <span id="download-select-label">You must be logged in in order to download these files</span></p>
+        <span id="download-select-label">You must be logged in to download these files</span></p>
       <% else %>
         <% if resource.total_file_size > APP_CONFIG.maximums.zip_size %>
           <span id="download-select-label">Select up to <%= filesize(APP_CONFIG.maximums.zip_size) %> of files for zip download</span></p>
