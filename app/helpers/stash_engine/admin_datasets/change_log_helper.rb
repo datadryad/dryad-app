@@ -204,7 +204,7 @@ module StashEngine
             str += "<div><dt>ROR ID:</dt><dd><a href=\"#{c.object['name_identifier_id']}\" target=\"_blank\" rel=\"noreferrer\">#{c.object['name_identifier_id']}</a></dd></div>"
           end
           if c.object['contributor_type'] == 'funder'
-            str += "<div><dt>Award ID:</dt><dd>#{c.object['award_number']}</dd></div><div><dt>Award title:</dt><dd>#{c.object['award_title']}</dd></div><div><dt>Award description:</dt><dd>#{c.object['award_description']}</dd></div>"
+            str += "<div><dt>Award ID:</dt><dd>#{c.object['award_number']}</dd></div><div><dt>Award title:</dt><dd>#{c.object['award_title']}</dd></div><div><dt>Program/division:</dt><dd>#{c.object['award_description']}</dd></div>"
           end
           str += '</dl>'
           str.html_safe

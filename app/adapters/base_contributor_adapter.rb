@@ -40,8 +40,9 @@ class BaseContributorAdapter
 
     # alert devs of missing info in children list
     StashEngine::NotificationMailer.nih_child_missing(@contributor_id, @response).deliver_now
+    return {} if @contributor_id.blank?
 
-    # user existing ror information
+    # use existing ror information
     @ror = StashDatacite::Contributor.find(@contributor_id).attributes.slice(:name_identifier_id, :contributor_name)
     @ror
   end

@@ -35,9 +35,10 @@ const loadFiles = async (files) => {
     })
   }, 10000);
 }
-const failMessage = () => {
+const failMessage = (text=null) => {
+  text ||= 'Please reload and try again, or download the individual files.'
   if (dialog.open) dialog.close();
-  dialogContent.innerHTML = '<h1 id="dialog-title">Download error</h1><p>Please reload and try again, or download the individual files.</p>';
+  dialogContent.innerHTML = '<h1 id="dialog-title">Download error</h1><p>'+text+'</p>';
   dialog.showModal();
   dlbutton.lastElementChild.innerHTML = 'Download full dataset';
   dlbutton.classList.add('o-download__files');
@@ -62,36 +63,42 @@ const checkResponse = async (response) => {
       },
       onError: failMessage,
     });
+  } else if (response.status === 429) {
+    failMessage('Too many requests, please try again later.')
   } else {
     failMessage();
   }
 }
-dlbutton.addEventListener('click', async e => {
-  dlbutton.disabled = true;
-  dlbutton.classList.remove('o-download__files');
-  dlbutton.classList.add('o-download__wait');
-  dlbutton.lastElementChild.innerHTML = 'Preparing download';
-  const response = await AwsWafIntegration.fetch(zip_url);
-  checkResponse(response);
-})
-messageChannel.port1.start();
-messageChannel.port1.addEventListener("message", ({data}) => {
-  if (data.msg === 'Headers') {
-    const {filename, size} = data
-    document.getElementById('dl_filename').innerText = filename
-    document.getElementById('dl_filesize').innerText = `(${formatSizeUnits(Number(size))})`
-  } else if (data.msg == 'Streaming') {
-    document.getElementById('dl_progressbar').setAttribute('value', data.complete)
-  } else if (data.msg === 'Stream complete') {
-    inputs.innerHTML = '';
-    if (keepAlive) clearInterval(keepAlive);
-    dlbutton.classList.add('o-download__files');
-    dlbutton.classList.remove('o-download__wait');
-    dlbutton.lastElementChild.innerHTML = 'Download full dataset';
-    dlbutton.removeAttribute('disabled');
-    if (dialog.open) {
-      dialog.close();
-      dlbutton.focus();
+
+if(dlbutton) {
+  dlbutton.addEventListener('click', async e => {
+    dlbutton.disabled = true;
+    dlbutton.classList.remove('o-download__files');
+    dlbutton.classList.add('o-download__wait');
+    dlbutton.lastElementChild.innerHTML = 'Preparing download';
+    const response = await AwsWafIntegration.fetch(zip_url);
+    checkResponse(response);
+  })
+  messageChannel.port1.start();
+  messageChannel.port1.addEventListener("message", ({data}) => {
+    if (data.msg === 'Headers') {
+      const {filename, size} = data
+      document.getElementById('dl_filename').innerText = filename
+      document.getElementById('dl_filesize').innerText = `(${formatSizeUnits(Number(size))})`
+    } else if (data.msg == 'Streaming') {
+      if (document.getElementById('dl_progressbar'))
+        document.getElementById('dl_progressbar').setAttribute('value', data.complete)
+    } else if (data.msg === 'Stream complete') {
+      inputs.innerHTML = '';
+      if (keepAlive) clearInterval(keepAlive);
+      dlbutton.classList.add('o-download__files');
+      dlbutton.classList.remove('o-download__wait');
+      dlbutton.lastElementChild.innerHTML = 'Download full dataset';
+      dlbutton.removeAttribute('disabled');
+      if (dialog.open) {
+        dialog.close();
+        dlbutton.focus();
+      }
     }
-  }
-});
+  });
+};

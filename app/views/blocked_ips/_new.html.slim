@@ -1,0 +1,3 @@
+h1 id="dialog-title" Add Blocked IP
+= form_with url: blocked_ips_path, method: :post, local: false, model: @blocked_ip, class: 'wide-form' do |f|
+  = render 'form', f: f

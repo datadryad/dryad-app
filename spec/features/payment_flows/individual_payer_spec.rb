@@ -68,6 +68,7 @@ RSpec.feature 'Individual user PaymentFlows', type: :feature, js: true do
     end
 
     before do
+      create(:resource_payment, resource: resource, status: :paid, amount: 150)
       create(:description, resource: resource, description_type: 'technicalinfo')
       create(:description, resource: resource, description_type: 'hsi_statement', description: nil)
       create(:description, resource: resource, description_type: 'abstract', description: 'Abstract')

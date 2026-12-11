@@ -1,0 +1,10 @@
+document.getElementById('genericModalContent').innerHTML = "<%= escape_javascript(render partial: 'log') %>";
+document.getElementById('genericModalDialog').classList.add('wide');
+document.getElementById('genericModalDialog').showModal();
+document.getElementById('genericModalDialog').addEventListener('close', () => {
+  document.getElementById('genericModalDialog').classList.remove('wide');
+});
+document.getElementById('cancel_dialog').addEventListener('click', (e) => {
+  e.preventDefault();
+  document.getElementById('genericModalDialog').close();
+});
