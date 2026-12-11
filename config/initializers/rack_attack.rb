@@ -114,7 +114,9 @@ Rack::Attack.throttle('all_requests_by_IP', limit: APP_CONFIG[:rate_limit][:all_
     (req.patch? && req.path.match(%{^/stash_datacite/.*}))
 end
 
-Rack::Attack.throttle('downloads_file_by_subnet', limit: 1000, period: 1.hour) do |req|
+# File download throttling
+# We don't want a user to simply download everything in Dryad. That costs us too much in bandwidth charges!
+Rack::Attack.throttle('downloads_file_by_subnet', limit: APP_CONFIG[:rate_limit][:file_downloads_by_subnet_per_hour], period: 1.hour) do |req|
   next unless start_w_wo_stash?(req.path, '/downloads')
 
   ip = IPAddr.new(req.ip)
@@ -123,31 +125,13 @@ Rack::Attack.throttle('downloads_file_by_subnet', limit: 1000, period: 1.hour) d
   "_#{ip.mask(prefix)}/#{prefix}"
 end
 
-Rack::Attack.throttle('downloads_zip_by_subnet', limit: 200, period: 1.hour) do |req|
-  next unless start_w_wo_stash?(req.path, '/downloads/zip_assembly_info')
-
-  ip = IPAddr.new(req.ip)
-  # Group IPv4 by /24 and IPv6 by /64
-  prefix = ip.ipv4? ? 24 : 64
-  "_#{ip.mask(prefix)}/#{prefix}"
-end
-
-Rack::Attack.throttle('downloads_same_file_per_ip', limit: 3, period: 1.hour) do |req|
+Rack::Attack.throttle('downloads_same_file_per_ip', limit: APP_CONFIG[:rate_limit][:file_downloads_same_id_per_ip_per_hour], period: 1.hour) do |req|
   if req.get? && req.path =~ %r{\A/downloads/file_stream/([^/]+)}
     file_id = Regexp.last_match(1)
     "#{req.ip}_#{file_id}"
   end
 end
 
-Rack::Attack.throttle('downloads_same_zip_per_ip', limit: 3, period: 1.hour) do |req|
-  if req.get? && req.path =~ %r{\A/downloads/zip_assembly_info/([^/]+)}
-    file_id = Regexp.last_match(1)
-    "#{req.ip}_#{file_id}"
-  end
-end
-
-# File download throttling
-# We don't want a user to simply download everything in Dryad. That costs us too much in bandwidth charges!
 Rack::Attack.throttle('file_downloads_per_hour', limit: APP_CONFIG[:rate_limit][:file_downloads_per_hour], period: 1.hour) do |req|
   "file_download_hour_#{req.ip}" if start_w_wo_stash?(req.path, '/downloads/file_stream') ||
     req.path.match(/api.*files.*download/)
@@ -165,6 +149,22 @@ end
 
 # Zip downloads have a much lower limit than other requests,
 # since it is expensive to asemble the zip files.
+Rack::Attack.throttle('downloads_zip_by_subnet', limit: APP_CONFIG[:rate_limit][:zip_downloads_by_subnet_per_hour], period: 1.hour) do |req|
+  next unless start_w_wo_stash?(req.path, '/downloads/zip_assembly_info')
+
+  ip = IPAddr.new(req.ip)
+  # Group IPv4 by /24 and IPv6 by /64
+  prefix = ip.ipv4? ? 24 : 64
+  "_#{ip.mask(prefix)}/#{prefix}"
+end
+
+Rack::Attack.throttle('downloads_same_zip_per_ip', limit: APP_CONFIG[:rate_limit][:zip_downloads_same_id_per_ip_per_hour], period: 1.hour) do |req|
+  if req.get? && req.path =~ %r{\A/downloads/zip_assembly_info/([^/]+)}
+    file_id = Regexp.last_match(1)
+    "#{req.ip}_#{file_id}"
+  end
+end
+
 Rack::Attack.throttle('zip_downloads_per_hour', limit: APP_CONFIG[:rate_limit][:zip_downloads_per_hour], period: 1.hour) do |req|
   "zip_download_per_hour_#{req.ip}" if start_w_wo_stash?(req.path, '/downloads/download_resource') ||
     start_w_wo_stash?(req.path, '/downloads/zip_assembly_info') ||
