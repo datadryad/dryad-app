@@ -69,33 +69,36 @@ const checkResponse = async (response) => {
     failMessage();
   }
 }
-dlbutton.addEventListener('click', async e => {
-  dlbutton.disabled = true;
-  dlbutton.classList.remove('o-download__files');
-  dlbutton.classList.add('o-download__wait');
-  dlbutton.lastElementChild.innerHTML = 'Preparing download';
-  const response = await AwsWafIntegration.fetch(zip_url);
-  checkResponse(response);
-})
-messageChannel.port1.start();
-messageChannel.port1.addEventListener("message", ({data}) => {
-  if (data.msg === 'Headers') {
-    const {filename, size} = data
-    document.getElementById('dl_filename').innerText = filename
-    document.getElementById('dl_filesize').innerText = `(${formatSizeUnits(Number(size))})`
-  } else if (data.msg == 'Streaming') {
-    if (document.getElementById('dl_progressbar'))
-      document.getElementById('dl_progressbar').setAttribute('value', data.complete)
-  } else if (data.msg === 'Stream complete') {
-    inputs.innerHTML = '';
-    if (keepAlive) clearInterval(keepAlive);
-    dlbutton.classList.add('o-download__files');
-    dlbutton.classList.remove('o-download__wait');
-    dlbutton.lastElementChild.innerHTML = 'Download full dataset';
-    dlbutton.removeAttribute('disabled');
-    if (dialog.open) {
-      dialog.close();
-      dlbutton.focus();
+
+if(dlbutton) {
+  dlbutton.addEventListener('click', async e => {
+    dlbutton.disabled = true;
+    dlbutton.classList.remove('o-download__files');
+    dlbutton.classList.add('o-download__wait');
+    dlbutton.lastElementChild.innerHTML = 'Preparing download';
+    const response = await AwsWafIntegration.fetch(zip_url);
+    checkResponse(response);
+  })
+  messageChannel.port1.start();
+  messageChannel.port1.addEventListener("message", ({data}) => {
+    if (data.msg === 'Headers') {
+      const {filename, size} = data
+      document.getElementById('dl_filename').innerText = filename
+      document.getElementById('dl_filesize').innerText = `(${formatSizeUnits(Number(size))})`
+    } else if (data.msg == 'Streaming') {
+      if (document.getElementById('dl_progressbar'))
+        document.getElementById('dl_progressbar').setAttribute('value', data.complete)
+    } else if (data.msg === 'Stream complete') {
+      inputs.innerHTML = '';
+      if (keepAlive) clearInterval(keepAlive);
+      dlbutton.classList.add('o-download__files');
+      dlbutton.classList.remove('o-download__wait');
+      dlbutton.lastElementChild.innerHTML = 'Download full dataset';
+      dlbutton.removeAttribute('disabled');
+      if (dialog.open) {
+        dialog.close();
+        dlbutton.focus();
+      }
     }
-  }
-});
+  });
+};

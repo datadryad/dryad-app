@@ -55,6 +55,7 @@ Rack::Attack.blocklist('malicious_clients') do |req|
       (is_ip_blocked?(req) && start_w_wo_stash?(req.path, '/downloads')) ||
       (req.ip.start_with?('43.1') && req.path.start_with?('/search')) ||
       (req.ip.start_with?('74.7')) ||
+      (req.ip.start_with?('47.79') && req.path.start_with?('/api/v2/search')) ||
       /\S+\.php/.match?(req.path)
   end
 end
@@ -117,10 +118,7 @@ end
 Rack::Attack.throttle('downloads_file_by_subnet', limit: APP_CONFIG[:rate_limit][:file_downloads_by_subnet_per_hour], period: 1.hour) do |req|
   next unless start_w_wo_stash?(req.path, '/downloads')
 
-  ip = IPAddr.new(req.ip)
-  # Group IPv4 by /24 and IPv6 by /64
-  prefix = ip.ipv4? ? 24 : 64
-  "_#{ip.mask(prefix)}/#{prefix}"
+  "_#{req.ip.to_s.split('.').first(2).join('.')}"
 end
 
 Rack::Attack.throttle('downloads_same_file_per_ip', limit: APP_CONFIG[:rate_limit][:file_downloads_same_id_per_ip_per_hour], period: 1.hour) do |req|
@@ -150,10 +148,7 @@ end
 Rack::Attack.throttle('downloads_zip_by_subnet', limit: APP_CONFIG[:rate_limit][:zip_downloads_by_subnet_per_hour], period: 1.hour) do |req|
   next unless start_w_wo_stash?(req.path, '/downloads/zip_assembly_info')
 
-  ip = IPAddr.new(req.ip)
-  # Group IPv4 by /24 and IPv6 by /64
-  prefix = ip.ipv4? ? 24 : 64
-  "_#{ip.mask(prefix)}/#{prefix}"
+  "_#{req.ip.to_s.split('.').first(2).join('.')}"
 end
 
 Rack::Attack.throttle('downloads_same_zip_per_ip', limit: APP_CONFIG[:rate_limit][:zip_downloads_same_id_per_ip_per_hour], period: 1.hour) do |req|
