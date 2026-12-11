@@ -302,7 +302,11 @@ module StashEngine
     end
 
     def size_limit_download_message
-      "You must be logged in in order to download files larger than #{filesize(APP_CONFIG.unauthenticated_download_size_limit)}"
+      msg = 'You must be logged in to download files.'
+      if APP_CONFIG.unauthenticated_download_size_limit > 0
+        msg = "You must be logged in to download files larger than #{filesize(APP_CONFIG.unauthenticated_download_size_limit)}"
+      end
+      msg
     end
     # rubocop:enable Metrics/ClassLength
   end

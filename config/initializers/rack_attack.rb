@@ -37,10 +37,8 @@ end
 # Rack::Attack.blocklist_ip("17.31.15.82")
 
 def is_ip_blocked?(req)
-  Rack::Attack.cache.store.zscore(
-    BlockedIp::REDIS_KEY,
-    req.ip
-  ).present?
+  ips = Rack::Attack.cache.store.zrange("dryad:blocked_ips", 0 , -1)
+  ips.any?{|ip| req.ip.starts_with?(ip)}
 end
 
 # Set a long block period for any client that is explicitly looking for security holes,
@@ -120,10 +118,7 @@ end
 Rack::Attack.throttle('downloads_file_by_subnet', limit: APP_CONFIG[:rate_limit][:file_downloads_by_subnet_per_hour], period: 1.hour) do |req|
   next unless start_w_wo_stash?(req.path, '/downloads')
 
-  ip = IPAddr.new(req.ip)
-  # Group IPv4 by /24 and IPv6 by /64
-  prefix = ip.ipv4? ? 24 : 64
-  "_#{ip.mask(prefix)}/#{prefix}"
+  "_#{req.ip.to_s.split('.').first(2).join('.')}"
 end
 
 Rack::Attack.throttle('downloads_same_file_per_ip', limit: APP_CONFIG[:rate_limit][:file_downloads_same_id_per_ip_per_hour], period: 1.hour) do |req|
@@ -152,17 +147,13 @@ end
 # since it is expensive to asemble the zip files.
 Rack::Attack.throttle('downloads_zip_by_subnet', limit: APP_CONFIG[:rate_limit][:zip_downloads_by_subnet_per_hour], period: 1.hour) do |req|
   next unless start_w_wo_stash?(req.path, '/downloads/zip_assembly_info')
-
-  ip = IPAddr.new(req.ip)
-  # Group IPv4 by /24 and IPv6 by /64
-  prefix = ip.ipv4? ? 24 : 64
-  "_#{ip.mask(prefix)}/#{prefix}"
+  "_#{req.ip.to_s.split('.').first(2).join('.')}"
 end
 
 Rack::Attack.throttle('downloads_same_zip_per_ip', limit: APP_CONFIG[:rate_limit][:zip_downloads_same_id_per_ip_per_hour], period: 1.hour) do |req|
-  if req.get? && req.path =~ %r{\A/downloads/zip_assembly_info/([^/]+)}
-    file_id = Regexp.last_match(1)
-    "#{req.ip}_#{file_id}"
+  if req.get? && req.path =~ %r{\A/downloads/(?:zip_assembly_info|download_resource)/([^/]+)}
+    res_id = Regexp.last_match(1)
+    "#{req.ip}_#{res_id}"
   end
 end
 

@@ -69,6 +69,7 @@ const checkResponse = async (response) => {
     failMessage();
   }
 }
+
 if(dlbutton) {
   dlbutton.addEventListener('click', async e => {
     dlbutton.disabled = true;
@@ -85,7 +86,8 @@ if(dlbutton) {
       document.getElementById('dl_filename').innerText = filename
       document.getElementById('dl_filesize').innerText = `(${formatSizeUnits(Number(size))})`
     } else if (data.msg == 'Streaming') {
-      document.getElementById('dl_progressbar').setAttribute('value', data.complete)
+      if (document.getElementById('dl_progressbar'))
+        document.getElementById('dl_progressbar').setAttribute('value', data.complete)
     } else if (data.msg === 'Stream complete') {
       inputs.innerHTML = '';
       if (keepAlive) clearInterval(keepAlive);

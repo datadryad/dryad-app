@@ -10,6 +10,10 @@ RSpec.describe 'Rack::Attack', type: :request do
     Rack::Attack.enabled = true
     Rack::Attack.reset!
     create(:tenant)
+
+    allow_any_instance_of(Object)
+      .to receive(:is_ip_blocked?)
+      .and_return(false)
   end
 
   after do
@@ -98,6 +102,53 @@ RSpec.describe 'Rack::Attack', type: :request do
       travel_to(2.hours.from_now) do
         get target_url, headers: headers
         expect(response).to have_http_status(:not_found)
+      end
+    end
+
+    it 'throttles download of same resource' do
+      target_url = '/downloads/zip_assembly_info/BOGUS'
+      target_url2 = '/downloads/download_resource/BOGUS'
+      freeze_time do
+        APP_CONFIG[:rate_limit][:zip_downloads_same_id_per_ip_per_hour].times do
+          get target_url, headers: headers
+          expect(response).to have_http_status(:unauthorized)
+        end
+
+        get target_url, headers: headers
+        expect(response).to have_http_status(:too_many_requests)
+      end
+
+      travel_to(5.minutes.from_now) do
+        get target_url2, headers: headers
+        expect(response).to have_http_status(:too_many_requests)
+      end
+
+      travel_to(70.minutes.from_now) do
+        get target_url, headers: headers
+        expect(response).to have_http_status(:unauthorized)
+      end
+
+      travel_to(70.minutes.from_now) do
+        get target_url2, headers: headers
+        expect(response).to have_http_status(:not_found)
+      end
+    end
+
+    it 'throttles download of same files per hour' do
+      target_url = '/downloads/file_stream/BOGUS'
+      freeze_time do
+        APP_CONFIG[:rate_limit][:file_downloads_same_id_per_ip_per_hour].times do
+          get target_url, headers: headers
+          expect(response).to have_http_status(403)
+        end
+
+        get target_url, headers: headers
+        expect(response).to have_http_status(:too_many_requests)
+      end
+
+      travel_to(65.minutes.from_now) do
+        get target_url, headers: headers
+        expect(response).to have_http_status(403)
       end
     end
 

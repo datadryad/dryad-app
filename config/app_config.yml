@@ -101,12 +101,12 @@ test:
     file_downloads_per_day: 5
     file_downloads_per_month: 10
     file_downloads_by_subnet_per_hour: 100
-    file_downloads_same_id_per_ip_per_hour: 3
+    file_downloads_same_id_per_ip_per_hour: 2
     zip_downloads_per_hour: 2
     zip_downloads_per_day: 5
     zip_downloads_per_month: 10
     zip_downloads_by_subnet_per_hour: 20
-    zip_downloads_same_id_per_ip_per_hour: 3
+    zip_downloads_same_id_per_ip_per_hour: 2
     all_requests: 10
     api_requests_anon: 5
     api_requests_auth: 10
@@ -260,7 +260,7 @@ defaults: &DEFAULTS
     api_requests_anon: 30
     api_requests_auth: 240
     api_requests_v1: 30
-  unauthenticated_download_size_limit: 1_000_000_000
+  unauthenticated_download_size_limit: 0
   salesforce:
     server: https://dryad--dryadsb.sandbox.my.salesforce.com
     login_host: test.salesforce.com
