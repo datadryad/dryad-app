@@ -184,6 +184,7 @@ module FeeCalculator
       context 'on second submit' do
         let(:prev_files_size) { 100 }
         let(:resource) { create(:resource, identifier: identifier, total_file_size: new_files_size) }
+        let!(:payment) { create(:resource_payment, resource: resource, status: :paid, amount: 150) }
 
         context 'when paid for 10B' do
           let(:prev_files_size) { 10 }
@@ -223,6 +224,7 @@ module FeeCalculator
             context 'when storage changes from non free tier to another' do
               let(:prev_files_size) { 100_000_000_000 }
               let(:new_files_size) { 900_000_000_000 }
+              let!(:payment) { create(:resource_payment, resource: resource, status: :paid, amount: 808) }
 
               it { is_expected.to eq({ storage_fee: 5_269, total: 5_269 }) }
             end
@@ -230,6 +232,7 @@ module FeeCalculator
             context 'when storage changes decrease from one tier to another' do
               let(:prev_files_size) { 100_000_000_001 }
               let(:new_files_size) { 100_000_000_000 }
+              let!(:payment) { create(:resource_payment, resource: resource, status: :paid, amount: 1_750) }
 
               it { is_expected.to eq(no_charges_response) }
             end
@@ -238,6 +241,7 @@ module FeeCalculator
               let(:prev_files_size) { 100_000_000_000 }
               let(:new_files_size) { 100_000_000_001 }
               let(:identifier) { create(:identifier, last_invoiced_file_size: 100_000_000_001) }
+              let!(:payment) { create(:resource_payment, resource: resource, status: :paid, amount: 1_750) }
 
               it { is_expected.to eq(no_charges_response) }
             end
@@ -279,6 +283,7 @@ module FeeCalculator
             context 'when storage changes from non free tier to another' do
               let(:prev_files_size) { 100_000_000_000 }
               let(:new_files_size) { 900_000_000_000 }
+              let!(:payment) { create(:resource_payment, resource: resource, status: :paid, amount: 808) }
 
               it { is_expected.to eq({ storage_fee: 5_269, invoice_fee: 199, total: 5_468 }) }
             end
@@ -286,6 +291,7 @@ module FeeCalculator
             context 'when storage changes decrease from one tier to another' do
               let(:prev_files_size) { 100_000_000_001 }
               let(:new_files_size) { 100_000_000_000 }
+              let!(:payment) { create(:resource_payment, resource: resource, status: :paid, amount: 1_750) }
 
               it { is_expected.to eq(no_charges_response) }
             end
@@ -348,6 +354,42 @@ module FeeCalculator
               let!(:payment) { create(:resource_payment, resource: resource_1, amount: 150, ppr_fee_paid: false, status: :paid) }
 
               it { is_expected.to eq({ storage_fee: 1_600, total: 0 }) }
+            end
+          end
+        end
+
+        context 'when the user loses sponsorship' do
+          context 'when files tier does not change' do
+            let(:prev_files_size) { 60_000_000_000 }
+            let(:new_files_size) { 60_000_000_000 }
+
+            context 'when the user made no payments' do
+              let!(:payment) { nil }
+
+              it { is_expected.to eq({ storage_fee: 808, total: 808 }) }
+            end
+
+            context 'when the user made any LDF payments' do
+              let!(:payment) { create(:resource_payment, resource: resource, status: :paid, amount: 205) }
+
+              it { is_expected.to eq({ storage_fee: 603, total: 603 }) }
+            end
+          end
+
+          context 'when files tier changes' do
+            let(:prev_files_size) { 60_000_000_000 }
+            let(:new_files_size) { 160_000_000_000 }
+
+            context 'when the user made no payments' do
+              let!(:payment) { nil }
+
+              it { is_expected.to eq({ storage_fee: 1750, total: 1750 }) }
+            end
+
+            context 'when the user made any LDF payments' do
+              let!(:payment) { create(:resource_payment, resource: resource, status: :paid, amount: 205) }
+
+              it { is_expected.to eq({ storage_fee: 1545, total: 1545 }) }
             end
           end
         end

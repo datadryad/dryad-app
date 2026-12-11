@@ -69,6 +69,7 @@
               <% end %>
               <% if current_user.superuser? %>
                 <li><%= link_to 'Status dashboard', status_dashboard_path %>
+                <li><%= link_to 'Blocked IPs', blocked_ips_path %>
               <% end %>
             <% else %>
               <li><%= link_to 'Partner dashboard', partner_nav_path %>

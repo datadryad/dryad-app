@@ -27,12 +27,21 @@ module FeeCalculator
       if resource.present?
         if resource.identifier.last_invoiced_file_size.to_i.zero?
           add_dataset_storage_fee
-        else
+        elsif resource.identifier.waiver?
           add_storage_fee_difference
+        else
+          add_price_fee_difference
         end
       else
         add_storage_fee
       end
+    end
+
+    def add_price_fee_difference
+      new_tier_price = price_by_range(storage_fee_tiers, resource.total_file_size)
+      paid_tier_price = resource.identifier.payments.paid.sum(:amount)
+
+      add_fee_to_total(:storage_size, [new_tier_price - paid_tier_price, 0].max)
     end
 
     def add_ppr_discount

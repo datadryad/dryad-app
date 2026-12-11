@@ -180,6 +180,7 @@ module FeeCalculator
       @sum_options[:storage_by_tier] = res
     end
 
+    # Only used for sponsored datasets, to add the difference between the last invoiced storage size and the current storage size
     def add_storage_fee_difference(paid_storage_size = nil)
       paid_storage_size ||= resource.identifier.last_invoiced_file_size
       paid_tier_price = price_by_range(storage_fee_tiers, paid_storage_size)
