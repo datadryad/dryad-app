@@ -14,6 +14,8 @@
           i class="fas fa-pencil" aria-hidden="true"
     #basic-settings
       = render partial: 'settings'
+    h2 Institution admins
+    = render partial: '/stash_engine/shared/admin_list', locals: {partner: @tenant}
     .changes-header
       h2#payment-settings Payment settings
       = form_with(url: payment_details_edit_path(id: @tenant.id, type: make_type(@tenant)), method: :get, local: false) do
