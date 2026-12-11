@@ -6,6 +6,7 @@ module StashEngine
   class DownloadsController < ApplicationController
     include ActionView::Helpers::DateHelper
     include StashEngine::DownloadsHelper
+    include StashEngine::ApplicationHelper
 
     before_action :check_user_agent, :check_ip, :setup_streaming
     before_action :set_file_and_resource, only: %i[preview_file preview_check]
@@ -46,6 +47,10 @@ module StashEngine
       check_for_sharing
       return render json: ['unauthorized'], status: :unauthorized unless @resource&.may_download?(ui_user: current_user) || @sharing_link
 
+      if current_user.blank? && @resource.total_file_size > APP_CONFIG.unauthenticated_download_size_limit
+        redirect_to choose_login_path, alert: size_limit_download_message and return
+      end
+
       @resource.identifier.update_columns(downloaded_at: Time.now.utc)
       Current.download_service.create(nil, @resource.id, as_zip: true)
       respond_to do |format|
@@ -71,6 +76,10 @@ module StashEngine
 
       @version_presigned = Stash::Download::VersionPresigned.new(controller_context: self, resource: @resource)
       if @version_presigned.valid_resource? && (@resource&.may_download?(ui_user: @user) || @sharing_link)
+        if current_user.blank? && @resource.total_file_size > APP_CONFIG.unauthenticated_download_size_limit
+          redirect_to choose_login_path, alert: size_limit_download_message and return
+        end
+
         @version_presigned.download(resource: @resource)
       else
         render plain: 'Download for this dataset is unavailable', status: 404
@@ -95,6 +104,10 @@ module StashEngine
 
       # for share, allow downloading files only from the shared resource
       if data_file&.resource&.may_download?(ui_user: current_user) || (@sharing_link && data_file&.resource&.id == @resource.id)
+        if current_user.blank? && data_file.upload_file_size > APP_CONFIG.unauthenticated_download_size_limit
+          redirect_to choose_login_path, alert: size_limit_download_message and return
+        end
+
         response.set_header(
           'Link',
           "<#{file_linkset_url(file_id: data_file.id)}>; rel=\"linkset\"; type=\"application/linkset\",
@@ -286,6 +299,10 @@ module StashEngine
       msg = "Timeout in downloads_controller#download_resource for resource #{@resource&.id} for IP #{request.remote_ip}"
       logger.warn(msg)
       ExceptionNotifier.notify_exception(Stash::Download::S3CustomError.new(msg))
+    end
+
+    def size_limit_download_message
+      "You must be logged in in order to download files larger than #{filesize(APP_CONFIG.unauthenticated_download_size_limit)}"
     end
     # rubocop:enable Metrics/ClassLength
   end
