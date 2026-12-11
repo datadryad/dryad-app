@@ -114,39 +114,6 @@ module StashEngine
       respond_to(&:js)
     end
 
-    def require_action
-      @resource = Resource.find(params[:id])
-      @report = @resource.action_reports.last&.report
-      @identifier = @resource.identifier
-      unless @report.present?
-        text = Stash::Salesforce.case_email_text(case_id: sf_case)
-        m = text&.match(/review and address the following:(.*)When you are prepared to resubmit/m)
-        @text = m[1].strip if m.present?
-        @note = "SF #{Stash::Salesforce.case_num(case_id: sf_case)}" if sf_case.present?
-      end
-      respond_to(&:js)
-    end
-
-    def make_report
-      authorize %i[stash_engine admin_datasets]
-      @resource = Resource.find(params[:id])
-      @last_state = @resource.last_curation_activity.status
-
-      return unless CurationActivity.allowed_states(@last_state, @resource.identifier.pub_state).include?('action_required')
-
-      @resource.action_reports << ActionRequiredReport.create(report: params[:report], user: current_user)
-      CurationService.new(resource: @resource, user: current_user, status: 'action_required',
-                          note: params[:note] || 'Action required report edited').process
-      render js: 'window.location.reload();'
-    end
-
-    def report_history
-      @identifier = Identifier.find(params[:id])
-      @resources = @identifier.resources.joins(:action_reports).distinct
-      @resources.select { |r| r.action_reports.last.report.present? }
-      respond_to(&:js)
-    end
-
     def notification_date
       authorize %i[stash_engine admin_datasets]
       notification_date = params[:identifier][:notification_date].to_datetime

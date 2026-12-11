@@ -75,6 +75,9 @@
       <%= render partial: 'table_status', locals: {dataset: dataset} %>
     </td>
   <% end %>
+  <% if @fields.include?('data_review_status') %>
+    <td><%= dataset.data_review_logs.last&.status %></td>
+  <% end %>
   <% if @fields.include?('funders') || @fields.include?('awards') %>
     <td><%= dataset.funders.map { |f| ([@fields.include?('funders') ? f.contributor_name : nil] + [@fields.include?('awards') ? f.award_number : nil]).reject(&:blank?).join(', ')}.uniq.reject(&:blank?).join('; ') %></td>
   <% end %>

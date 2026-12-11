@@ -10,7 +10,8 @@
 #  user_id     :integer
 #
 class ActionRequiredReport < ApplicationRecord
+  validates :report, presence: true
+
   belongs_to :resource, class_name: 'StashEngine::Resource'
   belongs_to :user, class_name: 'StashEngine::User'
-
 end

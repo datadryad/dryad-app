@@ -75,10 +75,10 @@
     <div class="activity-log-header">
       <% aar_resource_id = aar_resource(@identifier) %>
       <% if aar_resource_id.present? %>
-        <%= form_with(url: report_history_path(id: @identifier.id), method: :get, local: false) do %>
+        <%= form_with(url: action_required_reports_path(resource_id: r.id), method: :get, local: false) do %>
           <button class="o-button__plain-text7" aria-haspopup="dialog" aria-label="View report history" title="View report history"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i></button>
         <% end %>
-        <%= form_with(url: require_action_path(id: aar_resource_id), method: :get, local: false) do %>
+        <%= form_with(url: new_action_required_report(resource_id: aar_resource_id), method: :get, local: false) do %>
           <button id="aar_popup" class="o-button__plain-text1" aria-haspopup="dialog">AAR report</button>
         <% end %>
       <% else %>
@@ -145,6 +145,12 @@
     <%= render partial: 'stash_engine/internal_data/table' %>
   </div>
 </div>
+
+<% if policy(r).data_review_log? %>
+<div id="data_review_sec" data-load="<%= data_review_logs_path(format: :js, resource_id: r&.id) %>" aria-busy="true">
+  <p><i class="fas fa-spin fa-spinner" aria-hidden="true"></i></p>
+</div>
+<% end %>
 
 <% if policy(r).curate? %>
 <%= render partial: 'dangerous_actions' %>

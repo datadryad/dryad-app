@@ -18,7 +18,8 @@
 #  index_data_review_logs_on_resource_id_and_id  (resource_id,id)
 #
 class DataReviewLog < ApplicationRecord
-  self.table_name = :data_review_logs
+  validates :status, presence: true
+  validates :note, presence: true
 
   belongs_to :resource, class_name: 'StashEngine::Resource'
   belongs_to :user, class_name: 'StashEngine::User'

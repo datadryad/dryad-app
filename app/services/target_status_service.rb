@@ -24,7 +24,15 @@ class TargetStatusService
     true
   end
 
+  def data_workflow?
+    return false unless @resource.journal.data_workflow.present?
+    return false if @resource.identifier.last_submitted_status.present?
+
+    true
+  end
+
   def status
+    return 'data_review' if @resource.hold_for_peer_review? && data_workflow?
     return 'peer_review' if @resource.hold_for_peer_review? && allow_ppr?
     return 'awaiting_payment' if @resource.identifier.payment_needed?
 
@@ -34,7 +42,7 @@ class TargetStatusService
   def set_target_status
     target = status
 
-    @resource.update(hold_for_peer_review: false) unless target == 'peer_review'
+    @resource.update(hold_for_peer_review: false) unless %w[peer_review data_review].include?(target)
     CurationService.new(resource_id: @resource.id, user_id: user_id, status: target, note: curation_note).process
     @resource.reload
 
@@ -46,7 +54,7 @@ class TargetStatusService
   def user_id
     # system user if automated status override
     return 0 if status == 'peer_review' && @resource.identifier.automatic_ppr?
-    return 0 if status == 'awaiting_payment'
+    return 0 if %w[awaiting_payment data_review].include?(status)
 
     # set user from prev activity, otherwise resource editor_id and then user_id
     @resource.identifier.last_curation_activity.user_id || @resource.current_editor_id || @resource.user_id
@@ -65,6 +73,7 @@ class TargetStatusService
       return str
     end
 
+    return "Set to proceed through the journal's data review workflow" if status == 'data_review'
     return 'Invoice must be paid before curation' if status == 'awaiting_payment'
 
     'Queued for curation'

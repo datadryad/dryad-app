@@ -71,6 +71,7 @@ module StashEngine
     has_one :last_curation_activity, class_name: 'StashEngine::CurationActivity', through: :latest_resource
     belongs_to :software_license, class_name: 'StashEngine::SoftwareLicense', optional: true
     has_many :curation_activities, class_name: 'StashEngine::CurationActivity', through: :resources
+    has_many :data_review_logs, through: :resources
     has_many :payments, class_name: 'ResourcePayment', through: :resources
     has_many :payment_records, class_name: 'PaymentRecord', dependent: :destroy
     has_one :dpc_payment, -> { dpc.active }, class_name: 'PaymentRecord'
@@ -362,10 +363,18 @@ module StashEngine
       curation_activities.where("note REGEXP '^received API request to change status to (queued|submitted)'").exists?
     end
 
+    def has_review_acceptance?
+      curation_activities.exists?(
+        status: %w[queued awaiting_payment],
+        note: 'Approved and released from data review'
+      )
+    end
+
     def accepted_for_publication?
       return true if publication_article_doi.present?
       return true if has_accepted_manuscript?
       return true if has_api_acceptance?
+      return true if has_review_acceptance?
 
       false
     end

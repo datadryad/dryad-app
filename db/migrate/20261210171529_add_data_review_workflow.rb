@@ -1,6 +1,7 @@
 class AddDataReviewWorkflow < ActiveRecord::Migration[8.0]
   def change
     add_column :stash_engine_journals, :data_workflow, :json
+    add_column :stash_engine_process_dates, :data_review, :datetime, after: :peer_review
     create_table :data_review_logs do |t|
       t.integer :resource_id
       t.integer :user_id

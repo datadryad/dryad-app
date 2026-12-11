@@ -108,6 +108,8 @@
   }
   &.blank {
   	background-color: $lightest-gray;
+  	& > *:first-child { padding-top: .5rem; }
+  	& > *:last-child { padding-bottom: .5rem; }
   }
   &.alt {
     background-color: $lightest-green;

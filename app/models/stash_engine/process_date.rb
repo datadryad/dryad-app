@@ -6,6 +6,7 @@
 #  approved                :datetime
 #  curation_end            :datetime
 #  curation_start          :datetime
+#  data_review             :datetime
 #  delete_calculation_date :datetime
 #  deleted_at              :datetime
 #  last_status_date        :datetime

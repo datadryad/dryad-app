@@ -54,6 +54,7 @@ module StashEngine
       processing
       awaiting_payment
       peer_review
+      data_review
       queued
       curation
       action_required
@@ -75,6 +76,7 @@ module StashEngine
       processing: %w[in_progress processing],
       awaiting_payment: %w[queued peer_review curation withdrawn],
       peer_review: %w[queued peer_review curation withdrawn],
+      data_review: %w[queued data_review action_required withdrawn],
       queued: %w[queued peer_review curation withdrawn],
       curation: (enum_vals - %w[in_progress processing queued to_be_published retracted]),
       action_required: (enum_vals - %w[in_progress processing queued to_be_published retracted]),

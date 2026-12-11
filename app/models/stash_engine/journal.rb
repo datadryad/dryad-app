@@ -188,6 +188,10 @@ module StashEngine
       pub.update(publication_name: new_title, publication_issn: new_issn)
     end
 
+    def journals_sponsored_deep
+      [self]
+    end
+
     def dpcs_sponsored
       payment_records.dpc.active
     end

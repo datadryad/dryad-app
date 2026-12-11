@@ -96,6 +96,7 @@ module StashEngine
     has_many :curation_activities, -> { order(id: :asc) }, class_name: 'StashEngine::CurationActivity', dependent: :destroy
     has_many :repo_queue_states, class_name: 'StashEngine::RepoQueueState', dependent: :destroy
     has_many :zenodo_copies, class_name: 'StashEngine::ZenodoCopy', dependent: :destroy
+    has_many :data_review_logs
     # download tokens are for validating zip assembly requests by the zipping lambda
     has_one :download_token, class_name: 'StashEngine::DownloadToken', dependent: :destroy
     has_one :language, class_name: 'StashDatacite::Language', dependent: :destroy
@@ -701,6 +702,8 @@ module StashEngine
 
     def previous_curated_resource
       previous_resources.each { |r| return r if r.last_curated_status.present? }
+      return previous_resource if previous_resource.current_curation_status == 'data_review'
+
       nil
     end
 

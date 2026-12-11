@@ -37,6 +37,11 @@
         <%= sortable_column_head sort_field: 'status', title: 'Workflow status', remote: true %>
       </th>
     <% end %>
+    <% if @fields.include?('data_review_status') %>
+      <th class="c-lined-table__sort" <%= sort_display('data_workflow') %>>
+        <%= sortable_column_head sort_field: 'data_workflow', title: 'Data review status', remote: true %>
+      </th>
+    <% end %>
     <% if @fields.include?('funders') || @fields.include?('awards') %>
       <th><%= @fields.include?('funders') ? 'Grant funders' : 'Award IDs' %></th>
     <% end %>
