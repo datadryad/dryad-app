@@ -35,9 +35,10 @@ const loadFiles = async (files) => {
     })
   }, 10000);
 }
-const failMessage = () => {
+const failMessage = (text=null) => {
+  text ||= 'Please reload and try again, or download the individual files.'
   if (dialog.open) dialog.close();
-  dialogContent.innerHTML = '<h1 id="dialog-title">Download error</h1><p>Please reload and try again, or download the individual files.</p>';
+  dialogContent.innerHTML = '<h1 id="dialog-title">Download error</h1><p>'+text+'</p>';
   dialog.showModal();
   dlbutton.lastElementChild.innerHTML = 'Download full dataset';
   dlbutton.classList.add('o-download__files');
@@ -62,6 +63,8 @@ const checkResponse = async (response) => {
       },
       onError: failMessage,
     });
+  } else if (response.status === 429) {
+    failMessage('Too many requests, please try again later.')
   } else {
     failMessage();
   }
@@ -81,7 +84,8 @@ messageChannel.port1.addEventListener("message", ({data}) => {
     document.getElementById('dl_filename').innerText = filename
     document.getElementById('dl_filesize').innerText = `(${formatSizeUnits(Number(size))})`
   } else if (data.msg == 'Streaming') {
-    document.getElementById('dl_progressbar').setAttribute('value', data.complete)
+    if (document.getElementById('dl_progressbar'))
+      document.getElementById('dl_progressbar').setAttribute('value', data.complete)
   } else if (data.msg === 'Stream complete') {
     inputs.innerHTML = '';
     if (keepAlive) clearInterval(keepAlive);

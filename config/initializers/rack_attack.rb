@@ -36,11 +36,13 @@ end
 # IPs to block outright
 # Rack::Attack.blocklist_ip("17.31.15.82")
 
-ips_to_block_on_download = [
-  '172.31', '64.233', '47.76', '8.210', '207.241', '57.141.16',
-  '124.243.154', '23.230.188', '47.128.55', '104.168.127', '192.177.30', '23.230.141', '104.252.188', '9.232.78', '192.177.134', '23.230.11',
-  '176.20.192', '23.230.222', '142.252.168', '87.56.2', '23.230.193', '201.25.173', '160.79.106', '195.40.66', '87.56.15', '23.230.61'
-]
+def is_ip_blocked?(req)
+  Rack::Attack.cache.store.zscore(
+    BlockedIp::REDIS_KEY,
+    req.ip
+  ).present?
+end
+
 # Set a long block period for any client that is explicitly looking for security holes,
 # or crawling every link they can find with no regard to our servers
 Rack::Attack.blocklist('malicious_clients') do |req|
@@ -52,7 +54,7 @@ Rack::Attack.blocklist('malicious_clients') do |req|
       req.path.include?('wp-json') ||
       req.path.include?('wordpress') ||
       req.path.include?('api/v2/cmdb/') ||
-      (ips_to_block_on_download.any? { |ip| req.ip.start_with?(ip) } && start_w_wo_stash?(req.path, '/downloads')) ||
+      (is_ip_blocked?(req) && start_w_wo_stash?(req.path, '/downloads')) ||
       (req.ip.start_with?('43.1') && req.path.start_with?('/search')) ||
       (req.ip.start_with?('74.7')) ||
       /\S+\.php/.match?(req.path)
@@ -110,6 +112,38 @@ Rack::Attack.throttle('all_requests_by_IP', limit: APP_CONFIG[:rate_limit][:all_
     req.path.match(%r{^/payments/check/\d+}) ||
     req.path.match(%r{/.*/autocomplete.*}) ||
     (req.patch? && req.path.match(%{^/stash_datacite/.*}))
+end
+
+Rack::Attack.throttle('downloads_file_by_subnet', limit: 1000, period: 1.hour) do |req|
+  next unless start_w_wo_stash?(req.path, '/downloads')
+
+  ip = IPAddr.new(req.ip)
+  # Group IPv4 by /24 and IPv6 by /64
+  prefix = ip.ipv4? ? 24 : 64
+  "_#{ip.mask(prefix)}/#{prefix}"
+end
+
+Rack::Attack.throttle('downloads_zip_by_subnet', limit: 200, period: 1.hour) do |req|
+  next unless start_w_wo_stash?(req.path, '/downloads/zip_assembly_info')
+
+  ip = IPAddr.new(req.ip)
+  # Group IPv4 by /24 and IPv6 by /64
+  prefix = ip.ipv4? ? 24 : 64
+  "_#{ip.mask(prefix)}/#{prefix}"
+end
+
+Rack::Attack.throttle('downloads_same_file_per_ip', limit: 3, period: 1.hour) do |req|
+  if req.get? && req.path =~ %r{\A/downloads/file_stream/([^/]+)}
+    file_id = Regexp.last_match(1)
+    "#{req.ip}_#{file_id}"
+  end
+end
+
+Rack::Attack.throttle('downloads_same_zip_per_ip', limit: 3, period: 1.hour) do |req|
+  if req.get? && req.path =~ %r{\A/downloads/zip_assembly_info/([^/]+)}
+    file_id = Regexp.last_match(1)
+    "#{req.ip}_#{file_id}"
+  end
 end
 
 # File download throttling

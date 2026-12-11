@@ -382,6 +382,14 @@ Rails.application.routes.draw do
     get :draft_invoice, to: 'payment_commitments#draft_invoice', as: 'draft_invoice'
   end
 
+  # Administrative page for managing blocked IPs
+  resources :blocked_ips do
+    member do
+      put :block
+      put :unblock
+    end
+  end
+
   ########################## StashDatacite support ######################################
 
   scope module: 'stash_datacite', path: '/stash_datacite' do
