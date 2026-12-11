@@ -1,0 +1,50 @@
+- @page_title = "Rack::Attack blocked IPs"
+div
+  h1 style="margin-top: 0"= @page_title
+  p List of blocked IPs for the <strong>/downloads</strong> path only.
+
+  .changes-header
+    h3 style="margin-top: 0" Blocked IPs
+
+    - if policy(:blocked_ip).new?
+      = form_with(url: new_blocked_ip_path, method: :get, local: false, html: { style: "margin-left: auto" }) do
+        button.o-button__plain-text7
+          i.fa.fa-plus aria-hidden="true" style="margin-right: 5px"
+          | Add new
+
+
+  .table-wrapper.c-lined-table-wrapper style="margin-top: 0"
+    table.c-lined-table
+      thead
+        tr
+          th IP address
+          th Reason
+          th Created
+          th Status
+          td style='width: 100px'
+      tbody
+        - @blocked_ips.each do |item|
+          tr
+            td= item.ip
+            td= item.reason
+            td= item.created_at
+            td= item.enabled ? 'Blocked' : 'Unblocked'
+            td
+              .c-lined-table__with-actions
+                - if policy(:blocked_ip).edit?
+                  = form_with(url: edit_blocked_ip_path(item.id), method: :get, local: false) do
+                    button.c-admin-edit-icon aria-label="Edit" title="Edit" aria-haspopup="dialog"
+                      i.fas.fa-pencil aria-hidden="true"
+                  - if item.enabled?
+                    = form_with(url: unblock_blocked_ip_path(item.id), method: :put) do
+                      button.c-admin-edit-icon aria-label="unblock" title="Unblock"
+                        i.fa.fa-unlock aria-hidden="true"
+                  - else
+                    = form_with(url: block_blocked_ip_path(item.id), method: :put) do
+                      button.c-admin-edit-icon aria-label="block" title="Block"
+                        i.fa.fa-ban aria-hidden="true"
+
+                - if policy(:blocked_ip).destroy?
+                  = form_with(url: blocked_ip_path(item.id), method: :delete) do
+                    button.c-admin-edit-icon aria-label="Delete IP" title="Delete IP"
+                      i.fa.fa-trash aria-hidden="true"
