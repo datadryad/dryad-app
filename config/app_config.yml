@@ -252,7 +252,7 @@ defaults: &DEFAULTS
     api_requests_anon: 30
     api_requests_auth: 240
     api_requests_v1: 30
-  unauthenticated_download_size_limit: 1_000_000_000
+  unauthenticated_download_size_limit: 0
   salesforce:
     server: https://dryad--dryadsb.sandbox.my.salesforce.com
     login_host: test.salesforce.com
