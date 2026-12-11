@@ -100,13 +100,18 @@ test:
     file_downloads_per_hour: 2
     file_downloads_per_day: 5
     file_downloads_per_month: 10
+    file_downloads_by_subnet_per_hour: 100
+    file_downloads_same_id_per_ip_per_hour: 3
     zip_downloads_per_hour: 2
     zip_downloads_per_day: 5
     zip_downloads_per_month: 10
+    zip_downloads_by_subnet_per_hour: 20
+    zip_downloads_same_id_per_ip_per_hour: 3
     all_requests: 10
     api_requests_anon: 5
     api_requests_auth: 10
     api_requests_v1: 5
+
   salesforce:
     server: https://testsalesforce.com
     login_host: test.salesforce.com
@@ -243,9 +248,13 @@ defaults: &DEFAULTS
     file_downloads_per_hour: 100
     file_downloads_per_day: 500
     file_downloads_per_month: 3000
+    file_downloads_by_subnet_per_hour: 1000
+    file_downloads_same_id_per_ip_per_hour: 3
     zip_downloads_per_hour: 20
     zip_downloads_per_day: 100
     zip_downloads_per_month: 500
+    zip_downloads_by_subnet_per_hour: 200
+    zip_downloads_same_id_per_ip_per_hour: 3
     # all other rates are number of requests allowed per minute
     all_requests: 240
     api_requests_anon: 30
