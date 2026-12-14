@@ -75,4 +75,31 @@ describe TargetStatusService do
       it { is_expected.to be_truthy }
     end
   end
+
+  describe '#data_workflow?' do
+    let(:subject) { TargetStatusService.new(resource).data_workflow? }
+
+    context 'returns true when data_workflow not set up' do
+      it { is_expected.to be_falsey }
+    end
+
+    context 'returns true when workflow is present' do
+      before do
+        j = create(:journal, data_workflow: ['step 1', 'step 2', 'step 3'])
+        create(:resource_publication, resource: resource, manuscript_number: 'NA', publication_issn: j.single_issn)
+        resource.reload
+      end
+      it { is_expected.to be_truthy }
+    end
+
+    context 'returns false when previously submitted' do
+      before do
+        j = create(:journal, data_workflow: ['step 1', 'step 2', 'step 3'])
+        create(:resource_publication, resource: resource, manuscript_number: 'NA', publication_issn: j.single_issn)
+        create(:curation_activity, :queued, resource: resource, user: curator)
+        create(:curation_activity, :curation, resource: resource, user: curator)
+      end
+      it { is_expected.to be_falsey }
+    end
+  end
 end

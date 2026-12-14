@@ -25,7 +25,7 @@ class TargetStatusService
   end
 
   def data_workflow?
-    return false unless @resource.journal.data_workflow.present?
+    return false unless @resource.journal&.data_workflow&.present?
     return false if @resource.identifier.last_submitted_status.present?
 
     true

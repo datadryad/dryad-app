@@ -108,5 +108,20 @@ RSpec.feature 'Journals', type: :feature do
       expect(changed.flag.note).to eq('Test flag note')
     end
 
+    it 'allows adding data review workflow', js: true do
+      visit journal_path(@journal)
+      expect(page).to have_content(@journal.title)
+      within(:css, "form[action=\"#{edit_journal_path(id: @journal.id)}\"]") do
+        find('button').click
+      end
+      within(:css, '#genericModalDialog') do
+        find('#data_workflow').set('Step 1')
+        find('input[name=commit]').click
+      end
+      expect(page).to have_text('Step 1')
+      changed = StashEngine::Journal.find(@journal.id)
+      expect(changed.data_workflow).to include('Step 1')
+    end
+
   end
 end
