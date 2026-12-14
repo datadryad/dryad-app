@@ -1,0 +1,8 @@
+- if partner.users.empty?
+  .callout.blank: p: em None
+- else 
+  p
+  - partner.users.each_with_index do |user, i|
+    a href="#{user_path(user)}" = user.name
+    - unless i == partner.users.size - 1
+      |, 
