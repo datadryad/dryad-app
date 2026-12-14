@@ -100,10 +100,10 @@ module StashEngine
           expect(CurationActivity.allowed_states('in_progress', 'unpublished')).to eq(%w[in_progress])
 
           expect(CurationActivity.allowed_states('curation', 'unpublished'))
-            .to eq(%w[awaiting_payment peer_review curation action_required withdrawn embargoed published])
+            .to eq(%w[awaiting_payment peer_review data_review curation action_required withdrawn embargoed published])
 
           expect(CurationActivity.allowed_states('curation', 'published'))
-            .to eq(%w[awaiting_payment peer_review curation action_required embargoed published])
+            .to eq(%w[awaiting_payment peer_review data_review curation action_required embargoed published])
 
           expect(CurationActivity.allowed_states('withdrawn', 'unpublished')).to eq(%w[withdrawn])
 

@@ -702,7 +702,7 @@ module StashEngine
 
     def previous_curated_resource
       previous_resources.each { |r| return r if r.last_curated_status.present? }
-      return previous_resource if previous_resource.current_curation_status == 'data_review'
+      return previous_resource if previous_resource&.current_curation_status == 'data_review'
 
       nil
     end
