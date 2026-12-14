@@ -22,7 +22,7 @@ module Invoices
       raise 'Invalid sponsor' unless sponsor.present?
       raise 'Sponsor contract is not configured' unless commitment.present?
 
-      @current_invoice_total = current_commitment.asf_due + current_commitment.dpc_commitment_price + current_commitment.ldf_commitment
+      @current_invoice_total = current_commitment.asf_due + current_commitment.dpc_commitment_price + current_commitment.ldf_commitment.to_f
       @asf_prepaid_for_next_year = current_commitment.asf_prepaid - @current_invoice_total
       @current_invoice_payment = @asf_prepaid_for_next_year > 0 ? 0 : @current_invoice_total - current_commitment.asf_prepaid
       @prepay_carryover_used = [@current_invoice_total, current_commitment.asf_prepaid].min
@@ -45,9 +45,9 @@ module Invoices
 
       # remaining prepayment
       following_year_summary
-      add_separator
 
       set_next_year_carryovers
+      pp result
       [result, @current_invoice_total]
     end
 
@@ -117,7 +117,7 @@ module Invoices
       result << ['Annual Service Fee Paid', formatted_amount(asf_paid)]
       result << ['Data Publishing Charge Paid', formatted_amount(current_commitment.dpc_commitment_price)] if @covers_dpc
       result << ['Large Data Paid', formatted_amount(current_commitment.ldf_commitment)] if @covers_ldf
-      result << ['Additional Prepayment', formatted_amount(current_commitment.asf_prepaid)]
+      result << ['Additional Prepayment', formatted_amount(current_commitment.asf_prepaid)] if show_prepayment?
       result << ['Total Due for CY26', formatted_amount(@current_invoice_total)]
       result << ['Prepay Carryover Used', formatted_amount([@current_invoice_total, current_commitment.asf_prepaid].min)] if show_prepayment?
       result << ['Total Paid', formatted_amount(@current_invoice_payment)]
@@ -128,10 +128,10 @@ module Invoices
       total = current_commitment.dpc_commitment + current_commitment.dpc_carryover
       @dpc_for_next_year = total - consumed_dpc
       @dpc_overage_charges = 0
-      dpc_overage_charges_label = "Total DPC Remaining for Carryover to #{year + 1} (Overage)"
+      dpc_overage_charges_label = "Total DPC Remaining for Carryover to #{year + 1}"
 
       if @dpc_for_next_year < 0
-        dpc_overage_charges_label = "Total DPC Additional amount due for #{year + 1} (Overage)"
+        dpc_overage_charges_label = "Total DPC Additional amount due for #{year + 1}"
         @dpc_overage_charges = if is_custom_tier?(current_commitment.dpc_tier)
                                  # user custom tier price for the year per dataset for overage
                                  @dpc_for_next_year * custom_price_for_year(year)
@@ -150,11 +150,14 @@ module Invoices
       result << ['DPC Carryover from Previous Year', current_commitment.dpc_carryover]
       result << ["Total DPC Consumed in #{year}", consumed_dpc]
       result << [dpc_overage_charges_label, total - consumed_dpc]
+
+      add_separator
+      result << ["#{year} Overage", '']
       result << ['DPC Charge (only applies for overage)', formatted_amount(-@dpc_overage_charges)]
     end
 
     def add_ldf_year_usage
-      total = @commitment.ldf_commitment + @commitment.ldf_carryover.to_f
+      total = @commitment.ldf_commitment.to_f + @commitment.ldf_carryover.to_f
       @ldf_for_next_year = total - consumed_ldf
 
       result << ["Large Data Available to use in #{year}", formatted_amount(total)]
@@ -191,7 +194,7 @@ module Invoices
       result << ['Discount (Consortium)', formatted_amount(-1 * asf_subtotal * next_commitment.consortium_discount / 100)]
       result << ['Annual Service Fee Due', formatted_amount(next_commitment.asf_due)]
       add_separator
-      @total_next_invoice = next_commitment.asf_due + next_commitment.dpc_commitment_price + next_commitment.ldf_commitment
+      @total_next_invoice = next_commitment.asf_due + next_commitment.dpc_commitment_price + next_commitment.ldf_commitment.to_f
 
       if @covers_dpc
         result << ["#{next_commitment.year} Data Publishing Charge (# of datasets)", next_commitment.dpc_commitment]

@@ -1,6 +1,6 @@
 <% higher_level = @sponsor.class.method_defined?(:payers_sponsored) && @sponsor.payers_sponsored.reject{|y| y == @sponsor}.present? %>
 <p>
-  <strong><%= PayerDetailsService.new(@sponsor).name %></strong>
+  <strong><%= PayerDetailsService.new(@sponsor).name %> <%= @sponsor_type %></strong>
   <%= @draft ? " - Draft invoice report" : "" %>
   <% if @dpc_sponsor_name %>
     <br />
@@ -9,13 +9,11 @@
 </p>
 <p>Statement of Accounts <%= @year %></p>
 
-<div class="table-wrapper c-lined-table-wrapper" style="margin-top: 3rem">
+<div class="table-wrapper c-lined-table-wrapper" style="margin-top: 2rem">
   <%= @calculations %>
 </div>
-Federation of American Societies for Experimental Biology
 
-
-<div class="table-wrapper c-lined-table-wrapper" style="margin-top: 3rem">
+<div class="table-wrapper c-lined-table-wrapper" style="margin-top: 1rem">
   <p>Datasets list</p>
   <table class="c-lined-table" style="font-size: 10px" border="1">
     <thead>

@@ -147,7 +147,7 @@ RSpec.describe Invoices::Calculations, type: :service do
         expect(find_row(rows, 'DPC Carryover from Previous Year')).to eq(['DPC Carryover from Previous Year', 0])
         expect(find_row(rows, 'Total DPC Consumed in 2026')).to eq(['Total DPC Consumed in 2026', 10])
         expect(find_row(rows,
-                        'Total DPC Remaining for Carryover to 2027 (Overage)')).to eq(['Total DPC Remaining for Carryover to 2027 (Overage)', 5])
+                        'Total DPC Remaining for Carryover to 2027')).to eq(['Total DPC Remaining for Carryover to 2027', 5])
         expect(find_row(rows, 'DPC Charge (only applies for overage)')).to eq(['DPC Charge (only applies for overage)', '$0'])
       end
 
@@ -166,7 +166,7 @@ RSpec.describe Invoices::Calculations, type: :service do
         expect(rows).to include(['2027 Invoice Summary:', ''])
         expect(rows).to include(['Annual Service Fee Due', '$12,750'])
         expect(rows).to include(['2027 Data Publishing Charge (# of datasets)', 15])
-        expect(rows).to include(['2026 Data Publishing Charge Carryover Credit (Due)', 5])
+        expect(rows).to include(['2026 Data Publishing Charge Carryover Credit', 5])
         expect(rows).to include(['Total Data Publishing Charge Available in 2027', 20])
         expect(rows).to include(['Data Publishing Charge - Amount due', '$1,650'])
         expect(rows).to include(['2027 Large Data Fee - Invoice Amount', '$5,180'])
@@ -191,7 +191,7 @@ RSpec.describe Invoices::Calculations, type: :service do
 
       it 'charges the overage and adds it to the next invoice' do
         rows, total = service.generate
-        expect(find_row(rows, 'Total DPC Additional amount due for 2027 (Overage)')).to eq(['Total DPC Additional amount due for 2027 (Overage)', -5])
+        expect(find_row(rows, 'Total DPC Additional amount due for 2027')).to eq(['Total DPC Additional amount due for 2027', -5])
         expect(find_row(rows, 'DPC Charge (only applies for overage)')).to eq(['DPC Charge (only applies for overage)', '-$625'])
         expect(total).to eq(15_330)
       end
@@ -236,9 +236,9 @@ RSpec.describe Invoices::Calculations, type: :service do
         it 'has correct calculation values' do
           rows, = service.generate
 
-          expect(find_row(rows, 'Total DPC Additional amount due for 2027 (Overage)')).to be_nil
+          expect(find_row(rows, 'Total DPC Additional amount due for 2027')).to be_nil
           expect(rows).to include(['Total DPC Consumed in 2026', 10])
-          expect(rows).to include(['Total DPC Remaining for Carryover to 2027 (Overage)', 5])
+          expect(rows).to include(['Total DPC Remaining for Carryover to 2027', 5])
           expect(rows).to include(['DPC Charge (only applies for overage)', '$0'])
 
           expect(rows).to include(['2027 Amount Due', '$19,580'])
@@ -260,9 +260,9 @@ RSpec.describe Invoices::Calculations, type: :service do
             expect(rows).to include(['Beginning of Year Prepaid Balance', '$58,740'])
             expect(rows).to include(['Prepaid Balance After Invoice', '$43,410'])
 
-            expect(find_row(rows, 'Total DPC Remaining for Carryover to 2027 (Overage)')).to be_nil
+            expect(find_row(rows, 'Total DPC Remaining for Carryover to 2027')).to be_nil
             expect(rows).to include(['Total DPC Consumed in 2026', 30])
-            expect(rows).to include(['Total DPC Additional amount due for 2027 (Overage)', -15])
+            expect(rows).to include(['Total DPC Additional amount due for 2027', -15])
             expect(rows).to include(['DPC Charge (only applies for overage)', '-$1,875'])
 
             expect(rows).to include(['2027 Amount Due', '$19,580'])
@@ -286,9 +286,9 @@ RSpec.describe Invoices::Calculations, type: :service do
             expect(rows).to include(['Beginning of Year Prepaid Balance', '$10,000'])
             expect(rows).to include(['Prepaid Balance After Invoice', '$0'])
 
-            expect(find_row(rows, 'Total DPC Remaining for Carryover to 2027 (Overage)')).to be_nil
+            expect(find_row(rows, 'Total DPC Remaining for Carryover to 2027')).to be_nil
             expect(rows).to include(['Total DPC Consumed in 2026', 30])
-            expect(rows).to include(['Total DPC Additional amount due for 2027 (Overage)', -15])
+            expect(rows).to include(['Total DPC Additional amount due for 2027', -15])
             expect(rows).to include(['DPC Charge (only applies for overage)', '-$1,875'])
 
             expect(rows).to include(['2027 Amount Due', '$19,580'])
@@ -312,9 +312,9 @@ RSpec.describe Invoices::Calculations, type: :service do
             expect(rows).to include(['Beginning of Year Prepaid Balance', '$20,000'])
             expect(rows).to include(['Prepaid Balance After Invoice', '$4,670'])
 
-            expect(find_row(rows, 'Total DPC Remaining for Carryover to 2027 (Overage)')).to be_nil
+            expect(find_row(rows, 'Total DPC Remaining for Carryover to 2027')).to be_nil
             expect(rows).to include(['Total DPC Consumed in 2026', 30])
-            expect(rows).to include(['Total DPC Additional amount due for 2027 (Overage)', -15])
+            expect(rows).to include(['Total DPC Additional amount due for 2027', -15])
             expect(rows).to include(['DPC Charge (only applies for overage)', '-$1,875'])
 
             expect(rows).to include(['2027 Amount Due', '$19,580'])
