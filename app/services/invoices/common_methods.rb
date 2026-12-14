@@ -14,6 +14,8 @@ module Invoices
     end
 
     def formatted_amount(amount)
+      return 'N/A' if amount.blank? || amount.zero?
+
       precision = amount == amount.to_i ? 0 : 2
       number_to_currency amount, precision: precision
     end

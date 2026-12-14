@@ -51,12 +51,17 @@ module Invoices
 
       # Create an ERB template with the HTML
       erb_template = ERB.new(html_template)
-
       context = PdfTemplateContext.new
+
+      if sponsor.payment_configuration && !sponsor.payment_configuration.covers_dpc? && sponsor.payment_configuration.covers_ldf?
+        sponsor.payment_sponsor != sponsor && sponsor.payment_sponsor.payment_configuration&.covers_dpc?
+        context.instance_variable_set(:@dpc_sponsor_name, sponsor.payment_sponsor.name)
+      end
       context.instance_variable_set(:@draft, draft)
       context.instance_variable_set(:@sponsor, sponsor)
       context.instance_variable_set(:@identifiers, Payments::Sponsor.new(sponsor, year: year).invoice_identifiers)
       context.instance_variable_set(:@calculations, summary)
+      context.instance_variable_set(:@year, year + 1)
       rendered_html = erb_template.result(context.instance_eval { binding })
 
       Grover.new(rendered_html).to_pdf

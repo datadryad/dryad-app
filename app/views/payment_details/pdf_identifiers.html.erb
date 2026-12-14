@@ -1,14 +1,21 @@
 <% higher_level = @sponsor.class.method_defined?(:payers_sponsored) && @sponsor.payers_sponsored.reject{|y| y == @sponsor}.present? %>
-<div class="table-wrapper c-lined-table-wrapper" style="margin-top: .5rem; margin-bottom: 3rem">
-  <%= PayerDetailsService.new(@sponsor).name %>
+<p>
+  <strong><%= PayerDetailsService.new(@sponsor).name %></strong>
   <%= @draft ? " - Draft invoice report" : "" %>
-</div>
+  <% if @dpc_sponsor_name %>
+    <br />
+    Data Publishing Charges billed through <%= @dpc_sponsor_name %>.
+  <% end %>
+</p>
+<p>Statement of Accounts <%= @year %></p>
 
-<div class="table-wrapper c-lined-table-wrapper" style="margin-top: .5rem; margin-bottom: 3rem">
+<div class="table-wrapper c-lined-table-wrapper" style="margin-top: 3rem">
   <%= @calculations %>
 </div>
+Federation of American Societies for Experimental Biology
 
-<div class="table-wrapper c-lined-table-wrapper" style="margin-top: .5rem">
+
+<div class="table-wrapper c-lined-table-wrapper" style="margin-top: 3rem">
   <p>Datasets list</p>
   <table class="c-lined-table" style="font-size: 10px" border="1">
     <thead>

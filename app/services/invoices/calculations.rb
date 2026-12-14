@@ -96,8 +96,10 @@ module Invoices
     end
 
     def add_prepayment_summary
+      return unless show_prepayment?
+
       result << ['Beginning of Year Prepaid Balance', formatted_amount(current_commitment.asf_prepaid)]
-      result << ['Prepay Consumed at Invoiced', formatted_amount(@current_invoice_total)]
+      result << ['Prepay Consumed at Invoiced', formatted_amount([@current_invoice_total, current_commitment.asf_prepaid].min)]
       result << ['Prepaid Balance After Invoice', formatted_amount(@asf_prepaid_for_next_year)]
     end
 
@@ -117,9 +119,9 @@ module Invoices
       result << ['Large Data Paid', formatted_amount(current_commitment.ldf_commitment)] if @covers_ldf
       result << ['Additional Prepayment', formatted_amount(current_commitment.asf_prepaid)]
       result << ['Total Due for CY26', formatted_amount(@current_invoice_total)]
-      result << ['Prepay Carryover Used', formatted_amount([@current_invoice_total, current_commitment.asf_prepaid].min)]
+      result << ['Prepay Carryover Used', formatted_amount([@current_invoice_total, current_commitment.asf_prepaid].min)] if show_prepayment?
       result << ['Total Paid', formatted_amount(@current_invoice_payment)]
-      result << ['Prepay Balance Remaining for Future Use', formatted_amount(@asf_prepaid_for_next_year)]
+      result << ['Prepay Balance Remaining for Future Use', formatted_amount(@asf_prepaid_for_next_year)] if show_prepayment?
     end
 
     def add_dpc_year_usage
@@ -163,6 +165,9 @@ module Invoices
     end
 
     def prepayment_balance
+      @prepayment_used = 0
+      return unless show_prepayment?
+
       @prepayment_used = @dpc_overage_charges
       remaining_prepayment = @asf_prepaid_for_next_year - @prepayment_used
 
@@ -190,7 +195,7 @@ module Invoices
 
       if @covers_dpc
         result << ["#{next_commitment.year} Data Publishing Charge (# of datasets)", next_commitment.dpc_commitment]
-        result << ["#{year} Data Publishing Charge Carryover Credit (Due)", [0, @dpc_for_next_year].max]
+        result << ["#{year} Data Publishing Charge Carryover Credit", [0, @dpc_for_next_year].max]
         result << ["Total Data Publishing Charge Available in #{next_commitment.year}", next_commitment.dpc_commitment + @dpc_for_next_year]
         result << ['Data Publishing Charge - Amount due', formatted_amount(next_commitment.dpc_commitment_price)]
         add_separator
@@ -214,12 +219,14 @@ module Invoices
 
       result << ["#{next_commitment.year} Amount Due", formatted_amount(@total_next_invoice)]
       result << ['Additional Charges Applied', formatted_amount(@dpc_overage_charges)]
-      result << ['Prepayment Credit Applied', formatted_amount(@prepayment_used)]
+      result << ['Prepayment Credit Applied', formatted_amount(@prepayment_used)] if show_prepayment?
       result << ["#{next_commitment.year} Amount Invoiced", formatted_amount(total_invoiced.abs)]
       add_separator
     end
 
     def following_year_summary
+      return unless show_prepayment?
+
       result << ["Prepayment Remaining for #{@future_year}",
                  formatted_amount([@asf_prepaid_for_next_year - @prepayment_used.to_f, 0].max)]
     end
@@ -258,6 +265,10 @@ module Invoices
 
     def next_commitment
       @next_commitment ||= PaymentCommitment.where(year: year + 1, sponsor: sponsor).first
+    end
+
+    def show_prepayment?
+      current_commitment.asf_prepaid.to_f > 0
     end
   end
 end
