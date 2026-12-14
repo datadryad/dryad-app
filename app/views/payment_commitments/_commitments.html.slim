@@ -35,8 +35,12 @@ div
             td.align-end= formatted_amount commitment.asf_due
             td.align-end= commitment.dpc_commitment
             td.align-end= formatted_amount commitment.dpc_commitment_price
-            td.align-end= commitment.ldf_size_limit ? filesize(ESTIMATED_FILES_SIZE[commitment.ldf_size_limit][:range].max) : 0
-            td.align-end= formatted_amount commitment.ldf_commitment
+            td.align-end= commitment.ldf_size_limit ? filesize(ESTIMATED_FILES_SIZE[commitment.ldf_size_limit][:range].max) : 'No limit'
+            td.align-end
+              - if commitment.covers_ldf && commitment.ldf_commitment.to_f.zero?
+                = 'Unlimited'
+              - else
+                = formatted_amount commitment.ldf_commitment
             td.align-end= formatted_amount commitment.asf_prepaid
             - if policy(:payment_commitment).edit?
               td: div.c-lined-table__with-actions
