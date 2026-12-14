@@ -19,13 +19,13 @@ module PublicationMixin
       StashEngine::ResourceMailer.peer_review_payment_needed(resource).deliver_now
     else
       resource.update(user_id: nil) unless resource.curator&.curator?
+      StashEngine::ResourceMailer.peer_review_pub_linked(resource).deliver_now
       CurationService.new(
         resource: resource,
         user_id: 0, # system user
         status: 'queued',
         note: note
       ).process
-      StashEngine::ResourceMailer.peer_review_pub_linked(resource).deliver_now
     end
   end
 
