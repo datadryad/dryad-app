@@ -1,11 +1,11 @@
 <%= fields_for :payment_configuration_attributes do |pf| %>
-  <%= pf.hidden_field :id, value: payment_configuration.id %>
+  <%= pf.hidden_field :id, value: payment_configuration&.id %>
   <%= pf.hidden_field :_destroy %>
   <div id="payment_plan_container" <%= sponsor_id ? 'hidden' : ''  %>>
     <fieldset class="c-fieldset">
       <legend>Payment plan type:</legend>
       <% plan_options.each do |plan| %>
-        <%= pf.radio_button :payment_plan, plan.first, checked: plan.first == payment_configuration.payment_plan %>
+        <%= pf.radio_button :payment_plan, plan.first, checked: plan.first == payment_configuration&.payment_plan %>
         <label for="<%= "payment_configuration_attributes_payment_plan_#{plan.first.downcase}" %>"><%= plan[1] %></label>
         <br />
       <% end %>
@@ -13,27 +13,27 @@
   </div>
   <p class="input-stack">
     <%= pf.label :submitter_contact, 'Email address for sponsored submitter contact' %>
-    <%= pf.text_field :submitter_contact, value: payment_configuration.submitter_contact, class: 'c-input__text' %>
+    <%= pf.text_field :submitter_contact, value: payment_configuration&.submitter_contact, class: 'c-input__text' %>
   </p>
-  <% if !payment_configuration.payment_commitment %>
+  <% if !payment_configuration&.payment_commitment %>
     <h3>Large Data Fees</h3>
     <p>
-      <%= pf.check_box :covers_ldf, {checked: payment_configuration.covers_ldf}, 1, 0 %>
+      <%= pf.check_box :covers_ldf, {checked: payment_configuration&.covers_ldf}, 1, 0 %>
       <%= pf.label :covers_ldf, "When checked, sponsor covers Large Data Fees" %>
     </p>
     <p>
       <%= pf.label :ldf_limit, "Covered Large Data Fee limit (GB)" %>
-      <%= pf.select :ldf_limit, ldf_pricing_tiers_options, { selected: payment_configuration.ldf_limit }, class: 'c-input__select', readonly: !payment_configuration.covers_ldf %>
+      <%= pf.select :ldf_limit, ldf_pricing_tiers_options, { selected: payment_configuration&.ldf_limit }, class: 'c-input__select', readonly: !payment_configuration&.covers_ldf %>
     </p>
     <p>
       <%= pf.label :yearly_ldf_limit, "Yearly Large Data Fee limit $" %>
-      <%= pf.number_field :yearly_ldf_limit, value: payment_configuration.yearly_ldf_limit, class: 'c-input__text', readonly: !payment_configuration.covers_ldf %>
+      <%= pf.number_field :yearly_ldf_limit, value: payment_configuration&.yearly_ldf_limit, class: 'c-input__text', readonly: !payment_configuration&.covers_ldf %>
     </p>
   <% end %>
   <p>
     <div class="input-stack">
       <%= pf.label :ldf_limit_notification, 'Email addresses to receive LDF notification emails (each on new line)' %>
-      <%= pf.text_area(:ldf_limit_notification, value: payment_configuration.ldf_limit_notification&.join("\n"), class: 'c-input__textarea', style: 'width:100%', readonly: !payment_configuration.covers_ldf )%>
+      <%= pf.text_area(:ldf_limit_notification, value: payment_configuration&.ldf_limit_notification&.join("\n"), class: 'c-input__textarea', style: 'width:100%', readonly: !payment_configuration&.covers_ldf )%>
     </div>
   </p>
 <% end %>
