@@ -78,7 +78,7 @@
         <%= form_with(url: action_required_reports_path(resource_id: r.id), method: :get, local: false) do %>
           <button class="o-button__plain-text7" aria-haspopup="dialog" aria-label="View report history" title="View report history"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i></button>
         <% end %>
-        <%= form_with(url: new_action_required_report(resource_id: aar_resource_id), method: :get, local: false) do %>
+        <%= form_with(url: new_action_required_report_path(resource_id: aar_resource_id), method: :get, local: false) do %>
           <button id="aar_popup" class="o-button__plain-text1" aria-haspopup="dialog">AAR report</button>
         <% end %>
       <% else %>

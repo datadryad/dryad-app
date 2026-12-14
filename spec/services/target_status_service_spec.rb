@@ -79,7 +79,7 @@ describe TargetStatusService do
   describe '#data_workflow?' do
     let(:subject) { TargetStatusService.new(resource).data_workflow? }
 
-    context 'returns true when data_workflow not set up' do
+    context 'returns false when data_workflow not set up' do
       it { is_expected.to be_falsey }
     end
 
