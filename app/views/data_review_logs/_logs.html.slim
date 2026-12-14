@@ -1,21 +1,24 @@
 div.table-wrapper.c-lined-table-wrapper style="margin-top: 0;" role="region" tabindex="0" aria-label="Data review table"
-  table style="width: 100%"
+  table#data_review_table.activity-log-table role="treegrid"  aria-labelledby="data-review-header" aria-rowcount=(@identifier.data_review_logs.count)
     thead
       tr
-        th Version
-        th Status
-        th Timestamp
-        th User
-        th Note
-    tbody
-      - @identifier.data_review_logs.each do |log|
-        tr
-          td = log.resource.stash_version.version
-          td = log.status
-          td = formatted_datetime(log.created_at)
-          td
-            - if policy(log.user).index?
-              a href="#{user_path(log.user)}" = log.user.name
-            - else
-              = log.user.name
-          td = log.note
+        th scope="col" Version
+        th scope="col" Status
+        th scope="col" Timestamp
+        th scope="col" User
+        th scope="col" Note
+    - groups = @identifier.data_review_logs.group_by{ |l| l.resource.stash_version.version }
+    - groups.each do |group|
+      - expanded = policy(@resource).data_review? && group == groups.to_a.last
+      tbody
+        - group.last.each do |log|
+          tr role="row" aria-level=(log == group.last.last ? 1 : 2) aria-expanded=(expanded ? 'true' : 'false' if log == group.last.last) hidden=(!expanded if log != group.last.last) tabindex=(group == groups.first && log == group.last.last ? 0 : -1)
+            td role="gridcell" title=("#{expanded ? 'Minimize' : 'Expand'} logs" if log == group.last.last) = log.resource.stash_version.version
+            td role="gridcell" = log.status
+            td role="gridcell" = formatted_datetime(log.created_at)
+            td role="gridcell"
+              - if policy(log.user).index?
+                a href="#{user_path(log.user)}" tabindex=(group == groups.first && log == group.last.last ? 0 : -1) = log.user.name
+              - else
+                = log.user.name
+            td role="gridcell" = log.note

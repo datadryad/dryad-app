@@ -1,5 +1,5 @@
 .activity-log-header
-  h2 Data review
+  h2#data-review-header Data review logs
   - if policy(@resource).data_review?
     = form_with url: new_data_review_log_path(resource_id: @resource.id), method: :get, local: false
       button.o-button__plain-text2 Update workflow status/note
@@ -23,3 +23,9 @@
           button.o-button__plain-text0 Approve for curation
       = form_with url: reject_data_review_logs_path(resource_id: @resource.id), method: :post, data: { confirm: "Reject this dataset on behalf of #{@resource.journal.title}?" }
         button.o-button__plain-text7  style="padding: .75ch 0" Reject dataset
+
+javascript:
+  var multiSelectLoad = () => {
+    new Treegrid(document.getElementById('data_review_table'))
+  }
+  multiSelectLoad()
