@@ -71,8 +71,10 @@ module Invoices
       result << ([''] + commitment_records.map { |item| "Year #{item.year_index}" })
       result << (['Year'] + commitment_records.map(&:year))
       result << (['Annual Service Fee'] + commitment_records.map(&:asf).map { |a| formatted_amount(a) })
-      result << (["Discount - #{commitment.commitment_years} year"] + commitment_records.map(&:period_discount).map { |a| percent(a) })
-      if commitment.consortium_discount.present?
+      if show_discount?(commitment)
+        result << (["Discount - #{commitment.commitment_years} year"] + commitment_records.map(&:period_discount).map { |a| percent(a) })
+      end
+      if show_consortium_discount?(commitment)
         result << (['Discount - Consortium'] + commitment_records.map(&:consortium_discount).map do |a|
           percent(a)
         end)
@@ -98,10 +100,15 @@ module Invoices
 
       result << ["#{year} Invoice Summary:", '']
       result << ['Annual Service Fee', formatted_amount(current_commitment.asf)]
-      result << ["Discount (Year #{current_commitment.year_index})",
-                 formatted_amount(-1 * current_commitment.asf * current_commitment.period_discount / 100)]
+      if show_discount?(current_commitment)
+        result << ["Discount (Year #{current_commitment.year_index})",
+                   formatted_amount(-1 * current_commitment.asf * current_commitment.period_discount / 100)]
+      end
       result << ['Annual Service Fee Subtotal', formatted_amount(asf_subtotal)]
-      result << ['Discount (Consortium)', formatted_amount(-1 * asf_subtotal * current_commitment.consortium_discount / 100)]
+      if show_consortium_discount?(current_commitment)
+        result << ['Discount (Consortium)',
+                   formatted_amount(-1 * asf_subtotal * current_commitment.consortium_discount / 100)]
+      end
       result << ['Annual Service Fee Paid', formatted_amount(asf_paid)]
       result << ['Data Publishing Charge Paid', formatted_amount(current_commitment.dpc_commitment_price)] if @covers_dpc
       result << ['Large Data Paid', formatted_amount(current_commitment.ldf_commitment)] if @covers_ldf
@@ -188,9 +195,15 @@ module Invoices
 
       result << ["#{next_commitment.year} Invoice Summary:", '']
       result << ['Annual Service Fee', formatted_amount(next_commitment.asf)]
-      result << ["Discount (Year #{next_commitment.year_index})", formatted_amount(-1 * next_commitment.asf * next_commitment.period_discount / 100)]
+      if show_discount?(next_commitment)
+        result << ["Discount (Year #{next_commitment.year_index})",
+                   formatted_amount(-1 * next_commitment.asf * next_commitment.period_discount / 100)]
+      end
       result << ['Annual Service Fee Subtotal', formatted_amount(asf_subtotal)]
-      result << ['Discount (Consortium)', formatted_amount(-1 * asf_subtotal * next_commitment.consortium_discount / 100)]
+      if show_consortium_discount?(next_commitment)
+        result << ['Discount (Consortium)',
+                   formatted_amount(-1 * asf_subtotal * next_commitment.consortium_discount / 100)]
+      end
       result << ['Annual Service Fee Due', formatted_amount(next_commitment.asf_due)]
       add_separator
       @total_next_invoice = next_commitment.asf_due + next_commitment.dpc_commitment_price + next_commitment.ldf_commitment.to_f
@@ -285,6 +298,14 @@ module Invoices
 
     def show_prepayment?
       current_commitment.asf_prepaid.to_f > 0
+    end
+
+    def show_discount?(commitment_record)
+      commitment_record.period_discount.to_f > 0
+    end
+
+    def show_consortium_discount?(commitment_record)
+      commitment_record.consortium_discount.to_f > 0
     end
   end
 end

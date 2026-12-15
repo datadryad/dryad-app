@@ -365,6 +365,45 @@ RSpec.describe Invoices::Calculations, type: :service do
           end
         end
       end
+
+      context 'when the partner has no period discount' do
+        let!(:commitment) do
+          create(:payment_commitment,
+                 sponsor: sponsor, year: year, year_index: 1, batch: 'Batch1',
+                 asf: 20_000, asf_prepaid: 58_740, asf_due: 18_000,
+                 period_discount: 0, consortium_discount: 10,
+                 dpc_tier: 2, dpc_commitment: 15, dpc_commitment_price: 1_650, dpc_carryover: 0,
+                 covers_ldf: covers_ldf, ldf_commitment: 0, ldf_carryover: 0)
+        end
+
+        it 'hides discount rows' do
+          rows, = service.generate
+          labels = rows.map { |a| a[0] }
+
+          expect(labels).not_to include(['Discount - 1 year', '$0'])
+          expect(labels).not_to include(['Discount (Year 1)', '$0'])
+          expect(labels).not_to include(['Discount (Year 2)', '$0'])
+        end
+      end
+
+      context 'when the partner has no consortium discount' do
+        let!(:commitment) do
+          create(:payment_commitment,
+                 sponsor: sponsor, year: year, year_index: 1, batch: 'Batch1',
+                 asf: 20_000, asf_prepaid: 58_740, asf_due: 10_000,
+                 period_discount: 50, consortium_discount: 0,
+                 dpc_tier: 2, dpc_commitment: 15, dpc_commitment_price: 1_650, dpc_carryover: 0,
+                 covers_ldf: covers_ldf, ldf_commitment: 0, ldf_carryover: 0)
+        end
+
+        it 'hides consortium discount rows' do
+          rows, = service.generate
+          labels = rows.map { |a| a[0] }
+
+          expect(labels).not_to include(['Discount - Consortium'])
+          expect(labels).not_to include(['Discount (Consortium)'])
+        end
+      end
     end
 
     context 'update_carryovers flag' do

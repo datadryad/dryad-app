@@ -1,6 +1,8 @@
 <% higher_level = @sponsor.class.method_defined?(:payers_sponsored) && @sponsor.payers_sponsored.reject{|y| y == @sponsor}.present? %>
 <p>
-  <strong><%= PayerDetailsService.new(@sponsor).name %> <%= @sponsor_type %></strong>
+  <strong><%= PayerDetailsService.new(@sponsor).name %></strong>
+  <br />
+  <strong><%= @sponsor_type %></strong>
   <%= @draft ? " - Draft invoice report" : "" %>
   <% if @dpc_sponsor_name %>
     <br />
