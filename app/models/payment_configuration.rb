@@ -75,7 +75,12 @@ class PaymentConfiguration < ApplicationRecord
 
   def yearly_ldf_limit
     commitment = payment_commitment
-    return commitment.ldf_commitment.to_i + commitment.ldf_carryover.to_i if commitment.present?
+    if commitment.present?
+      # unlimited
+      return nil if covers_ldf? && commitment.ldf_commitment.to_i.zero?
+
+      return commitment.ldf_commitment.to_i + commitment.ldf_carryover.to_i
+    end
 
     read_attribute(:yearly_ldf_limit)
   end

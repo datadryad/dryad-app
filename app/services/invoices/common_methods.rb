@@ -26,5 +26,9 @@ module Invoices
       sorted = tier_definition.sort_by { |dataset| -dataset[:price] }
       sorted.find { |dataset| dataset[:price] <= price }
     end
+
+    def add_separator
+      result << ['']
+    end
   end
 end
