@@ -521,6 +521,12 @@ module StashEngine
         .order(id: :desc).limit(1).first
     end
 
+    def aar_count
+      rs = resources.joins(:curation_activities).where(curation_activities: { status: 'action_required' })
+      rs = rs.where('stash_engine_resources.id < ?', resources.with_public_metadata.first) if published?
+      rs.distinct.count
+    end
+
     # ------------------------------------------------------------
     # Calculated dates
 
