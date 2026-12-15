@@ -1,6 +1,13 @@
 - @page_title = "Rack::Attack blocked IPs"
+nav.section-nav aria-label="Account navigation"
+  span Fighting bots
+  ul.c-header__nav-group
+    li.c-second__nav-item
+      = link_to 'Blocked IPs', blocked_ips_path, {'aria-current' => 'page'}
+    li.c-second__nav-item
+      = link_to 'Download reports', download_reports_path
 div
-  h1 style="margin-top: 0"= @page_title
+  h1 style="margin-top: 20px"= @page_title
   p List of blocked IPs for the <strong>/downloads</strong> path only.
 
   .changes-header
@@ -11,7 +18,6 @@ div
         button.o-button__plain-text7
           i.fa.fa-plus aria-hidden="true" style="margin-right: 5px"
           | Add new
-
 
   .table-wrapper.c-lined-table-wrapper style="margin-top: 0"
     table.c-lined-table
