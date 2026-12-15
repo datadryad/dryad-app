@@ -4,15 +4,14 @@
 
 # Cache config
 # ------------------
-Rack::Attack.enabled = true
 Rack::Attack.cache.store = Redis.new(url: APP_CONFIG[:cache][:rack_attack_url], ssl: !Rails.env.development?) unless Rails.env.test?
 
 # Exemptions
 # ------------------
 
 # IPs to allow outright
-# Rack::Attack.safelist_ip('127.0.0.1')
-# Rack::Attack.safelist_ip('::1')
+Rack::Attack.safelist_ip('127.0.0.1')
+Rack::Attack.safelist_ip('::1')
 Rack::Attack.safelist_ip('217.123.8.63') # Markus Englund, research on data fabrication
 Rack::Attack.safelist_ip('89.167.84.16') # Markus Englund, research on data fabrication
 Rack::Attack.safelist_ip('130.14.25.148') # NCBI LinkOut integrity checker
