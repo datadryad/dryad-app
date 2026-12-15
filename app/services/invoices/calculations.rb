@@ -87,7 +87,7 @@ module Invoices
     def add_prepayment_summary
       return unless show_prepayment?
 
-      result << ['Beginning of Year Prepaid Balance', formatted_amount(current_commitment.asf_prepaid)]
+      result << ['Beginning of Year Prepaid Balance:', formatted_amount(current_commitment.asf_prepaid)]
       result << ['Prepay Consumed at Invoiced', formatted_amount([@current_invoice_total, current_commitment.asf_prepaid].min)]
       result << ['Prepaid Balance After Invoice', formatted_amount(@asf_prepaid_for_next_year)]
       add_separator
@@ -148,7 +148,7 @@ module Invoices
       result << [dpc_overage_charges_label, total - consumed_dpc]
       add_separator
 
-      result << ["#{year} Overage", '']
+      result << ["#{year} Overage:", '']
       result << ['DPC Charge (only applies for overage)', formatted_amount(-@dpc_overage_charges)]
       add_separator
     end
@@ -156,13 +156,13 @@ module Invoices
     def add_ldf_year_usage
       if @covers_ldf && @commitment.ldf_commitment.to_i.zero?
         @ldf_for_next_year = 0
-        result << ["Large Data Available to use in #{year}", 'Unlimited']
+        result << ["Large Data available to use in #{year}:", 'Unlimited']
         result << ["Large Data Commitment in #{year}", 'Unlimited']
       else
         total = @commitment.ldf_commitment.to_f + @commitment.ldf_carryover.to_f
         @ldf_for_next_year = total - consumed_ldf
 
-        result << ["Large Data Available to use in #{year}", formatted_amount(total)]
+        result << ["Large Data available to use in #{year}:", formatted_amount(total)]
         result << ["Large Data Commitment in #{year}", formatted_amount(@commitment.ldf_commitment)]
       end
       result << ['Large Data Carryover from Previous Year', formatted_amount(@commitment.ldf_carryover.to_f)]
@@ -179,7 +179,7 @@ module Invoices
       @prepayment_used = @dpc_overage_charges
       remaining_prepayment = @asf_prepaid_for_next_year - @prepayment_used
 
-      result << ['2027 Starting Prepayment Balance', formatted_amount(@asf_prepaid_for_next_year)]
+      result << ['2027 Starting Prepayment Balance:', formatted_amount(@asf_prepaid_for_next_year)]
       result << ["#{year} Additional Charges for Usage above Commitment", formatted_amount(@dpc_overage_charges)]
       result << ['Prepayment Used to Cover Additional Charges', formatted_amount(@prepayment_used)]
       result << ['Prepayment Balance Available for Future Use', formatted_amount(remaining_prepayment)]
@@ -209,7 +209,7 @@ module Invoices
       @total_next_invoice = next_commitment.asf_due + next_commitment.dpc_commitment_price + next_commitment.ldf_commitment.to_f
 
       if @covers_dpc
-        result << ["#{next_commitment.year} Data Publishing Charge (# of datasets)", next_commitment.dpc_commitment]
+        result << ["#{next_commitment.year} Data Publishing Charge (# of datasets):", next_commitment.dpc_commitment]
         result << ["#{year} Data Publishing Charge Carryover Credit", [0, @dpc_for_next_year].max]
         result << ["Total Data Publishing Charge Available in #{next_commitment.year}", next_commitment.dpc_commitment + @dpc_for_next_year]
         result << ['Data Publishing Charge - Amount due', formatted_amount(next_commitment.dpc_commitment_price)]
@@ -222,14 +222,14 @@ module Invoices
       return unless @covers_ldf
 
       if next_commitment.covers_ldf? && next_commitment.ldf_commitment.to_i.zero?
-        result << ["#{next_commitment.year} Large Data Fee - Invoice Amount", 'Unlimited']
+        result << ["#{next_commitment.year} Large Data Fee - Invoice Amount:", 'Unlimited']
         result << ["#{year} Large Data Fee - Carryover Credit (Due)", 'N/A']
         result << ["Large Data Fee Available in #{next_commitment.year}", 'Unlimited']
         add_separator
         return
       end
 
-      result << ["#{next_commitment.year} Large Data Fee - Invoice Amount", formatted_amount(next_commitment.ldf_commitment)]
+      result << ["#{next_commitment.year} Large Data Fee - Invoice Amount:", formatted_amount(next_commitment.ldf_commitment)]
       result << ["#{year} Large Data Fee - Carryover Credit (Due)", formatted_amount(@ldf_for_next_year)]
       result << ["Large Data Fee Available in #{next_commitment.year}", formatted_amount(next_commitment.ldf_commitment + @ldf_for_next_year)]
       add_separator
@@ -245,7 +245,7 @@ module Invoices
         total_invoiced = @asf_prepaid_for_next_year - invoice_with_charges
       end
 
-      result << ["#{next_commitment.year} Amount Due", formatted_amount(@total_next_invoice)]
+      result << ["#{next_commitment.year} Amount Due:", formatted_amount(@total_next_invoice)]
       result << ['Additional Charges Applied', formatted_amount(@dpc_overage_charges)]
       result << ['Prepayment Credit Applied', formatted_amount(@prepayment_used)] if show_prepayment?
       result << ["#{next_commitment.year} Amount Invoiced", formatted_amount(total_invoiced.abs)]
@@ -255,7 +255,7 @@ module Invoices
     def following_year_summary
       return unless show_prepayment?
 
-      result << ["Prepayment Remaining for #{@future_year}",
+      result << ["Prepayment Remaining for #{@future_year}:",
                  formatted_amount([@asf_prepaid_for_next_year - @prepayment_used.to_f, 0].max)]
       add_separator
     end
