@@ -67,9 +67,9 @@ module Stash
 
         object = s3_bucket.object(s3_key)
         if filename.nil?
-          object.presigned_url(:get, expires_in: 1.day.to_i)
+          object.presigned_url(:get, expires_in: 8.hours.to_i)
         else
-          object.presigned_url(:get, expires_in: 1.day.to_i,
+          object.presigned_url(:get, expires_in: 8.hours.to_i,
                                      response_content_disposition: "attachment; filename=#{URI.encode_www_form_component(filename)}")
         end
       end

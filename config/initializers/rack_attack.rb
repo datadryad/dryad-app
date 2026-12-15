@@ -4,14 +4,15 @@
 
 # Cache config
 # ------------------
+Rack::Attack.enabled = true
 Rack::Attack.cache.store = Redis.new(url: APP_CONFIG[:cache][:rack_attack_url], ssl: !Rails.env.development?) unless Rails.env.test?
 
 # Exemptions
 # ------------------
 
 # IPs to allow outright
-Rack::Attack.safelist_ip('127.0.0.1')
-Rack::Attack.safelist_ip('::1')
+# Rack::Attack.safelist_ip('127.0.0.1')
+# Rack::Attack.safelist_ip('::1')
 Rack::Attack.safelist_ip('217.123.8.63') # Markus Englund, research on data fabrication
 Rack::Attack.safelist_ip('89.167.84.16') # Markus Englund, research on data fabrication
 Rack::Attack.safelist_ip('130.14.25.148') # NCBI LinkOut integrity checker
@@ -121,10 +122,23 @@ Rack::Attack.throttle('downloads_file_by_subnet', limit: APP_CONFIG[:rate_limit]
   "_#{req.ip.to_s.split('.').first(2).join('.')}"
 end
 
+Rack::Attack.throttle('downloads_file_by_subnet_api', limit: APP_CONFIG[:rate_limit][:file_downloads_by_subnet_per_hour], period: 1.hour) do |req|
+  next unless req.path.match(/api.*(version|dataset|file).*download/)
+
+  "_#{req.ip.to_s.split('.').first(2).join('.')}"
+end
+
 Rack::Attack.throttle('downloads_same_file_per_ip', limit: APP_CONFIG[:rate_limit][:file_downloads_same_id_per_ip_per_hour], period: 1.hour) do |req|
   if req.get? && req.path =~ %r{\A/downloads/file_stream/([^/]+)}
     file_id = Regexp.last_match(1)
     "#{req.ip}_#{file_id}"
+  end
+end
+
+Rack::Attack.throttle('downloads_same_file_per_ip_api', limit: APP_CONFIG[:rate_limit][:file_downloads_same_id_per_ip_per_hour], period: 1.hour) do |req|
+  match = req.path.match(%r{api/v2/(files)/([^/]+)/download})
+  if req.get? && match
+    "#{req.ip}_#{match[2]}"
   end
 end
 
@@ -155,6 +169,13 @@ Rack::Attack.throttle('downloads_same_zip_per_ip', limit: APP_CONFIG[:rate_limit
   if req.get? && req.path =~ %r{\A/downloads/(?:zip_assembly_info|download_resource)/([^/]+)}
     res_id = Regexp.last_match(1)
     "#{req.ip}_#{res_id}"
+  end
+end
+
+Rack::Attack.throttle('downloads_same_zip_per_ip_api', limit: APP_CONFIG[:rate_limit][:zip_downloads_same_id_per_ip_per_hour], period: 1.hour) do |req|
+  match = req.path.match(%r{api/v2/(versions|datasets)/([^/]+)/download})
+  if req.get? && match
+    "#{req.ip}_#{match[2]}"
   end
 end
 
