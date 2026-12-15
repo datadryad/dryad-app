@@ -31,3 +31,8 @@ dpc_tier.addEventListener('change', () => {
   }
 })
 
+document.addEventListener('blur', (event) => {
+  if (event.target.matches('.currency-input')) {
+    event.target.value = event.target.value.trim().replace(/[$,]/g, '');
+  }
+}, true);
