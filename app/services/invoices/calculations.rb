@@ -98,7 +98,7 @@ module Invoices
       asf_paid = current_commitment.asf_due
       raise('Annual service fee Paid do not match') if asf_paid != asf_subtotal * (100 - current_commitment.consortium_discount) / 100
 
-      result << ["#{year} Invoice Summary:", '']
+      result << ["#{year} Invoice Summary", '']
       result << ['Annual Service Fee', formatted_amount(current_commitment.asf)]
       if show_discount?(current_commitment)
         result << ["Discount (Year #{current_commitment.year_index})",
@@ -140,7 +140,7 @@ module Invoices
       end
 
       @total_next_invoice += @dpc_overage_charges
-      result << ["#{year} Usage Summary:", '']
+      result << ["#{year} Usage Summary", '']
       result << ["Total DPC Available to use in #{year}", total]
       result << ["DPC Commitment Paid in #{year}", current_commitment.dpc_commitment]
       result << ['DPC Carryover from Previous Year', current_commitment.dpc_carryover]
@@ -156,13 +156,13 @@ module Invoices
     def add_ldf_year_usage
       if @covers_ldf && @commitment.ldf_commitment.to_i.zero?
         @ldf_for_next_year = 0
-        result << ["Large Data Available to use in #{year}", 'Unlimited']
+        result << ["Large Data available to use in #{year}", 'Unlimited']
         result << ["Large Data Commitment in #{year}", 'Unlimited']
       else
         total = @commitment.ldf_commitment.to_f + @commitment.ldf_carryover.to_f
         @ldf_for_next_year = total - consumed_ldf
 
-        result << ["Large Data Available to use in #{year}", formatted_amount(total)]
+        result << ["Large Data available to use in #{year}", formatted_amount(total)]
         result << ["Large Data Commitment in #{year}", formatted_amount(@commitment.ldf_commitment)]
       end
       result << ['Large Data Carryover from Previous Year', formatted_amount(@commitment.ldf_carryover.to_f)]
@@ -193,7 +193,7 @@ module Invoices
       asf_paid = next_commitment.asf_due
       raise('Annual service fee Paid do not match') if asf_paid != asf_subtotal * (100 - next_commitment.consortium_discount) / 100
 
-      result << ["#{next_commitment.year} Invoice Summary:", '']
+      result << ["#{next_commitment.year} Invoice Summary", '']
       result << ['Annual Service Fee', formatted_amount(next_commitment.asf)]
       if show_discount?(next_commitment)
         result << ["Discount (Year #{next_commitment.year_index})",

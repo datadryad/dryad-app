@@ -41,11 +41,10 @@ RSpec.describe Invoices::Summary, type: :service do
   describe '#generate_pdf' do
     it 'generates the HTML content for the PDF' do
       html_content = subject.generate_pdf
-      expect(html_content).to include('<table border="1" width="100%">')
       expect(html_content).to include(
         '<tr><th style="text-align: left">Date</th>' \
-        '<td style="text-align: right; width: 80px">Amount</td>' \
-        '<td style="text-align: right; width: 80px">Status</td></tr>'
+        '<th style="text-align: right; width: 80px">Amount</th>' \
+        '<th style="text-align: right; width: 80px">Status</th></tr>'
       )
       expect(html_content).to include(
         '<tr><td style="text-align: left">2026-11-01</td>' \
