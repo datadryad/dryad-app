@@ -97,7 +97,8 @@ module StashEngine
       row << dataset.editor_name if @fields.include?('editor')
       if @fields.include?('dpc')
         row << "#{dataset.identifier.display_payer[:name].presence || 'Submitter'}#{
-          ' (expected)' if dataset.identifier.dpc_payment.nil? || (dataset.identifier.payer != dataset.identifier.recorded_payer)}"
+          ' (expected)' if dataset.identifier.dpc_payment.nil? ||
+          (!dataset.published? && dataset.identifier.payer != dataset.identifier.recorded_payer)}"
       end
       row << dataset.last_curation_activity.updated_at if @fields.include?('updated_at')
       row << dataset.identifier.created_at if @fields.include?('created_at')
