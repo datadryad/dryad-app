@@ -1,5 +1,8 @@
 - @page_title = "Download reports"
 - top_count = 20
+css:
+  .flex {display: flex; align-items: baseline; row-gap: 1ch; column-gap: 6ch; flex-wrap: wrap;}
+
 nav.section-nav aria-label="Account navigation"
   span Fighting bots
   ul.c-header__nav-group
@@ -7,14 +10,15 @@ nav.section-nav aria-label="Account navigation"
       = link_to 'Blocked IPs', blocked_ips_path
     li.c-second__nav-item
       = link_to 'Download reports', download_reports_path, {'aria-current' => 'page'}
-div
-  div style="margin-top: 20px"
-    h3 style="float: left; margin-top: 0" = @page_title
-    div style="float: right"
-      label Select date
-      input.c-input__text id='date_selector' type='date' value="#{@date}"
-  div  style="clear: both"
+.flex style="margin-top: 2rem;"
+  h1 = @page_title
+  .o-admin-form-pair
+    label for="date_selector" Select date
+    input.c-input__text id='date_selector' type='date' value="#{@date}"
+
+.flex
   table
+    caption.header Counts
     tr
       td Total downloads
       td = @downloads.count
@@ -22,7 +26,7 @@ div
       td Distinct users
       td = @downloads.select(:user_id).distinct.count
     tr
-      td Unauthenticated users downloads
+      td Unauthenticated users
       td = @downloads.where.not(user_id: nil).select(:user_id).distinct.count
     tr
       td Distinct files
@@ -31,8 +35,16 @@ div
       td Distinct resources
       td = @downloads.where(file_id: nil).select(:resource_id).distinct.count
 
-  h3 Top users downloading
+  div
+    |Jump to:
+    ul.o-list
+      li: a href="#top-downloaders" Top downloaders
+      li: a href="#top-downloads" Top downloads
+
+h2#top-downloaders Top downloaders
+div.flex
   table
+    caption.header Top users downloading
     tr
       th User
       th Distinct IPs
@@ -44,8 +56,8 @@ div
         td = @downloads.where(user_id: user_id).group(:ip).order(count_all: :desc).count.count
         td = count
 
-  h3 Top IP addresses
   table
+    caption.header Top IP addresses
     tr
       th IP
       th Distinct User
@@ -57,8 +69,10 @@ div
         td = users
         td = count
 
-  h3 Top files downloaded
+h2#top-downloads Top downloads
+div.flex
   table
+    caption.header Top downloaded files
     tr
       th ID
       th Identifier
@@ -74,8 +88,8 @@ div
         td style="text-align: right;" = filesize file&.upload_file_size
         td = count
 
-  h3 Top resources downloaded
   table
+    caption.header Top downloaded resources
     tr
       th ID
       th Identifier
