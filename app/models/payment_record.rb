@@ -78,6 +78,9 @@ class PaymentRecord < ApplicationRecord
       text = str.upcase_first
     else
       case payer.class.to_s
+      when 'StashEngine::Funder'
+        url = Rails.application.routes.url_helpers.partner_dashboard_path(id: payer.id, type: 'funder')
+        text = payer.name
       when 'StashEngine::Journal'
         url = Rails.application.routes.url_helpers.journals_path(id: payer.id)
         text = payer.title
