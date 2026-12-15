@@ -17,16 +17,16 @@ h1 id="dialog-title" Create new contract(s)
   .input-line
     .input-stack
       label.input-label [for=:asf_prepaid] Prepayment:
-      = f.number_field :asf_prepaid, value: params[:asf_prepaid], class: 'c-input__text'
+      = f.text_field :asf_prepaid, value: params[:asf_prepaid], class: 'c-input__text currency-input currency-input'
       span#asf_prepaid-ex $USD, used for ASF, DPC, LDF
     .input-stack
       label.input-label [for=:prepayment_carryover] Prepayment carryover:
-      = f.number_field :prepayment_carryover, value: params[:prepayment_carryover], class: 'c-input__text'
+      = f.text_field :prepayment_carryover, value: params[:prepayment_carryover], class: 'c-input__text currency-input'
       span#prepayment_carryover-ex $USD, from prior contract
   .input-line
     .input-stack
       label.input-label [for=:asf] Annual Service Fee:
-      = f.number_field :asf, value: params[:asf], class: 'c-input__text', 'aria-describedby': 'asf-ex'
+      = f.text_field :asf, value: params[:asf], class: 'c-input__text currency-input', 'aria-describedby': 'asf-ex'
       span#asf-ex $USD, applied per year
     .input-stack
       label.input-label [for=:consortium_discount] Consortium discount:
@@ -39,7 +39,7 @@ h1 id="dialog-title" Create new contract(s)
       span#dpc_tier-ex Estimated publications per year
     .input-stack
       label.input-label [for=:payment_commitment_dpc_commitment_price] Data Publishing Charge commitment:
-      = f.number_field :dpc_commitment_price, class: 'c-input__text', readonly: params[:dpc_tier] != CUSTOM_ESTIMATED_DATASETS_TIER[:tier], id: 'payment_commitment_dpc_commitment_price', 'aria-describedby': 'dpc_commitment_price-ex'
+      = f.text_field :dpc_commitment_price, class: 'c-input__text currency-input', readonly: params[:dpc_tier] != CUSTOM_ESTIMATED_DATASETS_TIER[:tier], id: 'payment_commitment_dpc_commitment_price', 'aria-describedby': 'dpc_commitment_price-ex'
       span#dpc_commitment_price-ex $USD, editable for custom tier only
   div style="display: flex; align-items: baseline; gap: 2ch"
     h2 style="margin-bottom: 0;" Large Data Fees
@@ -54,7 +54,7 @@ h1 id="dialog-title" Create new contract(s)
       span#ldf_limit-ex Per dataset LDF max paid by partner
     .input-stack
       label.input-label [for=:payment_commitment_ldf_commitment] Large Data Fee commitment:
-      = f.number_field :ldf_commitment, value: params[:ldf_commitment], class: 'c-input__text', readonly: params[:covers_ldf]!='1', 'aria-describedby': 'ldf_commitment-ex', id: 'payment_commitment_ldf_commitment'
+      = f.text_field :ldf_commitment, value: params[:ldf_commitment], class: 'c-input__text currency-input', readonly: params[:covers_ldf]!='1', 'aria-describedby': 'ldf_commitment-ex', id: 'payment_commitment_ldf_commitment'
       span#ldf_commitment-ex $USD, max LDF paid by partner per year
 
   .c-modal__buttons-right
