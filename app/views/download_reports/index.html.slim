@@ -48,7 +48,7 @@ div.flex
     tr
       th User
       th Distinct IPs
-      td Downloads
+      th Downloads
     - @downloads.where.not(user_id: nil).group(:user_id).order(count_all: :desc).limit(top_count).count.each do |user_id, count|
       - name = StashEngine::User.find_by(id: user_id)&.name
       tr
@@ -61,7 +61,7 @@ div.flex
     tr
       th IP
       th Distinct User
-      td Downloads
+      th Downloads
     - @downloads.group(:ip).order(count_all: :desc).limit(top_count).count.each do |ip, count|
       - users = @downloads.where(ip: ip).group(:user_id).order(count_all: :desc).count.count
       tr
@@ -78,7 +78,7 @@ div.flex
       th Identifier
       th Resource Version
       th File size
-      td Downloads
+      th Downloads
     - @downloads.where.not(file_id: nil).group(:file_id).order(count_all: :desc).limit(top_count).count.each do |file_id, count|
       - file = StashEngine::DataFile.find_by(id: file_id)
       tr
@@ -95,7 +95,7 @@ div.flex
       th Identifier
       th Version
       th Files size
-      td Downloads
+      th Downloads
     - @downloads.where(file_id: nil).group(:resource_id).order(count_all: :desc).limit(top_count).count.each do |resource_id, count|
       - resource = StashEngine::Resource.find_by(id: resource_id)
       tr
