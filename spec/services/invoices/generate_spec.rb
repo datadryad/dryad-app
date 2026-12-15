@@ -50,7 +50,7 @@ describe Invoices::Generate, type: :service do
     before do
       allow(Invoices::Calculations).to receive(:new).with(commitment, sponsor, year, update_carryovers: false).and_return(calculations)
       allow(Invoices::Summary).to receive(:new).with(invoice_data).and_return(summary)
-      allow(service).to receive(:generate_identifiers_list).with(summary_html, draft: false).and_return(pdf)
+      allow(service).to receive(:generate_identifiers_list).with(summary_html, nil, draft: false).and_return(pdf)
     end
 
     it 'generates and writes the invoice PDF to S3' do
@@ -84,7 +84,7 @@ describe Invoices::Generate, type: :service do
     before do
       allow(Invoices::Calculations).to receive(:new).with(commitment, sponsor, year, update_carryovers: false).and_return(calculations)
       allow(Invoices::Summary).to receive(:new).with(invoice_data).and_return(summary)
-      allow(service).to receive(:generate_identifiers_list).with(summary_html, draft: false).and_return(pdf)
+      allow(service).to receive(:generate_identifiers_list).with(summary_html, nil, draft: false).and_return(pdf)
     end
 
     it 'returns the pdf and the invoice total' do
@@ -111,10 +111,11 @@ describe Invoices::Generate, type: :service do
     end
 
     it 'renders the PDF template and returns Grover PDF output' do
-      expect(service.send(:generate_identifiers_list, summary_html)).to eq(pdf)
+      expect(service.send(:generate_identifiers_list, summary_html, nil)).to eq(pdf)
       expect(context.instance_variable_get(:@sponsor)).to eq(sponsor)
       expect(context.instance_variable_get(:@identifiers)).to eq([])
       expect(context.instance_variable_get(:@calculations)).to eq(summary_html)
+      expect(context.instance_variable_get(:@dpc_subtotal)).to eq(nil)
     end
 
     context 'when the sponsor is blank' do
@@ -124,7 +125,7 @@ describe Invoices::Generate, type: :service do
 
       it 'returns nil without reading or rendering the template' do
         expect(File).not_to receive(:read)
-        expect(service.send(:generate_identifiers_list, summary_html)).to be_nil
+        expect(service.send(:generate_identifiers_list, summary_html, nil)).to be_nil
       end
     end
   end

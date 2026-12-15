@@ -6,7 +6,8 @@ module StashApi
     before_action :force_json_content_type, except: :download
     before_action -> { require_stash_identifier(doi: params[:dataset_id]) }, only: [:index]
     before_action -> { require_resource_id(resource_id: params[:id]) }, only: %i[show download]
-    before_action :optional_api_user
+    before_action :require_api_user, only: :download
+    before_action :optional_api_user, except: :download
     before_action -> { require_viewable_resource(resource_id: params[:id]) }, only: :show
     before_action :set_download_service
 

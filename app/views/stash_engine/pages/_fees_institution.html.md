@@ -55,6 +55,8 @@ The DPC is based on the variable costs of curating, publishing, and preserving o
 </div>
 </div>
 
+Partners can indicate a maximum data publication volume. If partners do not indicate sponsorship should halt, Dryad will publish additional datasets up to 10% of the maximum volume indicated. Additional data is billed at $125 per dataset.
+
 Datasets larger than 10GB are billed individually as follows. Institutional partners may opt to cover large data fees or assign them to the author.
 
 <div style="text-align: center;">

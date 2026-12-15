@@ -25,3 +25,5 @@
           i class="fas fa-pencil" aria-hidden="true"
     div#integration-settings
       = render partial: 'integration'
+    h2 Journal admins
+    = render partial: '/stash_engine/shared/admin_list', locals: {partner: @journal}

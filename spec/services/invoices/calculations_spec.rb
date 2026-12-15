@@ -124,7 +124,7 @@ RSpec.describe Invoices::Calculations, type: :service do
 
       it 'adds the current year invoice summary' do
         rows, = result
-        expect(rows).to include(['2026 Invoice Summary:', ''])
+        expect(rows).to include(['2026 Invoice Summary', ''])
         expect(rows).to include(['Annual Service Fee', '$20,000'])
         expect(rows).to include(['Discount (Year 1)', '-$10,000'])
         expect(rows).to include(['Annual Service Fee Subtotal', '$10,000'])
@@ -141,19 +141,19 @@ RSpec.describe Invoices::Calculations, type: :service do
 
       it 'adds the dpc year usage' do
         rows, = result
-        expect(rows).to include(['2026 Usage Summary:', ''])
+        expect(rows).to include(['2026 Usage Summary', ''])
         expect(find_row(rows, 'Total DPC Available to use in 2026')).to eq(['Total DPC Available to use in 2026', 15])
         expect(find_row(rows, 'DPC Commitment Paid in 2026')).to eq(['DPC Commitment Paid in 2026', 15])
         expect(find_row(rows, 'DPC Carryover from Previous Year')).to eq(['DPC Carryover from Previous Year', 0])
         expect(find_row(rows, 'Total DPC Consumed in 2026')).to eq(['Total DPC Consumed in 2026', 10])
         expect(find_row(rows,
-                        'Total DPC Remaining for Carryover to 2027 (Overage)')).to eq(['Total DPC Remaining for Carryover to 2027 (Overage)', 5])
+                        'Total DPC Remaining for Carryover to 2027')).to eq(['Total DPC Remaining for Carryover to 2027', 5])
         expect(find_row(rows, 'DPC Charge (only applies for overage)')).to eq(['DPC Charge (only applies for overage)', '$0'])
       end
 
       it 'adds the ldf year usage' do
         rows, = result
-        expect(find_row(rows, 'Large Data Available to use in 2026')).to eq(['Large Data Available to use in 2026', '$5,180'])
+        expect(find_row(rows, 'Large Data available to use in 2026')).to eq(['Large Data available to use in 2026', '$5,180'])
         expect(find_row(rows, 'Large Data Commitment in 2026')).to eq(['Large Data Commitment in 2026', '$5,180'])
         expect(find_row(rows, 'Large Data Carryover from Previous Year')).to eq(['Large Data Carryover from Previous Year', '$0'])
         expect(find_row(rows, 'Total Large Data Consumed')).to eq(['Total Large Data Consumed', '$1,000'])
@@ -163,10 +163,10 @@ RSpec.describe Invoices::Calculations, type: :service do
 
       it 'adds the next year invoice summary' do
         rows, = result
-        expect(rows).to include(['2027 Invoice Summary:', ''])
+        expect(rows).to include(['2027 Invoice Summary', ''])
         expect(rows).to include(['Annual Service Fee Due', '$12,750'])
         expect(rows).to include(['2027 Data Publishing Charge (# of datasets)', 15])
-        expect(rows).to include(['2026 Data Publishing Charge Carryover Credit (Due)', 5])
+        expect(rows).to include(['2026 Data Publishing Charge Carryover Credit', 5])
         expect(rows).to include(['Total Data Publishing Charge Available in 2027', 20])
         expect(rows).to include(['Data Publishing Charge - Amount due', '$1,650'])
         expect(rows).to include(['2027 Large Data Fee - Invoice Amount', '$5,180'])
@@ -191,7 +191,7 @@ RSpec.describe Invoices::Calculations, type: :service do
 
       it 'charges the overage and adds it to the next invoice' do
         rows, total = service.generate
-        expect(find_row(rows, 'Total DPC Additional amount due for 2027 (Overage)')).to eq(['Total DPC Additional amount due for 2027 (Overage)', -5])
+        expect(find_row(rows, 'Total DPC Additional amount due for 2027')).to eq(['Total DPC Additional amount due for 2027', -5])
         expect(find_row(rows, 'DPC Charge (only applies for overage)')).to eq(['DPC Charge (only applies for overage)', '-$625'])
         expect(total).to eq(15_330)
       end
@@ -202,7 +202,7 @@ RSpec.describe Invoices::Calculations, type: :service do
 
       it 'omits the dpc usage and next year dpc rows' do
         rows, = service.generate
-        expect(rows).not_to include(['2026 Usage Summary:', ''])
+        expect(rows).not_to include(['2026 Usage Summary', ''])
         expect(rows).not_to include(['2027 Data Publishing Charge (# of datasets)', 15])
       end
     end
@@ -212,7 +212,7 @@ RSpec.describe Invoices::Calculations, type: :service do
 
       it 'omits the ldf usage and next year ldf rows' do
         rows, = service.generate
-        expect(rows).not_to include(['Large Data Available to use in 2026', '$5,180'])
+        expect(rows).not_to include(['Large Data available to use in 2026', '$5,180'])
         expect(rows).not_to include(['2027 Large Data Fee - Invoice Amount', '$5,180'])
       end
     end
@@ -224,7 +224,7 @@ RSpec.describe Invoices::Calculations, type: :service do
 
       it 'omits the next year summary and invoice totals' do
         rows, = service.generate
-        expect(rows).not_to include(['2027 Invoice Summary:', ''])
+        expect(rows).not_to include(['2027 Invoice Summary', ''])
         expect(rows).not_to include(['2027 Amount Due', '$19,580'])
       end
     end
@@ -236,9 +236,9 @@ RSpec.describe Invoices::Calculations, type: :service do
         it 'has correct calculation values' do
           rows, = service.generate
 
-          expect(find_row(rows, 'Total DPC Additional amount due for 2027 (Overage)')).to be_nil
+          expect(find_row(rows, 'Total DPC Additional amount due for 2027')).to be_nil
           expect(rows).to include(['Total DPC Consumed in 2026', 10])
-          expect(rows).to include(['Total DPC Remaining for Carryover to 2027 (Overage)', 5])
+          expect(rows).to include(['Total DPC Remaining for Carryover to 2027', 5])
           expect(rows).to include(['DPC Charge (only applies for overage)', '$0'])
 
           expect(rows).to include(['2027 Amount Due', '$19,580'])
@@ -260,9 +260,9 @@ RSpec.describe Invoices::Calculations, type: :service do
             expect(rows).to include(['Beginning of Year Prepaid Balance', '$58,740'])
             expect(rows).to include(['Prepaid Balance After Invoice', '$43,410'])
 
-            expect(find_row(rows, 'Total DPC Remaining for Carryover to 2027 (Overage)')).to be_nil
+            expect(find_row(rows, 'Total DPC Remaining for Carryover to 2027')).to be_nil
             expect(rows).to include(['Total DPC Consumed in 2026', 30])
-            expect(rows).to include(['Total DPC Additional amount due for 2027 (Overage)', -15])
+            expect(rows).to include(['Total DPC Additional amount due for 2027', -15])
             expect(rows).to include(['DPC Charge (only applies for overage)', '-$1,875'])
 
             expect(rows).to include(['2027 Amount Due', '$19,580'])
@@ -286,9 +286,9 @@ RSpec.describe Invoices::Calculations, type: :service do
             expect(rows).to include(['Beginning of Year Prepaid Balance', '$10,000'])
             expect(rows).to include(['Prepaid Balance After Invoice', '$0'])
 
-            expect(find_row(rows, 'Total DPC Remaining for Carryover to 2027 (Overage)')).to be_nil
+            expect(find_row(rows, 'Total DPC Remaining for Carryover to 2027')).to be_nil
             expect(rows).to include(['Total DPC Consumed in 2026', 30])
-            expect(rows).to include(['Total DPC Additional amount due for 2027 (Overage)', -15])
+            expect(rows).to include(['Total DPC Additional amount due for 2027', -15])
             expect(rows).to include(['DPC Charge (only applies for overage)', '-$1,875'])
 
             expect(rows).to include(['2027 Amount Due', '$19,580'])
@@ -312,9 +312,9 @@ RSpec.describe Invoices::Calculations, type: :service do
             expect(rows).to include(['Beginning of Year Prepaid Balance', '$20,000'])
             expect(rows).to include(['Prepaid Balance After Invoice', '$4,670'])
 
-            expect(find_row(rows, 'Total DPC Remaining for Carryover to 2027 (Overage)')).to be_nil
+            expect(find_row(rows, 'Total DPC Remaining for Carryover to 2027')).to be_nil
             expect(rows).to include(['Total DPC Consumed in 2026', 30])
-            expect(rows).to include(['Total DPC Additional amount due for 2027 (Overage)', -15])
+            expect(rows).to include(['Total DPC Additional amount due for 2027', -15])
             expect(rows).to include(['DPC Charge (only applies for overage)', '-$1,875'])
 
             expect(rows).to include(['2027 Amount Due', '$19,580'])
@@ -325,6 +325,84 @@ RSpec.describe Invoices::Calculations, type: :service do
             expect(rows).to include(['Prepayment Remaining for 2028', '$0'])
           end
 
+        end
+      end
+
+      context 'when the partner sponsors unlimited LDF' do
+        context 'when it is unlimited this year' do
+          let!(:commitment) do
+            create(:payment_commitment,
+                   sponsor: sponsor, year: year, year_index: 1, batch: 'Batch1',
+                   asf: 20_000, asf_prepaid: 58_740, asf_due: 8_500,
+                   period_discount: 50, consortium_discount: 15,
+                   dpc_tier: 2, dpc_commitment: 15, dpc_commitment_price: 1_650, dpc_carryover: 0,
+                   covers_ldf: covers_ldf, ldf_commitment: 0, ldf_carryover: 0)
+          end
+
+          it 'has correct calculation values' do
+            rows, = service.generate
+
+            expect(rows).to include(['Large Data available to use in 2026', 'Unlimited'])
+            expect(rows).to include(['Large Data Commitment in 2026', 'Unlimited'])
+            expect(rows).to include(['Total Large Data Remaining for Carryover to 2027', '$0'])
+          end
+        end
+
+        context 'when it is unlimited next year' do
+          let!(:next_year_commitment) do
+            create(:payment_commitment,
+                   sponsor: sponsor, year: year + 1, year_index: 2, batch: 'Batch1',
+                   asf: 20_000, asf_prepaid: 0, asf_due: 12_750,
+                   period_discount: 25, consortium_discount: 15,
+                   dpc_tier: 2, dpc_commitment: 15, dpc_commitment_price: 1_650, dpc_carryover: 0,
+                   covers_ldf: covers_ldf, ldf_commitment: 0, ldf_carryover: 0)
+          end
+          it 'has correct calculation values' do
+            rows, = service.generate
+
+            expect(rows).to include(['2027 Large Data Fee - Invoice Amount', 'Unlimited'])
+            expect(rows).to include(['2026 Large Data Fee - Carryover Credit (Due)', 'N/A'])
+            expect(rows).to include(['Large Data Fee Available in 2027', 'Unlimited'])
+          end
+        end
+      end
+
+      context 'when the partner has no period discount' do
+        let!(:commitment) do
+          create(:payment_commitment,
+                 sponsor: sponsor, year: year, year_index: 1, batch: 'Batch1',
+                 asf: 20_000, asf_prepaid: 58_740, asf_due: 18_000,
+                 period_discount: 0, consortium_discount: 10,
+                 dpc_tier: 2, dpc_commitment: 15, dpc_commitment_price: 1_650, dpc_carryover: 0,
+                 covers_ldf: covers_ldf, ldf_commitment: 0, ldf_carryover: 0)
+        end
+
+        it 'hides discount rows' do
+          rows, = service.generate
+          labels = rows.map { |a| a[0] }
+
+          expect(labels).not_to include(['Discount - 1 year', '$0'])
+          expect(labels).not_to include(['Discount (Year 1)', '$0'])
+          expect(labels).not_to include(['Discount (Year 2)', '$0'])
+        end
+      end
+
+      context 'when the partner has no consortium discount' do
+        let!(:commitment) do
+          create(:payment_commitment,
+                 sponsor: sponsor, year: year, year_index: 1, batch: 'Batch1',
+                 asf: 20_000, asf_prepaid: 58_740, asf_due: 10_000,
+                 period_discount: 50, consortium_discount: 0,
+                 dpc_tier: 2, dpc_commitment: 15, dpc_commitment_price: 1_650, dpc_carryover: 0,
+                 covers_ldf: covers_ldf, ldf_commitment: 0, ldf_carryover: 0)
+        end
+
+        it 'hides consortium discount rows' do
+          rows, = service.generate
+          labels = rows.map { |a| a[0] }
+
+          expect(labels).not_to include(['Discount - Consortium'])
+          expect(labels).not_to include(['Discount (Consortium)'])
         end
       end
     end

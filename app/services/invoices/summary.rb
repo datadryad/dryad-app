@@ -35,7 +35,7 @@ module Invoices
           end
           @html += '<br />'
         else
-          @html += '<table border="1" width="100%"><thead>' unless table_opened
+          @html += '<table><thead>' unless table_opened
           add_row_to_table(row, as_header: !table_opened)
           table_opened = true
         end
@@ -48,14 +48,14 @@ module Invoices
     def add_row_to_table(row, as_header: false)
       @html += '<tr>'
       @html += cell(row.first, th: as_header, no_width: true)
-      @html += row[1..].map { |item| cell(item) }.join
+      @html += row[1..].map { |item| cell(item, th: as_header) }.join
       @html += '</tr>'
     end
 
     def cell(value, th: false, no_width: false)
       tag = th ? :th : :td
       style = no_width ? 'text-align: left' : 'text-align: right; width: 80px'
-      ActionController::Base.helpers.content_tag tag, value, style: style
+      ActionController::Base.helpers.content_tag tag, value.to_s.html_safe, style: style
     end
   end
 end
