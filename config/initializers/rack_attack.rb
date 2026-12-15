@@ -116,15 +116,20 @@ end
 # File download throttling
 # We don't want a user to simply download everything in Dryad. That costs us too much in bandwidth charges!
 Rack::Attack.throttle('downloads_file_by_subnet', limit: APP_CONFIG[:rate_limit][:file_downloads_by_subnet_per_hour], period: 1.hour) do |req|
-  next unless start_w_wo_stash?(req.path, '/downloads')
+  next unless req.get?
 
-  "_#{req.ip.to_s.split('.').first(2).join('.')}"
+  if start_w_wo_stash?(req.path, '/downloads') || req.path.match(/api.*(version|dataset|file).*download/)
+    "_#{req.ip.to_s.split('.').first(2).join('.')}"
+  end
 end
 
 Rack::Attack.throttle('downloads_same_file_per_ip', limit: APP_CONFIG[:rate_limit][:file_downloads_same_id_per_ip_per_hour], period: 1.hour) do |req|
-  if req.get? && req.path =~ %r{\A/downloads/file_stream/([^/]+)}
-    file_id = Regexp.last_match(1)
-    "#{req.ip}_#{file_id}"
+  next unless req.get?
+
+  if (match = req.path.match(%r{\A/downloads/file_stream/([^/]+)}))
+    "#{req.ip}_#{match[1]}"
+  elsif (match = req.path.match(%r{\A/api/v2/files/([^/]+)/download}))
+    "#{req.ip}_#{match[1]}"
   end
 end
 
@@ -152,9 +157,12 @@ Rack::Attack.throttle('downloads_zip_by_subnet', limit: APP_CONFIG[:rate_limit][
 end
 
 Rack::Attack.throttle('downloads_same_zip_per_ip', limit: APP_CONFIG[:rate_limit][:zip_downloads_same_id_per_ip_per_hour], period: 1.hour) do |req|
-  if req.get? && req.path =~ %r{\A/downloads/(?:zip_assembly_info|download_resource)/([^/]+)}
-    res_id = Regexp.last_match(1)
-    "#{req.ip}_#{res_id}"
+  next unless req.get?
+
+  if (match = req.path.match(%r{\A/downloads/(?:zip_assembly_info|download_resource)/([^/]+)}))
+    "#{req.ip}_#{match[1]}"
+  elsif (match = req.path.match(%r{\A/api/v2/(?:versions|datasets)/([^/]+)/download}))
+    "#{req.ip}_#{match[1]}"
   end
 end
 
