@@ -21,6 +21,13 @@ table {
     caption-side: bottom;
     padding: $spacing-base;
     font-style: italic;
+
+    &.header {
+      caption-side: top;
+      font-style: normal;
+      font-weight: bold;
+      font-size: 1.1em;
+    }
   }
 }
 

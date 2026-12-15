@@ -14,4 +14,8 @@
 #  user_id     :integer
 #
 class Download < ApplicationRecord
+
+  belongs_to :user, optional: true
+  belongs_to :resource, optional: true
+  belongs_to :file, optional: true
 end

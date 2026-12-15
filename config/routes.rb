@@ -389,6 +389,7 @@ Rails.application.routes.draw do
       put :unblock
     end
   end
+  resources :download_reports, only: [:index]
 
   ########################## StashDatacite support ######################################
 
