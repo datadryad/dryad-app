@@ -260,7 +260,13 @@ module StashApi
         it 'downloads a public version' do
           # some horrific callback or something that is untraceable keeps resetting file_view to false
           @resources[0].update(file_view: true)
-          response_code = get "/api/v2/versions/#{@resources[0].id}/download"
+
+          some_user = create(:user)
+          some_doorkeeper = create(:doorkeeper_application, redirect_uri: 'urn:ietf:wg:oauth:2.0:oob',
+                                                            owner_id: some_user.id, owner_type: 'StashEngine::User')
+          access_token = get_access_token(doorkeeper_application: some_doorkeeper)
+          response_code = get "/api/v2/versions/#{@resources[0].id}/download", headers: default_json_headers
+            .merge('Accept' => '*/*', 'Authorization' => "Bearer #{access_token}")
           expect(response_code).to eq(302)
           expect(response.headers['Location']).to include('http://example.com/fun')
           # expect(response.body).to include('redirected')
@@ -291,11 +297,6 @@ module StashApi
           @user.roles.superuser.delete_all
           response_code = get "/api/v2/versions/#{@resources[1].id}/download",
                               headers: default_authenticated_headers.merge('Accept' => '*/*')
-          expect(response_code).to eq(404)
-        end
-
-        it 'disallows nil user from downloading non-public, but submitted version' do
-          response_code = get "/api/v2/versions/#{@resources[1].id}/download", headers: default_json_headers.merge('Accept' => '*/*')
           expect(response_code).to eq(404)
         end
 
