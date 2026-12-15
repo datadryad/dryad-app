@@ -90,7 +90,7 @@
   <% if @fields.include?('dpc') %>
     <td>
       <%= dataset.identifier.display_payer[:name].presence || 'Submitter' %>
-      <% if dataset.identifier.dpc_payment.nil? || (!dataset.published? && dataset.identifier.payer != dataset.identifier.recorded_payer) %>
+      <% if dataset.identifier.dpc_payment.nil? || (!dataset.identifier.published? && dataset.identifier.payer != dataset.identifier.recorded_payer) %>
         <em>(expected)</em>
       <% end %>
       <% if dataset.identifier.receipts.present? && policy(dataset.identifier.receipts.last).show? %>
