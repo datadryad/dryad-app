@@ -147,14 +147,21 @@ module Invoices
     end
 
     def add_ldf_year_usage
-      total = @commitment.ldf_commitment.to_f + @commitment.ldf_carryover.to_f
-      @ldf_for_next_year = total - consumed_ldf
+      if @covers_ldf && @commitment.ldf_commitment.to_i.zero?
+        @ldf_for_next_year = 0
+        result << ["Large Data Available to use in #{year}", 'Unlimited']
+        result << ["Large Data Commitment in #{year}", 'Unlimited']
+      else
+        total = @commitment.ldf_commitment.to_f + @commitment.ldf_carryover.to_f
+        @ldf_for_next_year = total - consumed_ldf
 
-      result << ["Large Data Available to use in #{year}", formatted_amount(total)]
-      result << ["Large Data Commitment in #{year}", formatted_amount(@commitment.ldf_commitment)]
+        result << ["Large Data Available to use in #{year}", formatted_amount(total)]
+        result << ["Large Data Commitment in #{year}", formatted_amount(@commitment.ldf_commitment)]
+      end
       result << ['Large Data Carryover from Previous Year', formatted_amount(@commitment.ldf_carryover.to_f)]
       result << ['Total Large Data Consumed', formatted_amount(consumed_ldf)]
       result << ["Total Large Data Remaining for Carryover to #{year + 1}", formatted_amount(@ldf_for_next_year)]
+
       add_separator
     end
 
@@ -195,7 +202,19 @@ module Invoices
         result << ['Data Publishing Charge - Amount due', formatted_amount(next_commitment.dpc_commitment_price)]
         add_separator
       end
+      next_year_ldf
+    end
+
+    def next_year_ldf
       return unless @covers_ldf
+
+      if next_commitment.covers_ldf? && next_commitment.ldf_commitment.to_i.zero?
+        result << ["#{next_commitment.year} Large Data Fee - Invoice Amount", 'Unlimited']
+        result << ["#{year} Large Data Fee - Carryover Credit (Due)", formatted_amount(@ldf_for_next_year)]
+        result << ["Large Data Fee Available in #{next_commitment.year}", 'Unlimited']
+        add_separator
+        return
+      end
 
       result << ["#{next_commitment.year} Large Data Fee - Invoice Amount", formatted_amount(next_commitment.ldf_commitment)]
       result << ["#{year} Large Data Fee - Carryover Credit (Due)", formatted_amount(@ldf_for_next_year)]

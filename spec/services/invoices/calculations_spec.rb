@@ -327,6 +327,44 @@ RSpec.describe Invoices::Calculations, type: :service do
 
         end
       end
+
+      context 'when the partner sponsors unlimited LDF' do
+        context 'when it is unlimited this year' do
+          let!(:commitment) do
+            create(:payment_commitment,
+                   sponsor: sponsor, year: year, year_index: 1, batch: 'Batch1',
+                   asf: 20_000, asf_prepaid: 58_740, asf_due: 8_500,
+                   period_discount: 50, consortium_discount: 15,
+                   dpc_tier: 2, dpc_commitment: 15, dpc_commitment_price: 1_650, dpc_carryover: 0,
+                   covers_ldf: covers_ldf, ldf_commitment: 0, ldf_carryover: 0)
+          end
+
+          it 'has correct calculation values' do
+            rows, = service.generate
+
+            expect(rows).to include(['Large Data Available to use in 2026', 'Unlimited'])
+            expect(rows).to include(['Large Data Commitment in 2026', 'Unlimited'])
+            expect(rows).to include(['Total Large Data Remaining for Carryover to 2027', '$0'])
+          end
+        end
+
+        context 'when it is unlimited next year' do
+          let!(:next_year_commitment) do
+            create(:payment_commitment,
+                   sponsor: sponsor, year: year + 1, year_index: 2, batch: 'Batch1',
+                   asf: 20_000, asf_prepaid: 0, asf_due: 12_750,
+                   period_discount: 25, consortium_discount: 15,
+                   dpc_tier: 2, dpc_commitment: 15, dpc_commitment_price: 1_650, dpc_carryover: 0,
+                   covers_ldf: covers_ldf, ldf_commitment: 0, ldf_carryover: 0)
+          end
+          it 'has correct calculation values' do
+            rows, = service.generate
+
+            expect(rows).to include(['2027 Large Data Fee - Invoice Amount', 'Unlimited'])
+            expect(rows).to include(['Large Data Fee Available in 2027', 'Unlimited'])
+          end
+        end
+      end
     end
 
     context 'update_carryovers flag' do
