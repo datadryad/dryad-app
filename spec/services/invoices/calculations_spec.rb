@@ -124,7 +124,7 @@ RSpec.describe Invoices::Calculations, type: :service do
 
       it 'adds the current year invoice summary' do
         rows, = result
-        expect(rows).to include(['2026 Invoice Summary:', ''])
+        expect(rows).to include(['2026 Invoice Summary', ''])
         expect(rows).to include(['Annual Service Fee', '$20,000'])
         expect(rows).to include(['Discount (Year 1)', '-$10,000'])
         expect(rows).to include(['Annual Service Fee Subtotal', '$10,000'])
@@ -141,7 +141,7 @@ RSpec.describe Invoices::Calculations, type: :service do
 
       it 'adds the dpc year usage' do
         rows, = result
-        expect(rows).to include(['2026 Usage Summary:', ''])
+        expect(rows).to include(['2026 Usage Summary', ''])
         expect(find_row(rows, 'Total DPC Available to use in 2026')).to eq(['Total DPC Available to use in 2026', 15])
         expect(find_row(rows, 'DPC Commitment Paid in 2026')).to eq(['DPC Commitment Paid in 2026', 15])
         expect(find_row(rows, 'DPC Carryover from Previous Year')).to eq(['DPC Carryover from Previous Year', 0])
@@ -153,7 +153,7 @@ RSpec.describe Invoices::Calculations, type: :service do
 
       it 'adds the ldf year usage' do
         rows, = result
-        expect(find_row(rows, 'Large Data Available to use in 2026')).to eq(['Large Data Available to use in 2026', '$5,180'])
+        expect(find_row(rows, 'Large Data available to use in 2026')).to eq(['Large Data available to use in 2026', '$5,180'])
         expect(find_row(rows, 'Large Data Commitment in 2026')).to eq(['Large Data Commitment in 2026', '$5,180'])
         expect(find_row(rows, 'Large Data Carryover from Previous Year')).to eq(['Large Data Carryover from Previous Year', '$0'])
         expect(find_row(rows, 'Total Large Data Consumed')).to eq(['Total Large Data Consumed', '$1,000'])
@@ -163,7 +163,7 @@ RSpec.describe Invoices::Calculations, type: :service do
 
       it 'adds the next year invoice summary' do
         rows, = result
-        expect(rows).to include(['2027 Invoice Summary:', ''])
+        expect(rows).to include(['2027 Invoice Summary', ''])
         expect(rows).to include(['Annual Service Fee Due', '$12,750'])
         expect(rows).to include(['2027 Data Publishing Charge (# of datasets)', 15])
         expect(rows).to include(['2026 Data Publishing Charge Carryover Credit', 5])
@@ -202,7 +202,7 @@ RSpec.describe Invoices::Calculations, type: :service do
 
       it 'omits the dpc usage and next year dpc rows' do
         rows, = service.generate
-        expect(rows).not_to include(['2026 Usage Summary:', ''])
+        expect(rows).not_to include(['2026 Usage Summary', ''])
         expect(rows).not_to include(['2027 Data Publishing Charge (# of datasets)', 15])
       end
     end
@@ -212,7 +212,7 @@ RSpec.describe Invoices::Calculations, type: :service do
 
       it 'omits the ldf usage and next year ldf rows' do
         rows, = service.generate
-        expect(rows).not_to include(['Large Data Available to use in 2026', '$5,180'])
+        expect(rows).not_to include(['Large Data available to use in 2026', '$5,180'])
         expect(rows).not_to include(['2027 Large Data Fee - Invoice Amount', '$5,180'])
       end
     end
@@ -224,7 +224,7 @@ RSpec.describe Invoices::Calculations, type: :service do
 
       it 'omits the next year summary and invoice totals' do
         rows, = service.generate
-        expect(rows).not_to include(['2027 Invoice Summary:', ''])
+        expect(rows).not_to include(['2027 Invoice Summary', ''])
         expect(rows).not_to include(['2027 Amount Due', '$19,580'])
       end
     end
@@ -342,7 +342,7 @@ RSpec.describe Invoices::Calculations, type: :service do
           it 'has correct calculation values' do
             rows, = service.generate
 
-            expect(rows).to include(['Large Data Available to use in 2026', 'Unlimited'])
+            expect(rows).to include(['Large Data available to use in 2026', 'Unlimited'])
             expect(rows).to include(['Large Data Commitment in 2026', 'Unlimited'])
             expect(rows).to include(['Total Large Data Remaining for Carryover to 2027', '$0'])
           end
