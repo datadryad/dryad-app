@@ -102,7 +102,7 @@ class PaymentCommitmentService
   end
 
   def valid_dpc_tier?(dpc_tier)
-    dpc_tier_info(dpc_tier).present?
+    dpc_tier_info(dpc_tier).present? || CUSTOM_ESTIMATED_DATASETS_TIER[:tier] == dpc_tier.to_i
   end
 
   def dpc_attributes(attrs, for_year)

@@ -109,6 +109,10 @@ module StashEngine
       end
     end
 
+    def name
+      title
+    end
+
     def self.find_by_title(title)
       return unless title.present?
 

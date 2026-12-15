@@ -55,7 +55,7 @@ module Invoices
     def cell(value, th: false, no_width: false)
       tag = th ? :th : :td
       style = no_width ? 'text-align: left' : 'text-align: right; width: 80px'
-      ActionController::Base.helpers.content_tag tag, value, style: style
+      ActionController::Base.helpers.content_tag tag, value.to_s.html_safe, style: style
     end
   end
 end
