@@ -33,7 +33,15 @@ module Invoices
     def invoice_pdf(draft: false)
       invoice_data, invoice_total = Invoices::Calculations.new(commitment, sponsor, year, update_carryovers: @update_carryovers).generate
       summary = Invoices::Summary.new(invoice_data).generate_pdf
-      pdf = generate_identifiers_list(summary, draft: draft)
+
+      # DPC subtotals
+      dpc_subtotal = nil
+      if sponsor.is_a?(StashEngine::JournalOrganization)
+        dpc_data = Invoices::DpcCalculations.new(sponsor, year).generate
+        dpc_subtotal = Invoices::Summary.new(dpc_data).generate_pdf
+      end
+
+      pdf = generate_identifiers_list(summary, dpc_subtotal, draft: draft)
       [pdf, invoice_total]
     end
 
@@ -43,7 +51,7 @@ module Invoices
       sponsor.commitments.find_by(year: year)
     end
 
-    def generate_identifiers_list(summary, draft: false)
+    def generate_identifiers_list(summary, dpc_subtotal, draft: false)
       return if sponsor.blank?
 
       template_path = Rails.root.join('app', 'views', 'payment_details', 'pdf_identifiers.html.erb')
@@ -54,6 +62,7 @@ module Invoices
       context = PdfTemplateContext.new
       context.instance_variable_set(:@draft, draft)
       context.instance_variable_set(:@calculations, summary)
+      context.instance_variable_set(:@dpc_subtotal, dpc_subtotal)
       assign_variables(context)
       rendered_html = erb_template.result(context.instance_eval { binding })
 
@@ -67,6 +76,7 @@ module Invoices
       end
       context.instance_variable_set(:@sponsor, sponsor)
       context.instance_variable_set(:@identifiers, Payments::Sponsor.new(sponsor, year: year).invoice_identifiers)
+      context.instance_variable_set(:@current_year, year)
       context.instance_variable_set(:@year, year + 1)
       context.instance_variable_set(:@sponsor_type, sponsor_type)
     end

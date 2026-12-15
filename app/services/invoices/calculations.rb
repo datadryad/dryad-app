@@ -31,23 +31,18 @@ module Invoices
 
       # contract details
       add_contract_details
-      add_separator
       add_prepayment_summary
-      add_separator
 
       # current year invoice summary
       current_year_invoice_summary
-      add_separator
 
       # next year invoice summary
       next_year_invoice_summary
-      add_separator
 
       # remaining prepayment
       following_year_summary
-
       set_next_year_carryovers
-      pp result
+
       [result, @current_invoice_total]
     end
 
@@ -56,16 +51,10 @@ module Invoices
     def current_year_invoice_summary
       @future_year = year + 1
       add_invoice_summary
-      add_separator
-
-      if @covers_dpc
-        add_dpc_year_usage
-        add_separator
-      end
+      add_dpc_year_usage if @covers_dpc
       return unless @covers_ldf
 
       add_ldf_year_usage
-      add_separator
     end
 
     def next_year_invoice_summary
@@ -73,11 +62,8 @@ module Invoices
 
       @future_year = next_commitment.year + 1
       prepayment_balance
-      add_separator
       next_year_summary
-      add_separator
       invoice_totals
-      add_separator
     end
 
     # rubocop:disable Metrics/AbcSize
@@ -93,6 +79,7 @@ module Invoices
       end
       result << (['Annual Service Fee Due'] + commitment_records.map(&:asf_due).map { |a| formatted_amount(a) })
       result << (['Prepaid (Flexible)'] + commitment_records.map(&:asf_prepaid).map { |a| formatted_amount(a) })
+      add_separator
     end
 
     def add_prepayment_summary
@@ -101,6 +88,7 @@ module Invoices
       result << ['Beginning of Year Prepaid Balance', formatted_amount(current_commitment.asf_prepaid)]
       result << ['Prepay Consumed at Invoiced', formatted_amount([@current_invoice_total, current_commitment.asf_prepaid].min)]
       result << ['Prepaid Balance After Invoice', formatted_amount(@asf_prepaid_for_next_year)]
+      add_separator
     end
 
     def add_invoice_summary
@@ -122,6 +110,7 @@ module Invoices
       result << ['Prepay Carryover Used', formatted_amount([@current_invoice_total, current_commitment.asf_prepaid].min)] if show_prepayment?
       result << ['Total Paid', formatted_amount(@current_invoice_payment)]
       result << ['Prepay Balance Remaining for Future Use', formatted_amount(@asf_prepaid_for_next_year)] if show_prepayment?
+      add_separator
     end
 
     def add_dpc_year_usage
@@ -150,10 +139,11 @@ module Invoices
       result << ['DPC Carryover from Previous Year', current_commitment.dpc_carryover]
       result << ["Total DPC Consumed in #{year}", consumed_dpc]
       result << [dpc_overage_charges_label, total - consumed_dpc]
-
       add_separator
+
       result << ["#{year} Overage", '']
       result << ['DPC Charge (only applies for overage)', formatted_amount(-@dpc_overage_charges)]
+      add_separator
     end
 
     def add_ldf_year_usage
@@ -165,6 +155,7 @@ module Invoices
       result << ['Large Data Carryover from Previous Year', formatted_amount(@commitment.ldf_carryover.to_f)]
       result << ['Total Large Data Consumed', formatted_amount(consumed_ldf)]
       result << ["Total Large Data Remaining for Carryover to #{year + 1}", formatted_amount(@ldf_for_next_year)]
+      add_separator
     end
 
     def prepayment_balance
@@ -178,6 +169,7 @@ module Invoices
       result << ["#{year} Additional Charges for Usage above Commitment", formatted_amount(@dpc_overage_charges)]
       result << ['Prepayment Used to Cover Additional Charges', formatted_amount(@prepayment_used)]
       result << ['Prepayment Balance Available for Future Use', formatted_amount(remaining_prepayment)]
+      add_separator
     end
 
     def next_year_summary
@@ -208,6 +200,7 @@ module Invoices
       result << ["#{next_commitment.year} Large Data Fee - Invoice Amount", formatted_amount(next_commitment.ldf_commitment)]
       result << ["#{year} Large Data Fee - Carryover Credit (Due)", formatted_amount(@ldf_for_next_year)]
       result << ["Large Data Fee Available in #{next_commitment.year}", formatted_amount(next_commitment.ldf_commitment + @ldf_for_next_year)]
+      add_separator
     end
 
     def invoice_totals
@@ -232,6 +225,7 @@ module Invoices
 
       result << ["Prepayment Remaining for #{@future_year}",
                  formatted_amount([@asf_prepaid_for_next_year - @prepayment_used.to_f, 0].max)]
+      add_separator
     end
 
     # rubocop:enable Metrics/AbcSize
