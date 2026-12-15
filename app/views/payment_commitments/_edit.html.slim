@@ -8,16 +8,16 @@ h1 id="dialog-title" Edit contract for #{@commitment.year}
       span#start-date-ex Start date for entire agreement
     .input-stack
       = f.label :asf_prepaid, 'Prepayment:', class: 'input-label'
-      = f.number_field :asf_prepaid, class: 'c-input__text', 'aria-describedby': 'asf_prepaid-ex'
+      = f.text_field :asf_prepaid, class: 'c-input__text currency-input', 'aria-describedby': 'asf_prepaid-ex'
       span#asf_prepaid-ex $USD, used for ASF, DPC, LDF
     .input-stack
       = f.label :prepayment_carryover, 'Prepayment carryover:', class: 'input-label'
-      = f.number_field :prepayment_carryover, class: 'c-input__text', 'aria-describedby': 'prepayment_carryover-ex'
+      = f.text_field :prepayment_carryover, class: 'c-input__text  currency-input', 'aria-describedby': 'prepayment_carryover-ex'
       span#prepayment_carryover-ex $USD, from previous year
   .input-line
     .input-stack
       = f.label :asf, 'Annual Service Fee:', class: 'input-label'
-      = f.number_field :asf, class: 'c-input__text', 'aria-describedby': 'asf-ex'
+      = f.text_field :asf, class: 'c-input__text currency-input', 'aria-describedby': 'asf-ex'
       span#asf-ex $USD
     .input-stack
       = f.label :period_discount, 'Discount:', class: 'input-label'
@@ -34,11 +34,11 @@ h1 id="dialog-title" Edit contract for #{@commitment.year}
       span#dpc_tier-ex Estimated publications per year
     .input-stack
       = f.label :dpc_commitment_price, 'Data Publishing Charge commitment:', class: 'input-label'
-      = f.number_field :dpc_commitment_price, class: 'c-input__text', readonly: params[:dpc_tier] != CUSTOM_ESTIMATED_DATASETS_TIER[:tier], 'aria-describedby': 'dpc_commitment_price-ex'
+      = f.text_field :dpc_commitment_price, class: 'c-input__text currency-input', readonly: params[:dpc_tier] != CUSTOM_ESTIMATED_DATASETS_TIER[:tier], 'aria-describedby': 'dpc_commitment_price-ex'
       span#dpc_commitment_price-ex $USD, editable for custom tier only
     .c-input
       = f.label :dpc_carryover, 'Data Publishing Charge carryover:', class: 'input-label'
-      = f.number_field :dpc_carryover, class: 'c-input__text', 'aria-describedby': 'dpc_carryover-ex'
+      = f.text_field :dpc_carryover, class: 'c-input__text currency-input', 'aria-describedby': 'dpc_carryover-ex'
       span#dpc_carryover-ex $USD, from previous year
   
   div style="display: flex; align-items: baseline; gap: 2ch"
@@ -54,11 +54,11 @@ h1 id="dialog-title" Edit contract for #{@commitment.year}
       span#ldf_limit-ex Per dataset LDF max paid by partner
     .input-stack
       =f.label :ldf_commitment, 'Large Data Fee commitment:', class: 'input-label'
-      = f.number_field :ldf_commitment, class: 'c-input__text', readonly: !@commitment.covers_ldf, 'aria-describedby': 'ldf_commitment-ex'
+      = f.text_field :ldf_commitment, class: 'c-input__text currency-input', readonly: !@commitment.covers_ldf, 'aria-describedby': 'ldf_commitment-ex'
       span#ldf_commitment-ex $USD, max LDF paid by partner per year
     .c-input
       = f.label :ldf_carryover, 'Large Data Fee carryover:', class: 'input-label'
-      = f.number_field :ldf_carryover, class: 'c-input__text', readonly: !@commitment.covers_ldf, 'aria-describedby': 'ldf_carryover-ex'
+      = f.text_field :ldf_carryover, class: 'c-input__text currency-input', readonly: !@commitment.covers_ldf, 'aria-describedby': 'ldf_carryover-ex'
       span#ldf_carryover-ex $USD, from previous year
 
   div style="display: flex; align-items: end; gap: 4ch; margin-bottom: 2ch;"
