@@ -361,6 +361,7 @@ RSpec.describe Invoices::Calculations, type: :service do
             rows, = service.generate
 
             expect(rows).to include(['2027 Large Data Fee - Invoice Amount', 'Unlimited'])
+            expect(rows).to include(['2026 Large Data Fee - Carryover Credit (Due)', 'N/A'])
             expect(rows).to include(['Large Data Fee Available in 2027', 'Unlimited'])
           end
         end

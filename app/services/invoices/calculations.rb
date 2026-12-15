@@ -223,7 +223,7 @@ module Invoices
 
       if next_commitment.covers_ldf? && next_commitment.ldf_commitment.to_i.zero?
         result << ["#{next_commitment.year} Large Data Fee - Invoice Amount", 'Unlimited']
-        result << ["#{year} Large Data Fee - Carryover Credit (Due)", formatted_amount(@ldf_for_next_year)]
+        result << ["#{year} Large Data Fee - Carryover Credit (Due)", 'N/A']
         result << ["Large Data Fee Available in #{next_commitment.year}", 'Unlimited']
         add_separator
         return
