@@ -34,7 +34,7 @@ h1 id="dialog-title" Edit contract for #{@commitment.year}
       span#dpc_tier-ex Estimated publications per year
     .input-stack
       = f.label :dpc_commitment_price, 'Data Publishing Charge commitment:', class: 'input-label'
-      = f.text_field :dpc_commitment_price, class: 'c-input__text currency-input', readonly: params[:dpc_tier] != CUSTOM_ESTIMATED_DATASETS_TIER[:tier], 'aria-describedby': 'dpc_commitment_price-ex'
+      = f.text_field :dpc_commitment_price, class: 'c-input__text currency-input', readonly: @commitment.dpc_tier != CUSTOM_ESTIMATED_DATASETS_TIER[:tier], 'aria-describedby': 'dpc_commitment_price-ex'
       span#dpc_commitment_price-ex $USD, editable for custom tier only
     .c-input
       = f.label :dpc_carryover, 'Data Publishing Charge carryover:', class: 'input-label'

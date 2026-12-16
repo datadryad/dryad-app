@@ -10,6 +10,8 @@ nav.section-nav aria-label="Account navigation"
       = link_to 'Blocked IPs', blocked_ips_path
     li.c-second__nav-item
       = link_to 'Download reports', download_reports_path, {'aria-current' => 'page'}
+    li.c-second__nav-item
+      = link_to 'Redis keys', redis_keys_blocked_ips_path
 .flex style="margin-top: 2rem;"
   h1 = @page_title
   .o-admin-form-pair
