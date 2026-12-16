@@ -4,14 +4,15 @@
 
 # Cache config
 # ------------------
+Rack::Attack.enabled = true
 Rack::Attack.cache.store = Redis.new(url: APP_CONFIG[:cache][:rack_attack_url], ssl: !Rails.env.development?) unless Rails.env.test?
 
 # Exemptions
 # ------------------
 
 # IPs to allow outright
-Rack::Attack.safelist_ip('127.0.0.1')
-Rack::Attack.safelist_ip('::1')
+# Rack::Attack.safelist_ip('127.0.0.1')
+# Rack::Attack.safelist_ip('::1')
 Rack::Attack.safelist_ip('217.123.8.63') # Markus Englund, research on data fabrication
 Rack::Attack.safelist_ip('89.167.84.16') # Markus Englund, research on data fabrication
 Rack::Attack.safelist_ip('130.14.25.148') # NCBI LinkOut integrity checker
@@ -39,6 +40,22 @@ end
 def is_ip_blocked?(req)
   ips = Rack::Attack.cache.store.zrange("dryad:blocked_ips", 0 , -1)
   ips.any?{|ip| req.ip.starts_with?(ip)}
+end
+
+def get_user_id(req)
+  # 1. for web app requests
+  if (session_user_id = req.session[:user_id])
+    return session_user_id
+  end
+
+  # 2. For API requests using Bearer tokens
+  if (auth_header = req.get_header("HTTP_AUTHORIZATION"))&.start_with?("Bearer ")
+    token = auth_header.delete_prefix("Bearer ").strip
+    dt = Doorkeeper::AccessToken.by_token(token)
+    return dt&.resource_owner_id || dt&.application&.owner&.id
+  end
+
+  nil
 end
 
 # Set a long block period for any client that is explicitly looking for security holes,
@@ -133,8 +150,29 @@ Rack::Attack.throttle('downloads_same_file_per_ip', limit: APP_CONFIG[:rate_limi
   end
 end
 
+Rack::Attack.throttle('downloads_same_file_per_user', limit: APP_CONFIG[:rate_limit][:file_downloads_same_id_per_ip_per_hour], period: 1.hour) do |req|
+  next unless req.get?
+
+  user_id = get_user_id(req)
+  next unless user_id
+
+  if (match = req.path.match(%r{\A/downloads/file_stream/([^/]+)}))
+    "#{user_id}_#{match[1]}"
+  elsif (match = req.path.match(%r{\A/api/v2/files/([^/]+)/download}))
+    "#{user_id}_#{match[1]}"
+  end
+end
+
 Rack::Attack.throttle('file_downloads_per_hour', limit: APP_CONFIG[:rate_limit][:file_downloads_per_hour], period: 1.hour) do |req|
   "file_download_hour_#{req.ip}" if start_w_wo_stash?(req.path, '/downloads/file_stream') ||
+    req.path.match(/api.*files.*download/)
+end
+
+Rack::Attack.throttle('file_downloads_per_hour_per_user', limit: APP_CONFIG[:rate_limit][:file_downloads_per_hour], period: 1.hour) do |req|
+  user_id = get_user_id(req)
+  next unless user_id
+
+  "file_download_hour_#{user_id}" if start_w_wo_stash?(req.path, '/downloads/file_stream') ||
     req.path.match(/api.*files.*download/)
 end
 
@@ -143,8 +181,24 @@ Rack::Attack.throttle('file_downloads_per_day', limit: APP_CONFIG[:rate_limit][:
     req.path.match(/api.*files.*download/)
 end
 
+Rack::Attack.throttle('file_downloads_per_day_per_user', limit: APP_CONFIG[:rate_limit][:file_downloads_per_day], period: 1.day) do |req|
+  user_id = get_user_id(req)
+  next unless user_id
+
+  "file_download_per_day_#{user_id}" if start_w_wo_stash?(req.path, '/downloads/file_stream') ||
+    req.path.match(/api.*files.*download/)
+end
+
 Rack::Attack.throttle('file_downloads_per_month', limit: APP_CONFIG[:rate_limit][:file_downloads_per_month], period: 30.days) do |req|
   "file_download_per_month_#{req.ip}" if start_w_wo_stash?(req.path, '/downloads/file_stream') ||
+    req.path.match(/api.*files.*download/)
+end
+
+Rack::Attack.throttle('file_downloads_per_month_per_user', limit: APP_CONFIG[:rate_limit][:file_downloads_per_month], period: 30.days) do |req|
+  user_id = get_user_id(req)
+  next unless user_id
+
+  "file_download_per_month_#{user_id}" if start_w_wo_stash?(req.path, '/downloads/file_stream') ||
     req.path.match(/api.*files.*download/)
 end
 
@@ -166,8 +220,32 @@ Rack::Attack.throttle('downloads_same_zip_per_ip', limit: APP_CONFIG[:rate_limit
   end
 end
 
+Rack::Attack.throttle('downloads_same_zip_per_user', limit: APP_CONFIG[:rate_limit][:zip_downloads_same_id_per_ip_per_hour], period: 1.hour) do |req|
+  next unless req.get?
+
+  user_id = get_user_id(req)
+  next unless user_id
+
+  if (match = req.path.match(%r{\A/downloads/(?:zip_assembly_info|download_resource)/([^/]+)}))
+    "#{user_id}_#{match[1]}"
+  elsif (match = req.path.match(%r{\A/api/v2/(?:versions|datasets)/([^/]+)/download}))
+    "#{user_id}_#{match[1]}"
+  end
+end
+
 Rack::Attack.throttle('zip_downloads_per_hour', limit: APP_CONFIG[:rate_limit][:zip_downloads_per_hour], period: 1.hour) do |req|
   "zip_download_per_hour_#{req.ip}" if start_w_wo_stash?(req.path, '/downloads/download_resource') ||
+    start_w_wo_stash?(req.path, '/downloads/zip_assembly_info') ||
+    req.path.match(/api.*(version|dataset).*download/)
+end
+
+Rack::Attack.throttle('zip_downloads_per_hour_per_user', limit: APP_CONFIG[:rate_limit][:zip_downloads_per_hour], period: 1.hour) do |req|
+  next unless req.get?
+
+  user_id = get_user_id(req)
+  next unless user_id
+
+  "zip_download_per_hour_#{user_id}" if start_w_wo_stash?(req.path, '/downloads/download_resource') ||
     start_w_wo_stash?(req.path, '/downloads/zip_assembly_info') ||
     req.path.match(/api.*(version|dataset).*download/)
 end
@@ -178,8 +256,30 @@ Rack::Attack.throttle('zip_downloads_per_day', limit: APP_CONFIG[:rate_limit][:z
     req.path.match(/api.*(version|dataset).*download/)
 end
 
+Rack::Attack.throttle('zip_downloads_per_day_per_user', limit: APP_CONFIG[:rate_limit][:zip_downloads_per_day], period: 1.day) do |req|
+  next unless req.get?
+
+  user_id = get_user_id(req)
+  next unless user_id
+
+  "zip_download_per_day_#{user_id}" if start_w_wo_stash?(req.path, '/downloads/download_resource') ||
+    start_w_wo_stash?(req.path, '/downloads/zip_assembly_info') ||
+    req.path.match(/api.*(version|dataset).*download/)
+end
+
 Rack::Attack.throttle('zip_downloads_per_month', limit: APP_CONFIG[:rate_limit][:zip_downloads_per_month], period: 30.days) do |req|
   "zip_download_per_month_#{req.ip}" if start_w_wo_stash?(req.path, '/downloads/download_resource') ||
+    start_w_wo_stash?(req.path, '/downloads/zip_assembly_info') ||
+    req.path.match(/api.*(version|dataset).*download/)
+end
+
+Rack::Attack.throttle('zip_downloads_per_month_per_user', limit: APP_CONFIG[:rate_limit][:zip_downloads_per_month], period: 30.days) do |req|
+  next unless req.get?
+
+  user_id = get_user_id(req)
+  next unless user_id
+
+  "zip_download_per_month_#{user_id}" if start_w_wo_stash?(req.path, '/downloads/download_resource') ||
     start_w_wo_stash?(req.path, '/downloads/zip_assembly_info') ||
     req.path.match(/api.*(version|dataset).*download/)
 end
@@ -188,6 +288,13 @@ end
 # a valid auth code. If the auth data is bad, it will be caught and blocked by the API controllers.
 Rack::Attack.throttle('API_requests_by_registered_users', limit: APP_CONFIG[:rate_limit][:api_requests_auth], period: 1.minute) do |req|
   "api-user-#{req.ip}" if req.path.start_with?('/api') && req.has_header?('HTTP_AUTHORIZATION')
+end
+
+Rack::Attack.throttle('API_requests_by_registered_users_per_user', limit: APP_CONFIG[:rate_limit][:api_requests_auth], period: 1.minute) do |req|
+  next unless req.get?
+
+  user_id = get_user_id(req)
+  "api-user-#{user_id}" if user_id && req.path.start_with?('/api') && req.has_header?('HTTP_AUTHORIZATION')
 end
 
 Rack::Attack.throttle('API_requests_by_anonymous_users', limit: APP_CONFIG[:rate_limit][:api_requests_anon], period: 1.minute) do |req|
