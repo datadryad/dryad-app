@@ -388,6 +388,7 @@ Rails.application.routes.draw do
       put :block
       put :unblock
     end
+    get :redis_keys, on: :collection
   end
   resources :download_reports, only: [:index]
 

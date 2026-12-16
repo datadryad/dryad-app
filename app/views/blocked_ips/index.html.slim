@@ -6,6 +6,8 @@ nav.section-nav aria-label="Account navigation"
       = link_to 'Blocked IPs', blocked_ips_path, {'aria-current' => 'page'}
     li.c-second__nav-item
       = link_to 'Download reports', download_reports_path
+    li.c-second__nav-item
+      = link_to 'Redis keys', redis_keys_blocked_ips_path
 div
   h1 style="margin-top: 20px"= @page_title
   p List of blocked IPs for the <strong>/downloads</strong> path only.
