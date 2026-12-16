@@ -1,0 +1,2 @@
+document.getElementById('data_review_sec').innerHTML = ''
+document.getElementById('data_review_sec').append(document.createRange().createContextualFragment("<%= escape_javascript(render(partial: 'index')) %>"));

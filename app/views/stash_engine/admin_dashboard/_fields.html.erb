@@ -68,6 +68,12 @@ end
     <%= check('status').html_safe %>
     <span class="help" id="status-desc">The status of the current revision in Dryad&apos;s processing and curation workflow. <a href="/admin_dashboard/definitions" target="_blank">Status definitions<i class="fas fa-arrow-up-right-from-square exit-icon" aria-label=" (opens in new window)" role="img"></i></a></span>
   </div>
+  <% if @role_object.blank? || @role_object.respond_to?(:journals_sponsored_deep) && @role_object.journals_sponsored_deep.any?{|j| j.data_workflow.present?} %>
+    <div>
+      <%= check('data_review_status').html_safe %>
+      <span class="help" id="data_review_status-desc">The status of the current revision in the journal's data review workflow.</span>
+    </div>
+  <% end %>
   <div>
     <%= check('funders').html_safe %>
      <span class="help" id="funders-desc">Funding organizations matched with a <a href="https://ror.org/" target="_blank" rel="noreferrer">ROR ID<i class="fas fa-arrow-up-right-from-square exit-icon" aria-label=" (opens in new window)" role="img"></i></a>.</span>

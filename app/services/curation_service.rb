@@ -31,7 +31,7 @@ class CurationService
       end
       update_salesforce_metadata if @resource.curation_activities.count > 1
       processed_sponsored_resource
-      notify_scholar_one
+      process_journal_updates
     end
 
     @resource.identifier.reload
@@ -40,11 +40,16 @@ class CurationService
 
   private
 
-  def notify_scholar_one
-    journal = @resource&.journal
-    return unless journal&.has_integration?(:scholarone)
+  def process_journal_updates
+    return unless @resource.journal
 
-    Integrations::ScholarOne.new(journal, resource, status).relay_notification
+    Integrations::ScholarOne.new(@resource.journal, resource, status).relay_notification if @resource.journal.has_integration?(:scholarone)
+
+    return unless @status == 'data_review' && @activity.first_time_in_status?
+    return unless @resource.journal.data_workflow.present?
+
+    resource.data_review_logs.create(journal: @resource.journal, user: StashEngine::User.system_user,
+                                     status: @resource.journal.data_workflow.first, note: 'Beginning data review workflow')
   end
 
   def copy_to_zenodo
@@ -86,7 +91,9 @@ class CurationService
     when 'published', 'embargoed'
       StashEngine::ResourceMailer.status_change(@resource, @status).deliver_now
       StashEngine::JournalMailer.journal_published_notice(@resource, @status).deliver_now
-    when 'peer_review'
+    when 'peer_review', 'data_review'
+      return if %w[peer_review data_review].include?(@activity.previous_status)
+
       StashEngine::ResourceMailer.status_change(@resource, @status).deliver_now
       StashEngine::JournalMailer.journal_review_notice(@resource, @status).deliver_now
     when 'queued'
@@ -115,7 +122,7 @@ class CurationService
 
     if @activity.first_time_in_status?
       case @status
-      when 'processing', 'peer_review', 'queued', 'withdrawn', 'retracted'
+      when 'processing', 'peer_review', 'data_review', 'queued', 'withdrawn', 'retracted'
         update_dates[@status.to_sym] = @activity.created_at
       when 'curation'
         update_dates[:curation_start] = @activity.created_at

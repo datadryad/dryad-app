@@ -10,7 +10,7 @@ module StashEngine
 
     # Called from CurationActivity when the status is queued, peer_review, published, embargoed or withdrawn
     def status_change(resource, status)
-      return unless %w[queued peer_review published embargoed withdrawn].include?(status)
+      return unless %w[queued data_review peer_review published embargoed withdrawn].include?(status)
 
       assign_variables(resource)
       return unless @user.present? && user_email(@user).present?
@@ -18,7 +18,7 @@ module StashEngine
       @feedback_url = feedback_url(m: 5, l: status)
       mail(to: user_email(@user),
            bcc: @resource&.tenant&.campus_contacts,
-           template_name: status,
+           template_name: status.sub('data', 'peer'),
            subject: "#{rails_env}Dryad Submission \"#{@title}\"")
 
       update_activities(resource: resource, message: 'Status change', status: status)
