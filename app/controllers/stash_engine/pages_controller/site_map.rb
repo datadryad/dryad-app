@@ -5,7 +5,7 @@ module StashEngine
       include StashEngine::PagesHelper
       include Rails.application.routes.url_helpers
 
-      attr_accessor :per_page, :count, :latest_update
+      attr_accessor :per_page, :count, :pages, :latest_update
 
       def initialize
         @per_page = 1000
@@ -16,12 +16,7 @@ module StashEngine
         end
         @latest_update = results.dig('docs', 0, 'updated_at_dt')
         @count = results['numFound']
-      end
-
-      def pages
-        return 0 if count == 0
-
-        ((count - 1) / per_page) + 1
+        @pages = count == 0 ? 0 : ((count - 1) / per_page) + 1
       end
 
       def sitemap_index
@@ -78,6 +73,13 @@ module StashEngine
               end
             end
           end
+        end
+        builder.to_xml
+      end
+
+      def not_found
+        builder = Nokogiri::XML::Builder.new(encoding: 'UTF-8') do |xml|
+          xml.error 'Not found'
         end
         builder.to_xml
       end
