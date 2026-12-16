@@ -5,7 +5,7 @@ module StashEngine
       include StashEngine::PagesHelper
       include Rails.application.routes.url_helpers
 
-      attr_accessor :per_page, :count, :pages, :latest_update
+      attr_accessor :per_page, :count, :latest_update
 
       def initialize
         @per_page = 1000
@@ -16,7 +16,12 @@ module StashEngine
         end
         @latest_update = results.dig('docs', 0, 'updated_at_dt')
         @count = results['numFound']
-        @pages = count == 0 ? 0 : ((count - 1) / per_page) + 1
+      end
+
+      def pages
+        return 0 if count == 0
+
+        ((count - 1) / per_page) + 1
       end
 
       def sitemap_index
