@@ -1,0 +1,66 @@
+- @page_title = "Status definitions"
+.admin-dashboard-header
+  h1.o-heading__level1#pubupdate-label Status definitions
+  a href="#{admin_dashboard_path}" Admin dashboard
+
+#page-columns
+  #page-content
+    h2 Publication status
+    dl.def-list
+      div 
+        dt Unpublished
+        dd The dataset is in process in the Dryad workflow. It has not been published, and the DOI is not active.
+      div
+        dt Published
+        dd The dataset is publicly available on Dryad, with an active DOI.
+      div
+        dt Embargoed
+        dd The dataset DOI is active, and its metadata is publicly available on Dryad. The data files are not listed or downloadable until the publication date.
+      div
+        dt Retracted
+        dd The dataset DOI is active, and its metadata is publicly available on Dryad. The metadata includes an explanatory retraction notice. The data files may have been hidden, depending on the reason for retraction. Revisions will not be accepted.
+      div
+        dt Withdrawn
+        dd The dataset has been withdrawn from consideration at Dryad. It has not been published, and the DOI is not active. Revisions reinstating the submission can be accepted.
+
+    h2 Workflow status
+    dl.def-list
+      div
+        dt In progress
+        dd The current version of the dataset is being edited and has not yet been submitted to Dryad.
+      div
+        dt Preparing data
+        dd Data files are being managed in Dryad storage.
+      div
+        dt Awaiting payment
+        dd Curation of the dataset is held until full payment of the DPC.
+      div
+        dt Private for Peer Review
+        dd Curation of the dataset is held while the associated manuscript is under consideration at a journal. The dataset is available to manuscript reviewers via a private sharing link.
+      div
+        dt Data review
+        dd The associated manuscript is under consideration at a journal, and the data package is being reviewed by data editors, prior to Dryad curation. The dataset is available to manuscript reviewers via a private sharing link.
+      div
+        dt Queued for curation
+        dd The dataset is ready for curation. Datasets are curated in the order in which they are received.
+      div
+        dt Curation
+        dd The dataset is being curated.
+      div
+        dt Action required
+        dd The dataset has been returned to the authors with changes or clarifications needed.
+      div
+        dt Withdrawn
+        dd The dataset has been withdrawn from consideration at Dryad. Revisions reinstating the submission can be accepted.
+      div
+        dt Embargoed
+        dd The dataset metadata has been published, but the files will be made available at a future date.
+      div
+        dt To be published
+        dd The dataset has been approved for publication, but will not be made public until a future date.
+      div
+        dt Published
+        dd The dataset is publicly available on Dryad, with an active DOI.    
+      div
+        dt Retracted
+        dd The dataset has previously been published, and has now been retracted. A retraction notice is provided. Revisions will not be accepted.

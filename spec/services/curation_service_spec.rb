@@ -170,7 +170,7 @@ describe CurationService do
     end
 
     StashEngine::CurationActivity.statuses.each_key do |state|
-      if %w[published embargoed peer_review queued withdrawn].include?(state)
+      if %w[published embargoed data_review peer_review queued withdrawn].include?(state)
         it "sends email when '#{state}'" do
           expect_any_instance_of(StashEngine::ResourceMailer).to receive(:status_change)
           CurationService.new(resource: resource, user: user, status: state).process

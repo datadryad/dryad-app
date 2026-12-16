@@ -5,6 +5,7 @@
 #  id                      :integer          not null, primary key
 #  allow_review_workflow   :boolean          default(TRUE)
 #  api_contacts            :text(65535)
+#  data_workflow           :json
 #  default_to_ppr          :boolean          default(FALSE)
 #  description             :text(65535)
 #  integrated_at           :datetime
@@ -189,6 +190,10 @@ module StashEngine
     def self.update_journal_for_resource(resource_id:, new_title:, new_issn:)
       pub = StashEngine::ResourcePublication.find_by(resource_id: resource_id)
       pub.update(publication_name: new_title, publication_issn: new_issn)
+    end
+
+    def journals_sponsored_deep
+      [self]
     end
 
     def dpcs_sponsored

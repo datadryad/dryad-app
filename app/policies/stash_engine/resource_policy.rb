@@ -33,6 +33,19 @@ module StashEngine
       @user.min_curator?
     end
 
+    def data_review_log?
+      (@record.journal&.data_workflow.present? || @record.identifier.data_review_logs.present?) &&
+      (@user.min_curator? || @record.journal&.users&.include?(@user))
+    end
+
+    def data_review?
+      data_review_log? && @record.last_curation_activity&.status == 'data_review'
+    end
+
+    def make_report?
+      data_review? || @user.min_app_admin?
+    end
+
     def curator_edit?
       (curate? &&
       (@record.current_resource_state&.resource_state == 'submitted')) ||
