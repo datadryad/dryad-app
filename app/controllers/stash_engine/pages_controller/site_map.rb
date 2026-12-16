@@ -82,6 +82,13 @@ module StashEngine
         builder.to_xml
       end
 
+      def not_found
+        builder = Nokogiri::XML::Builder.new(encoding: 'UTF-8') do |xml|
+          xml.error 'Not found'
+        end
+        builder.to_xml
+      end
+
       private
 
       def deploy_date

@@ -19,6 +19,8 @@ module StashEngine
             render xml: sm.sitemap_index, layout: false
           elsif params[:page].to_i.zero?
             render xml: sm.sitemap_static, layout: false
+          elsif params[:page].to_i > sm.pages
+            render xml: sm.not_found, status: 404, layout: false
           else
             render xml: sm.sitemap_page(params[:page]), layout: false
           end
