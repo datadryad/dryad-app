@@ -30,4 +30,8 @@ class BlockedIpPolicy < ApplicationPolicy
   def destroy?
     index?
   end
+
+  def redis_keys?
+    index?
+  end
 end
