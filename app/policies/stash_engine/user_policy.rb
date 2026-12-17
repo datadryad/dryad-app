@@ -27,5 +27,9 @@ module StashEngine
     def api_application?
       edit?
     end
+
+    def internal_profile?
+      @user.superuser?
+    end
   end
 end

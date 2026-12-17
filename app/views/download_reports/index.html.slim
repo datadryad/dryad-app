@@ -14,9 +14,15 @@ nav.section-nav aria-label="Account navigation"
       = link_to 'Redis keys', redis_keys_blocked_ips_path
 .flex style="margin-top: 2rem;"
   h1 = @page_title
-  .o-admin-form-pair
-    label for="date_selector" Select date
-    input.c-input__text id='date_selector' type='date' value="#{@date}"
+  = form_with url: download_reports_path, method: :get do |f|
+    .o-admin-form-pair style="margin-right: 10px"
+      label for="date_selector" Select date
+      = f.date_field :date, value: "#{@date}", class: "c-input__text"
+    .o-admin-form-pair style="margin-right: 10px"
+      label for="user_id" User ID
+      = f.text_field :user_id, value: "#{params[:user_id]}", class: "c-input__text"
+    .o-admin-form-pair style="margin-right: 10px"
+      button type="submit" Search
 
 .flex
   table
@@ -25,14 +31,14 @@ nav.section-nav aria-label="Account navigation"
       td Total downloads
       td = @downloads.count
     tr
-      td Distinct users
-      td = @downloads.select(:user_id).distinct.count
+      td Unauthenticated downloads
+      td = @downloads.where(user_id: nil).count
     tr
-      td Unauthenticated users
+      td Distinct users
       td = @downloads.where.not(user_id: nil).select(:user_id).distinct.count
     tr
       td Distinct files
-      td = @downloads.select(:file_id).distinct.count
+      td = @downloads.where.not(file_id: nil).select(:file_id).distinct.count
     tr
       td Distinct resources
       td = @downloads.where(file_id: nil).select(:resource_id).distinct.count
@@ -48,13 +54,15 @@ div.flex
   table
     caption.header Top users downloading
     tr
+      th User ID
       th User
       th Distinct IPs
       th Downloads
     - @downloads.where.not(user_id: nil).group(:user_id).order(count_all: :desc).limit(top_count).count.each do |user_id, count|
       - name = StashEngine::User.find_by(id: user_id)&.name
       tr
-        td = link_to name, "/accounts/users?q=#{name}"
+        td = user_id
+        td = link_to name, internal_profile_user_path(user_id, date: @date)
         td = @downloads.where(user_id: user_id).group(:ip).order(count_all: :desc).count.count
         td = count
 
