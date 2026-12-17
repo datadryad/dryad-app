@@ -64,6 +64,18 @@ def is_download_path?(req)
   start_w_wo_stash?(req.path, '/downloads') || req.path.match(/api.*(version|dataset|file).*download/)
 end
 
+Rack::Attack.blocklisted_responder = lambda do |request|
+  if request.env['rack.attack.matched'] == 'malicious_users'
+    [
+      429,
+      { 'Content-Type' => 'application/json' },
+      [{ error: 'This new account is not yet able to download data. Downloads will be enabled within 3 weeks after account creation.' }.to_json]
+    ]
+  else
+    [403, { 'Content-Type' => 'text/plain' }, ['Forbidden']]
+  end
+end
+
 # Block for a month any user that is manually blocked
 Rack::Attack.blocklist('malicious_users') do |req|
   ids = Rack::Attack.cache.store.zrange(StashEngine::User::REDIS_USERS_KEY, 0 , -1)
