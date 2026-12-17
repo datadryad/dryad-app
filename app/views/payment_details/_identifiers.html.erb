@@ -1,4 +1,3 @@
-<% higher_level = @sponsor.class.method_defined?(:payers_sponsored) && @sponsor.payers_sponsored.reject{|y| y == @sponsor}.present? %>
 <div class="table-wrapper c-lined-table-wrapper" style="margin-top: .5rem" tabindex="0" role="region" aria-labelledby="id_head">
   <table class="c-lined-table">
     <thead>
@@ -8,7 +7,7 @@
         <th class="c-lined-table__sort" <%= sort_display('publication_date') %>><%= sortable_column_head sort_field: 'publication_date', title: 'Publication date' %></th>
         <th>Current size</th>
         <th class="c-lined-table__sort" <%= sort_display('last_invoiced_file_size') %>> <%= sortable_column_head sort_field: 'last_invoiced_file_size', title: 'Last invoiced size' %></th>
-        <% if higher_level %>
+        <% if @higher_level %>
           <th>DPC paid by</th>
         <% end %>
         <th>Sponsored LDF</th>
@@ -27,7 +26,7 @@
         <td class="align-end c-lined-table__digits"><%= formatted_date(ident.publication_date) %></td>
         <td class="align-end c-lined-table__digits"><%= filesize res.total_file_size %></td>
         <td class="align-end c-lined-table__digits"><%= filesize ident.last_invoiced_file_size %></td>
-        <% if higher_level %>
+        <% if @higher_level %>
           <td><%= ident.payer_name %></td>
         <% end %>
         <td class="align-end c-lined-table__digits">
@@ -45,7 +44,10 @@
 </div>
 
 <div class="c-space-paginator admin-dashboard-buttons">
-  <span style="font-size:.98rem">Questions? Contact <a href="mailto:partnerships@datadryad.org">partnerships@datadryad.org</a></span>
+  <div style="font-size: .98rem">
+    <%= link_to('Export results as CSV', request.params.except(:action, :controller).merge(format: :csv), class: 'o-link__buttonlink') %>
+    <p>Questions? Contact <a href="mailto:partnerships@datadryad.org">partnerships@datadryad.org</a></p>
+  </div>
   <div>
     <%= paginate @identifiers, params: { page_size: @page_size } %>
     <div class="c-paginator-page_size">
