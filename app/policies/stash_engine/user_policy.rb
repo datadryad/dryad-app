@@ -29,15 +29,15 @@ module StashEngine
     end
 
     def internal_profile?
-      @user.superuser?
+      @user.min_manager?
     end
 
     def block_downloads?
-      @user.min_curator?
+      @user.min_manager?
     end
 
     def unblock_downloads?
-      @user.min_curator?
+      @user.min_manager?
     end
   end
 end

@@ -22,7 +22,7 @@ table {
     padding: $spacing-base;
     font-style: italic;
 
-    &.header {
+    &.header:not(:empty) {
       caption-side: top;
       font-style: normal;
       font-weight: bold;
