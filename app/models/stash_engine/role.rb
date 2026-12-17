@@ -32,6 +32,8 @@ module StashEngine
     belongs_to :funder, class_name: 'StashEngine::Funder', foreign_key: 'role_object_id', optional: true
     belongs_to :resource, class_name: 'StashEngine::Resource', foreign_key: 'role_object_id', optional: true
 
+    after_commit :verify_resource_user
+
     scope :submission_roles, -> { where(role_object_type: 'StashEngine::Resource') }
     scope :admin_roles, -> { where("role_object_type is null or role_object_type != 'StashEngine::Resource'") }
 
@@ -45,6 +47,13 @@ module StashEngine
     scope :curator, -> { where(role: 'curator') }
     scope :manager, -> { where(role: 'manager', role_object_id: nil) }
     scope :superuser, -> { where(role: 'superuser', role_object_id: nil) }
+
+    def verify_resource_user
+      return unless role_object_type == 'StashEngine::Resource'
+      return unless user.downloads_blocked?
+
+      user.update(downloads_blocked: false)
+    end
 
   end
 end
