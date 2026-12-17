@@ -11,11 +11,6 @@
 #
 
 describe BlockedIp, type: :model do
-  let(:redis) { instance_double(Redis, zadd: true, zrem: true) }
-
-  before do
-    allow(Rack::Attack.cache).to receive(:store).and_return(redis)
-  end
 
   describe 'validations' do
     it { is_expected.to validate_presence_of(:ip) }
