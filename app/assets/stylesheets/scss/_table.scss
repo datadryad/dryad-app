@@ -180,6 +180,7 @@ table.clear-table {
       content: '\f176';
       content: '\f176' / '';
       margin-left: .7ch;
+      margin-right: .5ch;
       color: $dark-blue;
     }
     &::after {
@@ -198,6 +199,7 @@ table.clear-table {
       content: '\f176' / '';
       font-weight: 900;
       margin-left: .7ch;
+      margin-right: .5ch;
       color: $light-gray;
     }
     &::after {
