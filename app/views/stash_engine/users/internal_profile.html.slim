@@ -20,50 +20,50 @@ css:
       = @page_title
       span style="display: inline-block; margin-left: 20px"
         = form_with(url: edit_user_path(id: @user.id), method: :get, local: false) do
-          button class="c-admin-edit-icon" aria-haspopup="dialog" id="edit_button_#{@user.id}"
+          button class="c-admin-edit-icon" aria-haspopup="dialog" aria-label="Edit user" title="Edit user"
             i class="fa fa-pencil" aria-hidden="true"
       span style="display: inline-block; margin-left: 20px"
         = render partial: 'stash_engine/users/block_downloads_actions', locals: { user: @user }
-    div
+    dl
       .row
-        .label ID
-        .details = @user.id
+        dt.label ID
+        dd.details = @user.id
       .row
-        .label Name
-        .details = @user.name
+        dt.label Name
+        dd.details = @user.name
       .row
-        .label Email
-        .details = @user.email
+        dt.label Email
+        dd.details = @user.email
       .row
-        .label ORCID
-        .details
+        dt.label ORCID
+        dd.details
           - if @user.orcid.present?
             a href="#{@user.orcid_link}" target="_blank" rel="noreferrer"
               i class="fab fa-orcid" style="margin-right: 3px;" role="img" aria-label="ORCID profile (opens in new tab): "
               = @user.orcid
       .row
-        .label Tenant ID
-        .details = @user.tenant_id
+        dt.label Tenant ID
+        dd.details = @user.tenant_id
       .row
-        .label Tenant auth date
-        .details = @user.tenant_auth_date
+        dt.label Tenant auth date
+        dd.details = @user.tenant_auth_date
       .row
-        .label Creation date
-        .details = @user.created_at
+        dt.label Creation date
+        dd.details = @user.created_at
       .row
-        .label Last login
-        .details = @user.last_login
+        dt.label Last login
+        dd.details = @user.last_login
       .row
-        .label Validated
-        .details = @user.validated
+        dt.label Validated
+        dd.details = @user.validated
       .row
-        .label Valid API tokens
-        .details = @user.access_tokens.filter { |t| !t.expired? }.count
+        dt.label Valid API tokens
+        dd.details = @user.access_tokens.filter { |t| !t.expired? }.count
       .row
-        .details
+        dt.label
           | Downloads are
-          strong
-            = @user.downloads_blocked? ? ' Blocked' : ' Unblocked'
+        dd.details: strong
+          = @user.downloads_blocked? ? ' Blocked' : ' Unblocked'
 
     h2 Download details    
     table#by-date
