@@ -31,5 +31,13 @@ module StashEngine
     def internal_profile?
       @user.superuser?
     end
+
+    def block_downloads?
+      @user.superuser?
+    end
+
+    def unblock_downloads?
+      @user.superuser?
+    end
   end
 end

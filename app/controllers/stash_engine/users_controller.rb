@@ -125,6 +125,20 @@ module StashEngine
       @ip_stats = @downloads.group(:ip).order(count_all: :desc).limit(@to_items).count
     end
 
+    def block_downloads
+      user = authorize User.find(params[:id])
+
+      user.update(downloads_blocked: true)
+      redirect_to request.referer, notice: 'Downloads blocked successfully'
+    end
+
+    def unblock_downloads
+      user = authorize User.find(params[:id])
+
+      user.update(downloads_blocked: false)
+      redirect_to request.referer, notice: 'Downloads unblocked successfully'
+    end
+
     private
 
     def setup_paging
@@ -159,6 +173,7 @@ module StashEngine
     def add_filters
       @users = @users.joins(:roles).where(roles: { role: params[:role_filter] }).distinct if params[:role_filter].present?
       @users = @users.where(tenant_id: params[:tenant_filter]) if params[:tenant_filter].present?
+      @users = @users.where(downloads_blocked: params[:downloads_blocked]) if params[:downloads_blocked].present?
     end
 
     def add_profile_filters

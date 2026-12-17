@@ -275,6 +275,8 @@ Rails.application.routes.draw do
         member do
           post 'api', to: 'api_application'
           get 'internal_profile'
+          put 'block_downloads'
+          put 'unblock_downloads'
         end
       end
       resources :users, :tenants, :journals, :journal_organizations, except: [:destroy]

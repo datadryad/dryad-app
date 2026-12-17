@@ -24,7 +24,7 @@
     </tr>
   </thead>
 
-<tbody>  
+<tbody>
   <% users.each do |u| %>
     <tr class="c-lined-table__row">
       <% if policy(u).merge? %>
@@ -59,7 +59,12 @@
       <td id="user_role_<%= u.id %>">
         <%= role_list(u) %>
       </td>
-      <td class="c-lined-table__digits"><%= formatted_datetime(u.last_login) %></td>
+      <td class="c-lined-table__digits">
+        <div class="c-lined-table__with-actions">
+          <%= formatted_datetime(u.last_login) %>
+          <%= render partial: 'stash_engine/users/block_downloads_actions', locals: { user: u } %>
+        </div>
+      </td>
     </tr>
   <% end %>
 </tbody>

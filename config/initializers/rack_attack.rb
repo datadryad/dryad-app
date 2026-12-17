@@ -37,7 +37,7 @@ end
 # Rack::Attack.blocklist_ip("17.31.15.82")
 
 def is_ip_blocked?(req)
-  ips = Rack::Attack.cache.store.zrange("dryad:blocked_ips", 0 , -1)
+  ips = Rack::Attack.cache.store.zrange(BlockedIp::REDIS_KEY, 0 , -1)
   ips.any?{|ip| req.ip.starts_with?(ip)}
 end
 
@@ -57,6 +57,25 @@ def get_user_id(req)
   nil
 end
 
+# return true for both API and web downloads
+# Web: /downloads
+# API: /api/v2/version/:id/download, /api/v2/dataset/:doi/download, /api/v2/file/:id/download
+def is_download_path?(req)
+  start_w_wo_stash?(req.path, '/downloads') || req.path.match(/api.*(version|dataset|file).*download/)
+end
+
+# Block for a month any user that is manually blocked
+Rack::Attack.blocklist('malicious_users') do |req|
+  ids = Rack::Attack.cache.store.zrange(StashEngine::User::REDIS_USERS_KEY, 0 , -1)
+  user_id = get_user_id(req)
+
+  if ids.include?(user_id.to_s) && is_download_path?(req)
+    Rack::Attack::Fail2Ban.filter("fail2ban_malicious_user_#{user_id}", maxretry: 1, findtime: 1.day, bantime: 1.month) do
+      true
+    end
+  end
+end
+
 # Set a long block period for any client that is explicitly looking for security holes,
 # or crawling every link they can find with no regard to our servers
 Rack::Attack.blocklist('malicious_clients') do |req|
@@ -68,7 +87,7 @@ Rack::Attack.blocklist('malicious_clients') do |req|
       req.path.include?('wp-json') ||
       req.path.include?('wordpress') ||
       req.path.include?('api/v2/cmdb/') ||
-      (is_ip_blocked?(req) && start_w_wo_stash?(req.path, '/downloads')) ||
+      (is_ip_blocked?(req) && is_download_path?(req)) ||
       (req.ip.start_with?('43.1') && req.path.start_with?('/search')) ||
       (req.ip.start_with?('74.7')) ||
       (req.ip.start_with?('47.79') && req.path.start_with?('/api/v2/search')) ||
@@ -134,7 +153,7 @@ end
 Rack::Attack.throttle('downloads_file_by_subnet', limit: APP_CONFIG[:rate_limit][:file_downloads_by_subnet_per_hour], period: 1.hour) do |req|
   next unless req.get?
 
-  if start_w_wo_stash?(req.path, '/downloads') || req.path.match(/api.*(version|dataset|file).*download/)
+  if is_download_path?(req)
     "_#{req.ip.to_s.split('.').first(2).join('.')}"
   end
 end
