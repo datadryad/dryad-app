@@ -27,5 +27,17 @@ module StashEngine
     def api_application?
       edit?
     end
+
+    def internal_profile?
+      @user.superuser?
+    end
+
+    def block_downloads?
+      @user.min_curator?
+    end
+
+    def unblock_downloads?
+      @user.min_curator?
+    end
   end
 end

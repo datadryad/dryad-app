@@ -98,6 +98,47 @@ module StashEngine
       @resources = @resources.order(ord).page(@page).per(@page_size)
     end
 
+    def internal_profile
+      @user = authorize User.find(params[:id])
+
+      @to_items = 100
+      @user_id = @user.id
+      @date = params[:date].to_s.to_date
+      @user_downloads = Download.where(user_id: @user_id)
+      @downloads = @user_downloads
+      @downloads = @downloads.where(created_at: @date.beginning_of_day..@date.end_of_day) if @date
+      @daily_stats = @user_downloads
+        .where(created_at: 30.days.ago.beginning_of_day..Time.current)
+        .select(
+          'DATE(created_at) AS date',
+          'COUNT(*) AS total_downloads',
+          'COUNT(DISTINCT ip) AS ips_count',
+          'COUNT(DISTINCT file_id) AS files_count',
+          'COUNT(DISTINCT IF(file_id IS NULL, resource_id, NULL)) AS resources_count',
+          'COUNT(IF(from_api = 1, 1, NULL)) AS api_downloads_count',
+          'COUNT(IF(from_api = 0, 1, NULL)) AS non_api_downloads_count',
+          'COUNT(IF(as_zip = 1, 1, NULL)) AS as_zip_count'
+        )
+        .group('DATE(created_at)')
+        .order(Arel.sql('date DESC'))
+
+      @ip_stats = @downloads.group(:ip).order(count_all: :desc).limit(@to_items).count
+    end
+
+    def block_downloads
+      user = authorize User.find(params[:id])
+
+      user.update(downloads_blocked: true)
+      redirect_to request.referer, notice: 'Downloads blocked successfully'
+    end
+
+    def unblock_downloads
+      user = authorize User.find(params[:id])
+
+      user.update(downloads_blocked: false)
+      redirect_to request.referer, notice: 'Downloads unblocked successfully'
+    end
+
     private
 
     def setup_paging
@@ -132,6 +173,7 @@ module StashEngine
     def add_filters
       @users = @users.joins(:roles).where(roles: { role: params[:role_filter] }).distinct if params[:role_filter].present?
       @users = @users.where(tenant_id: params[:tenant_filter]) if params[:tenant_filter].present?
+      @users = @users.where(downloads_blocked: params[:downloads_blocked]) if params[:downloads_blocked].present?
     end
 
     def add_profile_filters
