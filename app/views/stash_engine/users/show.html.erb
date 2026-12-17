@@ -38,7 +38,7 @@
   <% if @user.orcid.present? %>
     <p><a href="<%= @user.orcid_link %>" target="_blank" rel="noreferrer"><i class="fab fa-orcid" style="margin-right: 3px;" role="img" aria-label="ORCID profile (opens in new tab): "></i><%= @user.orcid %></a></p>
   <% end %>
-  <% if policy([:stash_engine, :user]).edit? %>
+  <% if policy(@user).edit? %>
     <span id="user_flag_<%= @user.id %>">
       <% if @user.flag.present? %>
         <i class="fas fa-flag user" aria-label="Flagged" title="<%= @user.flag.note %>"></i>
@@ -58,6 +58,9 @@
       <ul class="o-list">
         <li>Last login: <span style="font-size: .9em"><%= formatted_datetime(@user.last_login) %></span>
         <li><%= @progress_count %> datasets in progress
+        <% if policy(@user).internal_profile? %>
+          <li><%= link_to('User download tracking', internal_profile_user_path(@user.id)) %>
+        <% end %>
       </ul>
     </div>
   </div>

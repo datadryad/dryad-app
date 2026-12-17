@@ -1,0 +1,9 @@
+- if policy(user).block_downloads?
+  - if user.downloads_blocked?
+    = form_with(url: unblock_downloads_user_path(user.id), method: :put) do
+      button.c-admin-edit-icon aria-label="Unblock downloads" title="Unblock downloads"
+        i.fa.fa-unlock aria-hidden="true"
+  - else
+    = form_with(url: block_downloads_user_path(user.id), method: :put) do
+      button.c-admin-edit-icon aria-label="Block downloads" title="Block downloads"
+        i.fa.fa-ban aria-hidden="true"

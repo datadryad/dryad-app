@@ -4,6 +4,7 @@ class PaymentDetailsController < StashEngine::ApplicationController
   before_action :setup_paging, only: %i[sponsor dashboard show]
 
   helper StashEngine::SortableTableHelper
+  helper StashEngine::AdminHelper
 
   def sponsor
     authorize current_user, policy_class: PaymentDetailsPolicy
@@ -48,6 +49,14 @@ class PaymentDetailsController < StashEngine::ApplicationController
     identifiers = identifiers.send(params[:status]) if params[:status].present?
     @identifiers = identifiers.order(setup_order).page(@page).per(@page_size)
     @limits_details = PayerDetailsService.new(@sponsor.limits_sponsor).details
+    @higher_level = @sponsor.class.method_defined?(:payers_sponsored) && @sponsor.payers_sponsored.reject { |y| y == @sponsor }.present?
+    respond_to do |format|
+      format.html { respond_to(&:html) }
+      format.csv do
+        helpers.csv_headers('DryadPartnerReport')
+        self.response_body = identifier_enumerator
+      end
+    end
   end
 
   private
@@ -89,6 +98,26 @@ class PaymentDetailsController < StashEngine::ApplicationController
   def edit_params
     params.permit(payment_configuration_attributes: %i[id payment_plan covers_ldf ldf_limit yearly_ldf_limit ldf_limit_notification submitter_contact
                                                        _destroy])
+  end
+
+  def identifier_enumerator
+    Enumerator.new do |rows|
+      head = ['DOI', 'Title', 'Publication status', 'Publication date', 'Current size', 'Last invoiced size']
+      head << 'DPC paid by' if @higher_level
+      head << 'Sponsored LDF' << 'User paid LDF'
+      rows << head.to_csv(row_sep: "\r\n")
+      @identifiers.find_each do |ident|
+        res = ident.latest_resource
+        ds = [ident.identifier, res.title&.strip_tags, ident.pub_state.upcase_first, ident.publication_date, res.total_file_size,
+              ident.last_invoiced_file_size]
+        ds << ident.payer_name if @higher_level
+        ldf = ident.sponsored_payment_logs.sum(:ldf)
+        sum = ident.payments.paid.sum(:amount)
+        ds << (ldf > 0 ? ActionController::Base.helpers.number_to_currency(ldf) : '')
+        ds << (sum > 0 ? ActionController::Base.helpers.number_to_currency(sum) : '')
+        rows << ds.to_csv(row_sep: "\r\n")
+      end
+    end
   end
 
 end

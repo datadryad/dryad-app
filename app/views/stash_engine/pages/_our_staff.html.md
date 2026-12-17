@@ -103,13 +103,6 @@
   Kailasha has a diverse range of experiences and expertise in the fields of medical physics, teaching, biophysics imaging and copyediting. She earned her Master of Medical Physics degree from RMIT University and began her career as a Physicist at Peter MacCallum Cancer Center in Australia, where she gained valuable experience in radiation therapy. She has also taught medical physics and biomedical imaging to undergraduate students. In her free time, Kailasha enjoys pursuing creative outlets such as cooking and painting.</p>
 </div>
 <div class="bio">
-  <img src="/images/maryann.jpg" alt="Headshot of Mary Ann Tuli">
-  <h5>Mary Ann Tuli</h5><br/>
-  <p><em>Data Curator (EMEA and APAC)</em><br/>
-  Mary Ann studied Applied Molecular Biology at the University of Hull, UK. She began her biocuration career at the EMBL Database in Heidelberg, later working on the model organism database WormBase. She subsequently moved into scientific publishing as a Data Editor for GigaDB, the data repository supporting GigaScience Press journals. Outside of work, she is a keen and competitive runner and enjoys watching live theatre and ballet.
-  </p>
-</div>
-<div class="bio">
   <img src="/images/jwalter.png" alt="Headshot of Jeremy Walter">
   <h5>Jeremy Walter</h5><br/>
   <p><em>Senior Data Curator I (Americas)</em><br/>
