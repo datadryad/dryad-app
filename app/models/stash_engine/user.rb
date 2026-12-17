@@ -3,7 +3,7 @@
 # Table name: stash_engine_users
 #
 #  id                :integer          not null, primary key
-#  downloads_blocked :boolean          default(FALSE)
+#  downloads_blocked :boolean          default(TRUE)
 #  email             :text(65535)
 #  first_name        :text(65535)
 #  last_login        :datetime
