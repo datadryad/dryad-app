@@ -118,6 +118,25 @@ RSpec.configure do |config|
 
   config.before do
     Current.download_service = instance_double(DownloadService, create: true)
+
+    # Set up a mock Redis store for Rack::Attack so all specs work without a real Redis
+    store = MockRedis.new
+    store.define_singleton_method(:read) { |key| store.get(key) }
+    store.define_singleton_method(:write) do |key, value, options = {}|
+      if (expires_in = options[:expires_in])
+        store.setex(key, expires_in, value)
+      else
+        store.set(key, value)
+      end
+    end
+    store.define_singleton_method(:increment) do |key, amount, options = {}|
+      result = store.incrby(key, amount)
+      store.expire(key, options[:expires_in]) if options[:expires_in]
+      result
+    end
+    store.define_singleton_method(:delete) { |key, _options = {}| store.del(key) }
+    store.define_singleton_method(:delete_matched) { |_matcher, _options = nil| store.flushdb }
+    allow(Rack::Attack.cache).to receive(:store).and_return(store)
   end
 
   config.after do

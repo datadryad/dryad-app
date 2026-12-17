@@ -54,9 +54,9 @@
     <tr>
       <th>Description</th>
       <th>Publication status</th>
-      <th class="c-lined-table__sort">Publication date</th>
+      <th>Publication date</th>
       <th>Current size</th>
-      <th class="c-lined-table__sort">Last invoiced size</th>
+      <th>Last invoiced size</th>
       <% if higher_level %>
         <th>DPC paid by</th>
       <% end %>
@@ -70,20 +70,20 @@
     <tr>
       <td>
         <div><%= res.title.html_safe %></div>
-        <div class="c-lined-table__digits">DOI: <%= ident.identifier %></div>
+        <div>DOI: <%= ident.identifier %></div>
       </td>
       <td><%= ident.pub_state.upcase_first %></td>
-      <td class="align-end c-lined-table__digits"><%= ident.publication_date&.strftime('%b %d, %Y') %></td>
-      <td class="align-end c-lined-table__digits"><%= filesize res.total_file_size %></td>
-      <td class="align-end c-lined-table__digits"><%= filesize ident.last_invoiced_file_size %></td>
+      <td><%= ident.publication_date&.strftime('%b %d, %Y') %></td>
+      <td><%= filesize res.total_file_size %></td>
+      <td><%= filesize ident.last_invoiced_file_size %></td>
       <% if higher_level %>
         <td><%= ident.payer_name %></td>
       <% end %>
-      <td class="align-end c-lined-table__digits">
+      <td>
         <% sum = ident.sponsored_payment_logs.sum(:ldf) %>
         <%= number_to_currency(sum) if sum > 0 %>
       </td>
-      <td class="align-end c-lined-table__digits">
+      <td>
         <% sum = ident.payments.paid.sum(:amount) %>
         <%= number_to_currency(sum) if sum > 0 %>
       </td>

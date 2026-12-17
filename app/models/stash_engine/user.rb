@@ -2,21 +2,22 @@
 #
 # Table name: stash_engine_users
 #
-#  id               :integer          not null, primary key
-#  email            :text(65535)
-#  first_name       :text(65535)
-#  last_login       :datetime
-#  last_name        :text(65535)
-#  migration_token  :string(191)
-#  old_dryad_email  :string(191)
-#  orcid            :string(191)
-#  tenant_auth_date :datetime
-#  validated        :boolean          default(FALSE)
-#  created_at       :datetime         not null
-#  updated_at       :datetime         not null
-#  affiliation_id   :integer
-#  eperson_id       :integer
-#  tenant_id        :text(65535)
+#  id                :integer          not null, primary key
+#  downloads_blocked :boolean          default(TRUE)
+#  email             :text(65535)
+#  first_name        :text(65535)
+#  last_login        :datetime
+#  last_name         :text(65535)
+#  migration_token   :string(191)
+#  old_dryad_email   :string(191)
+#  orcid             :string(191)
+#  tenant_auth_date  :datetime
+#  validated         :boolean          default(FALSE)
+#  created_at        :datetime         not null
+#  updated_at        :datetime         not null
+#  affiliation_id    :integer
+#  eperson_id        :integer
+#  tenant_id         :text(65535)
 #
 # Indexes
 #
@@ -28,6 +29,8 @@
 module StashEngine
   class User < ApplicationRecord
     include StashEngine::UserRoles
+
+    REDIS_USERS_KEY = 'dryad:blocked_user_ids'.freeze
 
     self.table_name = 'stash_engine_users'
     has_many :roles, dependent: :destroy
@@ -51,6 +54,8 @@ module StashEngine
     accepts_nested_attributes_for :roles, :flag, allow_destroy: true
 
     validates :email, format: { with: EMAIL_REGEX, message: '%{value} is not a valid email address' }, allow_blank: true
+
+    after_commit :sync_download_blocks
 
     def self.system_user
       find(0)
@@ -176,6 +181,16 @@ module StashEngine
                   email: temp_email, tenant_id: nil, last_login: Time.new.utc, orcid: auth_hash[:uid])
     end
 
-  end
+    private
 
+    def sync_download_blocks
+      redis = Rack::Attack.cache.store
+
+      if downloads_blocked?
+        redis.zadd(REDIS_USERS_KEY, 0, id)
+      else
+        redis.zrem(REDIS_USERS_KEY, id)
+      end
+    end
+  end
 end

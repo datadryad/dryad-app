@@ -53,7 +53,7 @@ class BlockedIpsController < StashEngine::ApplicationController
 
     redis = Rack::Attack.cache.store
     @predefined_keys = %w[
-      fail2ban_malicious_ helpdesk_form_limit allow2ban_honeypot malicious_content_type
+      fail2ban_malicious_user_ fail2ban_malicious_ helpdesk_form_limit allow2ban_honeypot malicious_content_type
       all_requests_by_IP downloads_file_by_subnet downloads_same_file_per_ip downloads_same_file_per_user
       file_downloads_per_hour file_downloads_per_hour_per_user file_downloads_per_day file_downloads_per_day_per_user
       file_downloads_per_month file_downloads_per_month_per_user downloads_zip_by_subnet downloads_same_zip_per_ip

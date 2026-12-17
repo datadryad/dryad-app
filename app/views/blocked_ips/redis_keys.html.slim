@@ -3,38 +3,41 @@
 css:
   .flex {display: flex; align-items: flex-start; row-gap: 1ch; column-gap: 6ch; flex-wrap: wrap; width: 100%}
   ul {list-style: ""; padding: 0}
-nav.section-nav aria-label="Account navigation"
-  span Fighting bots
-  ul.c-header__nav-group
-    li.c-second__nav-item
-      = link_to 'Blocked IPs', blocked_ips_path
-    li.c-second__nav-item
-      = link_to 'Download reports', download_reports_path
-    li.c-second__nav-item
-      = link_to 'Redis keys', redis_keys_blocked_ips_path, {'aria-current' => 'page'}
-.flex style="margin-top: 2rem;"
-  h1 = @page_title
-  = form_with url: redis_keys_blocked_ips_path, method: :get do |f|
-    .o-admin-form-pair
-      label for="search" Search
-      = f.text_field :q, value: "#{params[:q]}", class: "c-input__text"
-      button type="submit" Search
 
-.flex
-  div style="flex: 1; min-width: 0;"
-    table style="width: 100%;"
-      caption.header
-        | Search results: #{@redis_keys.count} keys
-      tr
-        th Key
-        th Value
-      - @redis_keys.each do |key, value|
-        tr
-          td = key
-          td = value
+#page-columns
+  #page-content
+    nav.section-nav aria-label="#{@page_title}"
+      span Fighting bots
+      ul.c-header__nav-group
+        li.c-second__nav-item
+          = link_to 'Blocked IPs', blocked_ips_path
+        li.c-second__nav-item
+          = link_to 'Download reports', download_reports_path
+        li.c-second__nav-item
+          = link_to 'Redis keys', redis_keys_blocked_ips_path, {'aria-current' => 'page'}
+    .flex style="margin-top: 2rem;"
+      h1 = @page_title
+      = form_with url: redis_keys_blocked_ips_path, method: :get do |f|
+        .o-admin-form-pair
+          label for="search" Search
+          = f.text_field :q, value: "#{params[:q]}", class: "c-input__text"
+          button type="submit" Search
 
-  div style="width: fit-content; flex-shrink: 0;"
-    h3 style="margin-top:0;" Suggested searches
+    .flex
+      div style="flex: 1; min-width: 0;"
+        table style="width: 100%;"
+          caption.header
+            | Search results: #{@redis_keys.count} keys
+          tr
+            th Key
+            th Value
+          - @redis_keys.each do |key, value|
+            tr
+              td = key
+              td = value
+
+  nav#page-nav aria-label="Page navigation"
+    h3 style="margin:10px 10px 10px 20px;" Suggested searches
     ul
       - @predefined_keys.each do |key|
         li = link_to key, redis_keys_blocked_ips_path(q: key)

@@ -1,0 +1,180 @@
+- @page_title = "User downloads tracking"
+- date_label = @date ? "On #{@date}" : ''
+css:
+  .row {clear: both; padding: 5px}
+  .label {width: 160px; float: left; font-weight: bold;}
+  i {font-size: 0.9em;}
+
+#page-columns
+  #page-content
+    nav.section-nav aria-label="Account navigation"
+      span Fighting bots
+      ul.c-header__nav-group
+        li.c-second__nav-item
+          = link_to 'Blocked IPs', blocked_ips_path
+        li.c-second__nav-item
+          = link_to 'Download reports', download_reports_path, { 'aria-current' => 'page' }
+        li.c-second__nav-item
+          = link_to 'Redis keys', redis_keys_blocked_ips_path
+    h1
+      = @page_title
+      span style="display: inline-block; margin-left: 20px"
+        = form_with(url: edit_user_path(id: @user.id), method: :get, local: false) do
+          button class="c-admin-edit-icon" aria-haspopup="dialog" aria-label="Edit user" title="Edit user"
+            i class="fa fa-pencil" aria-hidden="true"
+      span style="display: inline-block; margin-left: 20px"
+        = render partial: 'stash_engine/users/block_downloads_actions', locals: { user: @user }
+    dl
+      .row
+        dt.label ID
+        dd.details = @user.id
+      .row
+        dt.label Name
+        dd.details = @user.name
+      .row
+        dt.label Email
+        dd.details = @user.email
+      .row
+        dt.label ORCID
+        dd.details
+          - if @user.orcid.present?
+            a href="#{@user.orcid_link}" target="_blank" rel="noreferrer"
+              i class="fab fa-orcid" style="margin-right: 3px;" role="img" aria-label="ORCID profile (opens in new tab): "
+              = @user.orcid
+      .row
+        dt.label Tenant ID
+        dd.details = @user.tenant_id
+      .row
+        dt.label Tenant auth date
+        dd.details = @user.tenant_auth_date
+      .row
+        dt.label Creation date
+        dd.details = @user.created_at
+      .row
+        dt.label Last login
+        dd.details = @user.last_login
+      .row
+        dt.label Validated
+        dd.details = @user.validated
+      .row
+        dt.label Valid API tokens
+        dd.details = @user.access_tokens.filter { |t| !t.expired? }.count
+      .row
+        dt.label
+          | Downloads are
+        dd.details: strong
+          = @user.downloads_blocked? ? ' Blocked' : ' Unblocked'
+
+    h2 Download details    
+    table#by-date
+      caption.header Downloads per day (last 30 days)
+      tr
+        th Date
+        th Total downloads
+        th From API
+        th From Web
+        th Distinct IPs
+        th Distinct files
+        th Distinct resources
+
+      - @daily_stats.each do |item|
+        tr
+          td = link_to item.date, internal_profile_user_path(@user_id, date: item.date)
+          td = item.total_downloads
+          td = item.api_downloads_count
+          td = item.non_api_downloads_count
+          td = item.ips_count
+          td = item.files_count
+          td = item.resources_count
+      tfoot
+        tr
+          th Last 30 days
+          td = @daily_stats.sum(&:total_downloads)
+          td = @daily_stats.sum(&:api_downloads_count)
+          td = @daily_stats.sum(&:non_api_downloads_count)
+          td
+          td
+          td
+        tr
+          th = link_to 'All time', internal_profile_user_path(@user_id)
+          td = @user_downloads.count
+          td = @user_downloads.where.not(from_api: nil).count
+          td = @user_downloads.where(from_api: nil).count
+          td = @user_downloads.select(:ip).distinct.count
+          td = @user_downloads.select(:file_id).distinct.count
+          td = @user_downloads.where(file_id: nil).select(:resource_id).distinct.count
+    
+      table#ip-used style="margin-top: 20px"
+        caption.header IPs used #{date_label}
+        tr
+          th IP address
+          th Total downloads
+        - @ip_stats.each do |ip, count|
+          tr
+            td = ip
+            td = count
+
+    h2#top-downloaded-files Top downloaded files
+    table
+      - ts = 0
+      - tc = 0
+      caption.header #{date_label}
+      tr
+        th ID
+        th Identifier
+        th Version
+        th File size
+        th Downloads
+      - @downloads.where.not(file_id: nil).group(:file_id).order(count_all: :desc).limit(@to_items).count.each do |file_id, count|
+        - file = StashEngine::DataFile.find_by(id: file_id)
+        - ts += file&.upload_file_size.to_i
+        - tc += count
+        tr
+          td = file_id
+          td = file&.resource&.identifier
+          td #{file.resource.version_number} / #{file.resource.identifier.resources.count}
+          td style="text-align: right;" = filesize file&.upload_file_size
+          td = count
+      tfoot
+        tr
+          th Totals
+          td
+          td
+          td style="text-align: right;" = filesize(ts)
+          td = tc
+
+    h2#top-downloaded-res Top downloaded resources
+    table 
+      - ts = 0
+      - tc = 0
+      caption.header #{date_label}
+      tr
+        th ID
+        th Identifier
+        th Version
+        th Files size
+        th Downloads
+      - @downloads.where(file_id: nil).group(:resource_id).order(count_all: :desc).limit(@to_items).count.each do |resource_id, count|
+        - resource = StashEngine::Resource.find_by(id: resource_id)
+        - ts += resource&.total_file_size.to_i
+        - tc += count
+        tr
+          td = resource_id
+          td = resource&.identifier
+          td #{resource.version_number} / #{resource.identifier.resources.count}
+          td style="text-align: right;" = filesize resource&.total_file_size
+          td = count
+      tfoot
+        tr
+          th Totals
+          td
+          td
+          td style="text-align: right;" = filesize(ts)
+          td = tc
+
+  nav#page-nav aria-label="Page navigation"
+    ul.o-list
+      li: a href="#by-date" Downloads by date
+      li: a href="#ip-used" IPs used
+      li: a href="#top-downloaded-files" Top downloaded files
+      li: a href="#top-downloaded-res" Top downloaded resources
