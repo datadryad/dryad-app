@@ -33,11 +33,11 @@ module StashEngine
     end
 
     def block_downloads?
-      @user.superuser?
+      @user.min_curator?
     end
 
     def unblock_downloads?
-      @user.superuser?
+      @user.min_curator?
     end
   end
 end
