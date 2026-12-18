@@ -97,6 +97,24 @@ module StashEngine
       redirect_to(app_404_path) and return if invalid_share?
     end
 
+    def share_s1
+      my_id = params[:document_id]
+      return nil if my_id.blank?
+
+      manuscript = StashEngine::Manuscript.where('metadata LIKE ?', "%documentId: #{my_id.to_i}\n%").first
+      redirect_to(app_404_path, alert: 'This manuscript does not yet have an associated dataset in Dryad.') and return if manuscript.blank?
+
+      @resource = manuscript.resource_publications.map(&:resource).compact.max_by(&:created_at)
+      @resource = @resource.identifier.last_submitted_resource if @resource
+
+      redirect_to(app_404_path, alert: 'This manuscript does not yet have an associated dataset in Dryad.') and return if @resource.blank?
+      redirect_to(app_404_path) and return if @resource.identifier.pub_state == 'withdrawn'
+      redirect_to_public and return if @resource.identifier.pub_state == 'retracted'
+      redirect_to_public and return if @resource.identifier.published? && @resource.identifier.accepted_for_publication?
+
+      render :share
+    end
+
     # uses presigned
     def file_stream
       check_for_sharing

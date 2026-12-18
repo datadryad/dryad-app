@@ -180,6 +180,7 @@ Rails.application.routes.draw do
     get 'data_file/preview/:file_id', to: 'downloads#preview_file', as: 'preview_file'
     get 'share/:id', to: 'downloads#share'
     get 'share/LINK_NOT_FOR_PUBLICATION/:id', to: 'downloads#share', as: 'share'
+    get 'share-s1/LINK_NOT_FOR_PUBLICATION/:document_id', to: 'downloads#share_s1', as: 'share_s1'
     get 'downloads/assembly_status/:id', to: 'downloads#assembly_status', as: 'download_assembly_status'
 
     get 'edit/:doi/:edit_code', to: 'metadata_entry_pages#edit_by_doi', as: 'edit', constraints: { doi: /\S+/ }
