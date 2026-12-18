@@ -29,6 +29,8 @@ module StashEngine
 
     belongs_to :journal
     belongs_to :identifier, optional: true
+    has_many :resource_publications, class_name: 'StashEngine::ResourcePublication', primary_key: :manuscript_number,
+                                     foreign_key: :manuscript_number, inverse_of: :manuscript
     serialize :metadata, coder: YAML
 
     def accepted?
