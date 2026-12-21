@@ -1,5 +1,5 @@
 <h1 id="dialog-title">Edit CEDAR template</h1>
-<%= form_with(url: cedar_template_edit_path, method: :post, local: false) do |form| -%>
+<%= form_with(url: cedar_template_path, method: :patch, local: false) do |form| -%>
   <p><b>Title:</b> <%= @template.title %></p>
   <p><b>ID:</b> <%= @template.id %></p>
   <div class="c-input">
