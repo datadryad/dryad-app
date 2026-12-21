@@ -54,3 +54,6 @@ bundle exec rails automatic_reports:reports_by_date >> /home/ec2-user/deploy/sha
 
 # Cleanup sessions that were not used in more than 30 days
 bundle exec rails db:sessions:trim
+
+# Enable downloads for users
+bundle exec rails users:enable_downloads >> /home/ec2-user/deploy/shared/log/enable_user_downloads.log 2>&1

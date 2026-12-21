@@ -34,5 +34,19 @@ namespace :users do
     exit
   end
 
+  task enable_downloads: :environment do
+    i = 0
+    StashEngine::User.where(downloads_blocked: true)
+      .where(created_at: ..3.weeks.ago)
+      .where('downloads_blocked_changed_at IS NOT NULL AND TIMESTAMPDIFF(SECOND, created_at, downloads_blocked_changed_at) < 2')
+      .each do |u|
+      # skip if user was manually blocked
+      next if u.downloads_blocked_changed_at - u.created_at > 2.seconds
+
+      u.update downloads_blocked: false
+      i += 1
+    end
+    puts "Enabled #{i} users on #{Time.current}"
+  end
 end
 # :nocov:
