@@ -101,5 +101,71 @@ module StashEngine
         expect(response.headers['Location']).to eq("http://#{request.host}/landing/show?id=doi%3A#{CGI.escape(@resource.identifier.identifier)}")
       end
     end
+
+    describe :share_s1 do
+      let(:document_id) { 123 }
+      let!(:identifier) { create(:identifier) }
+      let!(:resource) { create(:resource, identifier: identifier, total_file_size: 10) }
+      let!(:stash_version) { create(:version, resource: resource, version: 1) }
+      let!(:manuscript) do
+        create(:manuscript,
+               manuscript_number: 'SOME-MANUSCRIPT',
+               metadata: {
+                 'ms title' => Faker::Hipster.sentence,
+                 'abstract' => Faker::Hipster.paragraph,
+                 'keywords' => 3.times.map { Faker::Creature::Animal.unique.name },
+                 'documentId' => 123
+               })
+      end
+      let!(:pub) { create(:resource_publication, resource: resource, manuscript: manuscript) }
+
+      before do
+        resource.current_state = 'submitted'
+      end
+
+      context 'when the manuscript exists' do
+        it 'gives 200 in response to valid share item' do
+          allow_any_instance_of(DownloadsController).to receive(:session).and_return({ user_id: nil }.to_ostruct)
+          response_code = get "/share-s1/LINK_NOT_FOR_PUBLICATION/#{document_id}"
+          expect(response_code).to eq(200)
+        end
+
+        it 'gives 404 in response to sharing for withdrawn item' do
+          allow_any_instance_of(DownloadsController).to receive(:session).and_return({ user_id: nil }.to_ostruct)
+          identifier.update(pub_state: 'withdrawn')
+          response_code = get "/share-s1/LINK_NOT_FOR_PUBLICATION/#{document_id}"
+          expect(response_code).to eq(302) # since this redirects to a generic 404 page
+          expect(response.headers['Location']).to eq("http://#{request.host}/404")
+        end
+
+        it 'redirects to landing page for published item' do
+          allow_any_instance_of(DownloadsController).to receive(:session).and_return({ user_id: nil }.to_ostruct)
+          identifier.update(pub_state: 'retracted')
+          response_code = get "/share-s1/LINK_NOT_FOR_PUBLICATION/#{document_id}"
+          expect(response_code).to eq(302)
+          expect(response.headers['Location']).to eq("http://#{request.host}/landing/show?id=doi%3A#{CGI.escape(identifier.identifier)}")
+        end
+
+        it 'redirects to landing page for published item when share link is expired' do
+          allow_any_instance_of(DownloadsController).to receive(:session).and_return({ user_id: nil }.to_ostruct)
+          identifier.update(pub_state: 'retracted')
+          response_code = get "/share-s1/LINK_NOT_FOR_PUBLICATION/#{document_id}"
+          expect(response_code).to eq(302)
+          expect(response.headers['Location']).to eq("http://#{request.host}/landing/show?id=doi%3A#{CGI.escape(identifier.identifier)}")
+        end
+      end
+
+      context 'when the manuscript does not exist' do
+        let(:document_id) { 12 }
+
+        it 'gives 404' do
+          allow_any_instance_of(DownloadsController).to receive(:session).and_return({ user_id: nil }.to_ostruct)
+          response_code = get "/share-s1/LINK_NOT_FOR_PUBLICATION/#{document_id}"
+          expect(response_code).to eq(302) # since this redirects to a generic 404 page
+          expect(response.headers['Location']).to eq("http://#{request.host}/404")
+          expect(flash[:alert]).to eq('This manuscript does not yet have an associated dataset in Dryad.')
+        end
+      end
+    end
   end
 end

@@ -2,22 +2,23 @@
 #
 # Table name: stash_engine_users
 #
-#  id                :integer          not null, primary key
-#  downloads_blocked :boolean          default(TRUE)
-#  email             :text(65535)
-#  first_name        :text(65535)
-#  last_login        :datetime
-#  last_name         :text(65535)
-#  migration_token   :string(191)
-#  old_dryad_email   :string(191)
-#  orcid             :string(191)
-#  tenant_auth_date  :datetime
-#  validated         :boolean          default(FALSE)
-#  created_at        :datetime         not null
-#  updated_at        :datetime         not null
-#  affiliation_id    :integer
-#  eperson_id        :integer
-#  tenant_id         :text(65535)
+#  id                           :integer          not null, primary key
+#  downloads_blocked            :boolean          default(TRUE)
+#  downloads_blocked_changed_at :datetime
+#  email                        :text(65535)
+#  first_name                   :text(65535)
+#  last_login                   :datetime
+#  last_name                    :text(65535)
+#  migration_token              :string(191)
+#  old_dryad_email              :string(191)
+#  orcid                        :string(191)
+#  tenant_auth_date             :datetime
+#  validated                    :boolean          default(FALSE)
+#  created_at                   :datetime         not null
+#  updated_at                   :datetime         not null
+#  affiliation_id               :integer
+#  eperson_id                   :integer
+#  tenant_id                    :text(65535)
 #
 # Indexes
 #

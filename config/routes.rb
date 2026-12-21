@@ -180,6 +180,7 @@ Rails.application.routes.draw do
     get 'data_file/preview/:file_id', to: 'downloads#preview_file', as: 'preview_file'
     get 'share/:id', to: 'downloads#share'
     get 'share/LINK_NOT_FOR_PUBLICATION/:id', to: 'downloads#share', as: 'share'
+    get 'share-s1/LINK_NOT_FOR_PUBLICATION/:document_id', to: 'downloads#share_s1', as: 'share_s1'
     get 'downloads/assembly_status/:id', to: 'downloads#assembly_status', as: 'download_assembly_status'
 
     get 'edit/:doi/:edit_code', to: 'metadata_entry_pages#edit_by_doi', as: 'edit', constraints: { doi: /\S+/ }
@@ -558,6 +559,7 @@ Rails.application.routes.draw do
 
   scope module: 'cedar', path: 'cedar' do
     get '/config', to: 'json_config'  
+    get '/report', to: 'report', as: 'cedar_report'
     get '/:id/template', to: 'template'
     get '/:id/:resource_id/template', to: 'template'
     get '/:id/:resource_id/metadata', to: 'metadata'
@@ -567,23 +569,14 @@ Rails.application.routes.draw do
     delete '/delete/:resource_id', to: 'delete'
   end
 
+  resources :cedar_template, :cedar_word_bank, except: :destroy
+
   post '/metadata_entry_pages/cedar_popup', to: 'metadata_entry_pages#cedar_popup', as: 'cedar_popup'
 
   # Redirect the calls for MaterialUI icons, since the embeddable editor doesn't know what path it was loaded from
   get '/metadata_entry_pages/MaterialIcons-Regular.woff', to: redirect('/MaterialIcons-Regular.woff')
   get '/metadata_entry_pages/MaterialIcons-Regular.woff2', to: redirect('/MaterialIcons-Regular.woff2')
   get '/metadata_entry_pages/MaterialIcons-Regular.ttf', to: redirect('/MaterialIcons-Regular.ttf')
-
-  get '/cedar_template', to: 'cedar_template#index'
-  get '/cedar_template/new', to: 'cedar_template#new', as: 'cedar_template_new'
-  post '/cedar_template', to: 'cedar_template#create', as: 'cedar_template_create'
-  get '/cedar_template/:id', to: 'cedar_template#edit', as: 'cedar_template_edit'
-  post '/cedar_template/:id', to: 'cedar_template#update', as: 'cedar_template_update'
-  get '/cedar_word_bank', to: 'cedar_word_bank#index'
-  get '/cedar_word_bank/new', to: 'cedar_word_bank#new', as: 'cedar_word_bank_new'
-  post '/cedar_word_bank', to: 'cedar_word_bank#create', as: 'cedar_word_bank_create'
-  get '/cedar_word_bank/:id', to: 'cedar_word_bank#edit', as: 'cedar_word_bank_edit'
-  post '/cedar_word_bank/:id', to: 'cedar_word_bank#update', as: 'cedar_word_bank_update'
 
   resource :hidden, only: [] do
     collection do

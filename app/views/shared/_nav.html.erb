@@ -65,7 +65,7 @@
               <% if current_user.min_manager? %>
                 <li><%= link_to 'Research integrity', research_integrity_path %></li>
                 <li><%= link_to 'Submission queue', submission_queue_path %>
-                <li><%= link_to 'Manage CEDAR', cedar_word_bank_path %>
+                <li><%= link_to 'Manage CEDAR', cedar_word_bank_index_path %>
               <% end %>
               <% if current_user.superuser? %>
                 <li><%= link_to 'Status dashboard', status_dashboard_path %>
