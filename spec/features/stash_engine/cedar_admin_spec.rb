@@ -11,7 +11,7 @@ RSpec.feature 'CedarAdmin', type: :feature, js: true do
 
     describe :word_banks do
       it 'adds a new word bank' do
-        visit stash_url_helpers.cedar_word_bank_path
+        visit cedar_word_bank_index_path
         click_button 'Add new'
         expect(page).to have_content('Create a new word bank')
         within(:css, '#genericModalDialog') do
@@ -24,7 +24,7 @@ RSpec.feature 'CedarAdmin', type: :feature, js: true do
       end
 
       it 'edits a word bank' do
-        visit stash_url_helpers.cedar_word_bank_path
+        visit cedar_word_bank_index_path
         find('.c-admin-edit-icon').click
         within(:css, '#genericModalDialog') do
           expect(page).to have_content('Word bank label')
@@ -39,7 +39,7 @@ RSpec.feature 'CedarAdmin', type: :feature, js: true do
 
     describe :templates do
       it 'adds a new template' do
-        visit stash_url_helpers.cedar_template_path
+        visit cedar_template_index_path
         click_button 'Add new'
         expect(page).to have_content('New CEDAR template')
         within(:css, '#genericModalDialog') do
@@ -53,7 +53,7 @@ RSpec.feature 'CedarAdmin', type: :feature, js: true do
       end
 
       it 'does not add a random json file' do
-        visit stash_url_helpers.cedar_template_path
+        visit cedar_template_index_path
         click_button 'Add new'
         expect(page).to have_content('New CEDAR template')
         within(:css, '#genericModalDialog') do

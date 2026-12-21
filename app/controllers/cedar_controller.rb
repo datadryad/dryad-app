@@ -7,6 +7,9 @@ class CedarController < ApplicationController
   skip_before_action :verify_authenticity_token, only: [:save]
   before_action :ajax_require_unsubmitted, only: %i[save delete]
   before_action :require_user_login, only: %i[check save delete metadata]
+  before_action :require_min_app_admin, only: :report
+
+  helper StashEngine::AdminHelper
 
   def json_config
     json_output = {
@@ -88,6 +91,22 @@ class CedarController < ApplicationController
   def preview
     @template = resource.cedar_json.cedar_template
     render template: 'stash_engine/downloads/preview_cedar', formats: [:js]
+  end
+
+  def report
+    respond_to do |format|
+      format.csv do
+        datasets = StashEngine::Resource.latest_per_dataset.joins(:cedar_json)
+        helpers.csv_headers('DryadCEDARReport')
+        self.response_body = Enumerator.new do |rows|
+          rows << ['DOI', 'Publication date', 'CEDAR report title', 'CEDAR report ID'].to_csv(row_sep: "\r\n")
+          datasets.each do |r|
+            rows << [r.identifier_value, r.identifier.publication_date&.to_date, r.cedar_json.cedar_template&.title,
+                     r.cedar_json.cedar_template&.id].to_csv(row_sep: "\r\n")
+          end
+        end
+      end
+    end
   end
 
   private
