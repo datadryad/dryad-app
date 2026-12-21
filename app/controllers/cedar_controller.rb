@@ -7,6 +7,7 @@ class CedarController < ApplicationController
   skip_before_action :verify_authenticity_token, only: [:save]
   before_action :ajax_require_unsubmitted, only: %i[save delete]
   before_action :require_user_login, only: %i[check save delete metadata]
+  before_action :require_min_app_admin, only: :report
 
   helper StashEngine::AdminHelper
 
