@@ -1749,5 +1749,46 @@ module StashEngine
         end
       end
     end
+
+    describe '#check_curator' do
+      let!(:non_curator) { create(:user) }
+      let!(:curator) { create(:user, role: 'curator', first_name: 'Curator', last_name: 'User') }
+      let!(:identifier) { create(:identifier) }
+      let!(:first_resource) { create(:resource, identifier: identifier, created_at: 1.minute.ago) }
+      let!(:resource) { create(:resource, identifier: identifier) }
+
+      before do
+        mock_aws!
+        allow(StashEngine::User).to receive_message_chain(:curators, :to_a).and_return([curator])
+        # the factory clears user_id after create, so set it back on the previous resource
+        first_resource.update!(user_id: non_curator.id)
+      end
+
+      it 'auto assigns a curator to the previous resource when it is destroyed' do
+        expect_any_instance_of(StashEngine::Resource).to receive(:auto_assign_curator)
+        resource.destroy
+      end
+
+      it 'assigns the curator to the previous resource and records a curation activity' do
+        expect do
+          resource.destroy
+        end.to change { StashEngine::CurationActivity.where(resource: first_resource).count }.by(1)
+        expect(first_resource.reload.user_id).to eq(curator.id)
+        expect(first_resource.last_curation_activity.note).to eq('System auto-assigned curator Curator User')
+      end
+
+      it 'does not auto assign a curator when both resources have no user' do
+        resource.update_columns(user_id: nil)
+        first_resource.update_columns(user_id: nil)
+        expect_any_instance_of(StashEngine::Resource).not_to receive(:auto_assign_curator)
+        resource.destroy
+      end
+
+      it 'does not auto assign a curator when there is no previous resource' do
+        lone_resource = create(:resource, identifier: create(:identifier))
+        expect_any_instance_of(StashEngine::Resource).not_to receive(:auto_assign_curator)
+        lone_resource.destroy
+      end
+    end
   end
 end
