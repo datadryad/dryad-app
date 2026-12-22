@@ -22,7 +22,7 @@ describe StashEngine::ResourceMailer, type: :mailer do
       context "when status is '#{status}'" do
         let(:status) { status }
 
-        if %w[peer_review queued published embargoed withdrawn].include?(status)
+        if %w[peer_review data_review queued published embargoed withdrawn].include?(status)
           it 'should send an email' do
             case status
             when 'peer_review'

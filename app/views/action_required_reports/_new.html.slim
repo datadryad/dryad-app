@@ -1,0 +1,8 @@
+h1#dialog-title Create author feedback report
+= form_with(url: action_required_reports_path(resource_id: @resource&.id), method: :post, local: false)
+  label.input-label for="report" List errors for the author to review.
+  p style="margin: .5ch auto;"This text will appear at the top of the submission preview when the author revises their dataset. Please contact the author via email with the same revision instructions.</p>
+  = text_area_tag :report, @report || @text, class: 'c-input__textarea', style: 'width: 100%', rows: 10
+  p.c-modal__buttons-right
+    = submit_tag 'Submit', class: 'o-button__plain-text2', id: 'popup_submit'
+    = button_tag 'Cancel', type: 'button', id: 'cancel_dialog', class: 'o-button__plain-text7'
