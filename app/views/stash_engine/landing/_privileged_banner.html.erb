@@ -5,7 +5,7 @@
       <% if @resource&.identifier&.published? %>
         <a href="<%= stash_url_helpers.show_path(id: @resource.identifier_str, public: true) %>"><i class="fas fa-eye" aria-hidden="true"></i>Public view</a>
       <% else %>
-        <a href="<%= review.share.sharing_link %>"><i class="far fa-eye" aria-hidden="true"></i>Reviewer view</a>
+        <a href="<%= @resource.identifier&.shares&.last&.sharing_link %>"><i class="far fa-eye" aria-hidden="true"></i>Reviewer view</a>
       <% end %>
       <% if current_user.min_admin? %>
         <a href="<%= stash_url_helpers.activity_log_path(id: resource.identifier_id) %>"><i class="fas fa-clock" aria-hidden="true"></i>Activity log</a>
