@@ -1,0 +1,27 @@
+- ts = 0
+- tc = 0
+h2#top-downloaded-res = caption
+table
+  tr
+    th ID
+    th Identifier
+    th Version
+    th Files size
+    th Downloads
+  - downloads.where(file_id: nil).group(:resource_id).order(count_all: :desc).limit(limit).count.each do |resource_id, count|
+    - resource = StashEngine::Resource.find_by(id: resource_id)
+    - ts += count * resource&.total_file_size.to_i
+    - tc += count
+    tr
+      td = link_to resource_id, by_resource_download_reports_path(resource_id: resource_id, date: date)
+      td = resource&.identifier
+      td #{resource.version_number} / #{resource.identifier.resources.count}
+      td style="text-align: right;" = filesize resource&.total_file_size
+      td = count
+  tfoot
+    tr
+      th Totals
+      td
+      td
+      td style="text-align: right;" = filesize(ts)
+      td = tc

@@ -1,0 +1,77 @@
+- @page_title = "File downloads report"
+- top_count = 20
+- date_label = @date ? "on #{@date}" : ''
+css:
+  .row {clear: both; padding: 5px}
+  .label {width: 160px; float: left; font-weight: bold;}
+  i {font-size: 0.9em;}
+#page-columns
+  #page-content
+    nav.section-nav aria-label="Account navigation"
+      span Fighting bots
+      ul.c-header__nav-group
+        li.c-second__nav-item
+          = link_to 'Blocked IPs', blocked_ips_path
+        li.c-second__nav-item
+          = link_to 'Download reports', download_reports_path, {'aria-current' => 'page'}
+        li.c-second__nav-item
+          = link_to 'Redis keys', redis_keys_blocked_ips_path
+    h1 = @page_title
+    div style="margin-top: 2rem;"
+      h2 Downloads report
+      = form_with url: by_file_download_reports_path, method: :get do |f|
+        = f.hidden_field :file_id, value: "#{params[:file_id]}", class: "c-input__text"
+        .o-admin-form-pair style="margin-right: 10px"
+          label for="date_selector" Select date
+          = f.date_field :date, value: "#{@date}", class: "c-input__text"
+        .o-admin-form-pair style="margin-right: 10px"
+          button type="submit" Search
+
+    dl
+      .row
+        dt.label ID
+        dd.details = @file.id
+      .row
+        dt.label Name
+        dd.details = @file.download_filename
+      .row
+        dt.label Size
+        dd.details = filesize @file.upload_file_size
+      .row
+        dt.label Uploaded at
+        dd.details = @file.upload_updated_at
+      .row
+        dt.label URL upload
+        dd.details = @file.url.present? ? 'Yes' : 'No'
+      .row
+        dt.label File state
+        dd.details = @file.file_state
+      .row
+        dt.label Resource
+        dd.details = link_to @file.resource_id, by_resource_download_reports_path(resource_id: @file.resource_id)
+      .row
+        dt.label Identifier
+        dd.details = link_to @file.resource.identifier_str, show_path(@file.resource.identifier_str)
+
+    h2 = "Counts #{date_label}"
+    table
+      tr
+        td Total downloads
+        td = @downloads.count
+      tr
+        td Unauthenticated downloads
+        td = @downloads.where(user_id: nil).count
+      tr
+        td Distinct users
+        td = @downloads.where.not(user_id: nil).select(:user_id).distinct.count
+      tr
+        td Distinct files
+        td = @downloads.where.not(file_id: nil).select(:file_id).distinct.count
+      tr
+        td Distinct resources
+        td = @downloads.where(file_id: nil).select(:resource_id).distinct.count
+
+    = render 'users_list', downloads: @downloads, date: @date, limit: top_count, caption: 'Top users downloading'
+    = render 'ips_list', downloads: @downloads, date: @date, limit: top_count, caption: 'Top IP addresses'
+    = render 'files_list', downloads: @downloads, date: @date, limit: top_count, caption: 'Top downloaded files'
+  = render 'go_to_shortcuts'
