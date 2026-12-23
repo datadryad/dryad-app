@@ -196,7 +196,7 @@ module StashEngine
       else
         redis.zrem(REDIS_USERS_KEY, id)
       end
-      update(downloads_blocked_changed_at: Time.current)
+      update_column(:downloads_blocked_changed_at, Time.current)
     end
   end
 end
