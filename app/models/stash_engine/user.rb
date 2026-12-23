@@ -190,8 +190,6 @@ module StashEngine
     end
 
     def sync_download_blocks
-      return unless saved_change_to_downloads_blocked?
-
       redis = Rack::Attack.cache.store
       if downloads_blocked?
         redis.zadd(REDIS_USERS_KEY, 0, id)
