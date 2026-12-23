@@ -133,7 +133,7 @@ module StashEngine
     after_create :create_process_date, unless: :process_date
     after_update_commit :update_salesforce_metadata, if: [:saved_change_to_user_id?, proc { |res| res.curator&.min_curator? }]
     after_save_commit :save_first_pub_date, if: proc { |res| res.publication_date.present? }
-    after_destroy :destroy_files
+    after_destroy :destroy_files, :check_curator
 
     # self.class.reflect_on_all_associations(:has_many).select{ |i| i.name.to_s.include?('file') }.map{ |i| [i.name, i.class_name] }
     ASSOC_TO_FILE_CLASS = reflect_on_all_associations(:has_many).select { |i| i.name.to_s.include?('file') }
@@ -1253,6 +1253,13 @@ module StashEngine
 
     def destroy_files
       DeleteResourceFilesJob.perform_async(id)
+    end
+
+    def check_curator
+      prev = previous_resource
+      return if user_id.blank? && prev&.user_id.blank?
+
+      prev.send :auto_assign_curator
     end
   end
 end
