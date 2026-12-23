@@ -1,0 +1,12 @@
+h2#ip-addresses = caption
+table
+  tr
+    th IP
+    th Distinct User
+    th Downloads
+  - downloads.group(:ip).order(count_all: :desc).limit(limit).count.each do |ip, count|
+    - users = downloads.where(ip: ip).group(:user_id).order(count_all: :desc).count.count
+    tr
+      td = link_to ip, by_ip_download_reports_path(ip: ip, date: date)
+      td = users
+      td = count

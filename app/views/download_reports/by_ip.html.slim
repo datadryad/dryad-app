@@ -1,0 +1,51 @@
+- @page_title = "Download reports for #{params[:ip]}"
+- top_count = 20
+- date_label = @date ? "on #{@date}" : ''
+css:
+    .flex {display: flex; align-items: baseline; row-gap: 1ch; column-gap: 6ch; flex-wrap: wrap;}
+
+#page-columns
+  #page-content
+    nav.section-nav aria-label="Account navigation"
+      span Fighting bots
+      ul.c-header__nav-group
+        li.c-second__nav-item
+          = link_to 'Blocked IPs', blocked_ips_path
+        li.c-second__nav-item
+          = link_to 'Download reports', download_reports_path, {'aria-current' => 'page'}
+        li.c-second__nav-item
+          = link_to 'Redis keys', redis_keys_blocked_ips_path
+    div style="margin-top: 2rem;"
+      h1 = @page_title
+      = form_with url: by_ip_download_reports_path, method: :get do |f|
+        = f.hidden_field :ip, value: "#{params[:ip]}", class: "c-input__text"
+        .o-admin-form-pair style="margin-right: 10px"
+          label for="date_selector" Select date
+          = f.date_field :date, value: "#{@date}", class: "c-input__text"
+        .o-admin-form-pair style="margin-right: 10px"
+          button type="submit" Search
+
+    h2 Counts #{date_label}
+    table
+      caption.header
+      tr
+        td Total downloads
+        td = @downloads.count
+      tr
+        td Unauthenticated downloads
+        td = @downloads.where(user_id: nil).count
+      tr
+        td Distinct users
+        td = @downloads.where.not(user_id: nil).select(:user_id).distinct.count
+      tr
+        td Distinct files
+        td = @downloads.where.not(file_id: nil).select(:file_id).distinct.count
+      tr
+        td Distinct resources
+        td = @downloads.where(file_id: nil).select(:resource_id).distinct.count
+
+    = render 'users_list', downloads: @downloads, date: @date, limit: top_count, caption: "Top users downloading #{date_label}"
+    = render 'files_list', downloads: @downloads, date: @date, limit: top_count, caption: "Top downloaded resource files #{date_label}"
+    = render 'resources_list', downloads: @downloads, date: @date, limit: top_count, caption: "Top downloaded resources #{date_label}"
+  = render 'go_to_shortcuts'
+

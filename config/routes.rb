@@ -394,7 +394,13 @@ Rails.application.routes.draw do
     end
     get :redis_keys, on: :collection
   end
-  resources :download_reports, only: [:index]
+  resources :download_reports, only: [:index] do
+    collection do
+      get :by_ip
+      get :by_file
+      get :by_resource
+    end
+  end
 
   ########################## StashDatacite support ######################################
 

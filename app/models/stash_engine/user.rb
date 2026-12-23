@@ -190,15 +190,13 @@ module StashEngine
     end
 
     def sync_download_blocks
-      return unless saved_change_to_downloads_blocked?
-
       redis = Rack::Attack.cache.store
       if downloads_blocked?
         redis.zadd(REDIS_USERS_KEY, 0, id)
       else
         redis.zrem(REDIS_USERS_KEY, id)
       end
-      update(downloads_blocked_changed_at: Time.current)
+      update_column(:downloads_blocked_changed_at, Time.current)
     end
   end
 end

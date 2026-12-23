@@ -1,0 +1,20 @@
+h2#top-downloaders = caption
+table
+  tr
+    th User ID
+    th User
+    th Distinct IPs
+    th Downloads
+  - downloads.where.not(user_id: nil).group(:user_id).order(count_all: :desc).limit(limit).count.each do |user_id, count|
+    - user = StashEngine::User.find_by(id: user_id)
+
+    tr
+      td = user_id
+      td.c-lined-table__with-actions
+        = link_to user&.name, internal_profile_user_path(user_id, date: date)
+        - if user.downloads_blocked?
+          i.fa.fa-lock aria-hidden="true" title="Downloads blocked"
+        - else
+          i.fa.fa-unlock aria-hidden="true" title="Downloads available"
+      td = downloads.where(user_id: user_id).group(:ip).order(count_all: :desc).count.count
+      td = count
